@@ -30,6 +30,8 @@ pages:
     link: /python/regex
   - name: Sets
     link: /python/sets
+  - name: Indexing and Slicing
+    link: /python/slicing
   - name: Comprehensions
     link: /python/comprehensions
   - name: Complex Numbers
@@ -52,6 +54,8 @@ pages:
     link: /python/networkx
   - name: Defaultdict
     link: /python/defaultdict
+  - name: Counting with Counter
+    link: /python/counter
   - name: Recursion
     link: /python/recursion
   - name: Caching and Dynamic Programming

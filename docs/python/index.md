@@ -2,7 +2,7 @@
 layout: default
 title: "Python Journey"
 topic: "The Python Journey"
-description: "Dazbo's 48-chapter Python curriculum built through Advent of Code — covering uv workflows, Template v3, modern Python ergonomics, dynamic programming, interval algebra, modular cycles, grid geometry, integer optimisation, graphs, pathfinding, cellular automata, virtual machines, and testing."
+description: "Dazbo's 50-chapter Python curriculum built through Advent of Code — covering uv workflows, Template v3, modern Python ergonomics, dynamic programming, interval algebra, modular cycles, grid geometry, integer optimisation, graphs, pathfinding, cellular automata, virtual machines, and testing."
 ---
 # {{ page.topic }}
 
