@@ -55,3 +55,4 @@ snippets/
 output/
 
 gha-creds-*.json
+/.agents/skills/aoc-create-doc/SKILL.md
