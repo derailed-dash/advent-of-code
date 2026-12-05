@@ -497,4 +497,7 @@ pages:
 - name: "2026"
   link: /2026/
   mainnav: True
-  members: []
+  members:
+  - name: 1
+    link: /2026/1
+    problem: "Dusty Shed"
