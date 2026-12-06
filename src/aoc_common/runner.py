@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 if TYPE_CHECKING:
@@ -101,6 +102,19 @@ def _default_parse(raw: str) -> list[str]:
     return raw.splitlines()
 
 
+def _format_sample_source(source: Path | str, max_len: int = 32) -> str:
+    """Return a concise single-line label for a file or inline sample input."""
+    if isinstance(source, Path):
+        return source.name
+    lines = source.splitlines()
+    preview = lines[0] if lines else ""
+    if len(preview) > max_len:
+        preview = f"{preview[:max_len]}..."
+    elif len(lines) > 1:
+        preview = f"{preview}..."
+    return repr(preview)
+
+
 def check_samples(
     part_fn: Callable[[Any], Any],
     samples: Sequence[SampleInput],
@@ -142,7 +156,13 @@ def check_samples(
                 active_logger.info("%s returned None (not implemented yet); skipping sample check", part_label)
                 return 0
 
-            validate(actual, expected)
+            try:
+                validate(actual, expected)
+            except AssertionError as exc:
+                source_desc = _format_sample_source(source)
+                raise AssertionError(
+                    f"sample {index}/{len(samples)} ({source_desc}): got {actual!r}, expected {expected!r}"
+                ) from exc
             checked += 1
 
         if checked > 0:
@@ -240,7 +260,7 @@ def _emit_run_failure(
     if as_json:
         _emit_summary(summary, as_json=True)
     else:
-        Console(stderr=True).print(f"[red]{err_msg}[/red]")
+        Console(stderr=True).print(f"[red]{escape(err_msg)}[/red]")
     return 1
 
 

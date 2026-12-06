@@ -187,19 +187,38 @@ def test_check_samples_inline_and_path_restores_logger_level(tmp_path: Path) -> 
     assert test_logger.level == logging.WARNING
 
 
-def test_check_samples_mismatch_raises_assertion_not_system_exit() -> None:
+def test_check_samples_mismatch_raises_assertion_not_system_exit(tmp_path: Path) -> None:
     test_logger = logging.getLogger("test.check_samples.mismatch")
     test_logger.setLevel(logging.INFO)
 
-    with pytest.raises(AssertionError):
+    with pytest.raises(AssertionError, match=r"sample 2/2 \('rybryb'\): got 99, expected 42"):
         runner.check_samples(
-            lambda data: 99,
-            [("abc", 42)],
+            lambda data: 10 if data == "ok" else 99,
+            [("ok", 10), ("rybryb", 42)],
             parse_fn=lambda raw: raw,
             logger=test_logger,
         )
 
     assert test_logger.level == logging.INFO
+
+    sample_file = tmp_path / "sample_input_part_2.txt"
+    sample_file.write_text("line1\nline2\n", encoding="utf-8")
+    with pytest.raises(AssertionError, match=r"sample 1/1 \(sample_input_part_2\.txt\): got 99, expected 42"):
+        runner.check_samples(
+            lambda data: 99,
+            [(sample_file, 42)],
+            parse_fn=lambda raw: raw,
+            logger=test_logger,
+        )
+
+    long_multiline = "first line that is definitely longer than thirty two characters\nsecond line"
+    with pytest.raises(AssertionError, match=r"sample 1/1 \('first line that is definitely lo\.\.\.'\): got 99, expected 42"):
+        runner.check_samples(
+            lambda data: 99,
+            [(long_multiline, 42)],
+            parse_fn=lambda raw: raw,
+            logger=test_logger,
+        )
 
 
 def test_check_samples_skips_none_expected_and_none_actual(tmp_path: Path) -> None:
