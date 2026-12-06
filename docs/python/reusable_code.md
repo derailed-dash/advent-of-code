@@ -122,6 +122,28 @@ Core vector and rendering helpers:
 - `VectorDicts`: prebuilt arrow/letter mappings (`ARROWS`, `DIRS`, `ARROWS_Y_DOWN`, `DIRS_Y_DOWN`, `NINE_BOX`).
 - `bounding_box(points: Iterable[Point]) -> tuple[Point, Point]` and `render_points(points: Mapping[Point, Any] | Iterable[Point], *, empty_char: str = ".", fill_char: str = "#", y_down: bool = True) -> str` for visualising sparse coordinate sets.
 
+### 90° Integer Vector Rotations on a Grid
+
+On AoC 2D grids where `+x` points **right** and `+y` points **down** (screen coordinates), rotating any integer step vector `(dx, dy)` in 90° increments requires no trigonometry or floating-point maths — just swapping and negating components:
+
+| Rotation (`+y` down) | Vector Formula | Example `(3, 1)` |
+| :--- | :---: | :---: |
+| **90° Clockwise** | `(-dy, dx)` | `(-1, 3)` |
+| **90° Counter-Clockwise** | `(dy, -dx)` | `(1, -3)` |
+| **180°** | `(-dx, -dy)` | `(-3, -1)` |
+
+```python
+from aoc_common import Point
+
+tl, tr = Point(1, 0), Point(4, 1)
+dx, dy = tr.x - tl.x, tr.y - tl.y   # (3, 1)
+
+cw_edge = Point(-dy, dx)            # (-1, 3) — 90° clockwise
+bl, br = tl + cw_edge, tr + cw_edge # Point(0, 3), Point(3, 4)
+```
+
+For a full worked example, see [2026 Day 3 (Foggy Forest)](/2026/3); for arbitrary non-90° angles or Argand-plane rotations, see [Complex Numbers](/python/complex).
+
 ---
 
 ## Generic 2D `Grid[T]`

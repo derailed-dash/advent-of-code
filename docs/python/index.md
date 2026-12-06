@@ -12,11 +12,18 @@ Follow the guides below to go from setting up a modern Python `>=3.13` environme
 - **Standard Library & Toolkits**: Collections, comprehensions, regex, recursion, `heapq`, `Rich`, `NetworkX`, `Parsimonious`, `SymPy`, and `scipy.optimize.milp` ([Constraint Solving and Integer Optimisation](/python/linear_optimisation)).
 - **Reusable Patterns & Algorithms**: Shared 2D/3D spatial primitives ([`aoc_common`](/python/reusable_code)), [Caching and Dynamic Programming](/python/dynamic_programming), [Interval and Range Algebra](/python/intervals), [Cycle Detection and Modular Arithmetic](/python/cycles_modular), [Grid Geometry](/python/grid_geometry), [Cellular Automata](/python/cellular_automata), [Virtual Machines](/python/virtual_machines), graph traversal, and [shortest-path search](/python/shortest_paths).
 
-## Chapters Index
+## Chapters by Category
 
-<ol>
-  {% assign top_level = site.data.navigation.pages | where: 'name', page.title %}
+{% assign top_level = site.data.navigation.pages | where: 'name', page.title %}
+{% assign categories = "Setup, Tooling & Workflow|Core Python & Data Structures|Debugging, Testing & Visualisation|Parsing & Text|Algorithms & AoC Patterns|Maths & Geometry" | split: "|" %}
+{% for cat in categories %}
+### {{ cat }}
+
+<ul>
   {% for member in top_level[0].members %}
+    {% if member.category == cat %}
       <li><a href="{{ member.link | relative_url }}">{{ member.name }}</a></li>
+    {% endif %}
   {% endfor %}
-</ol>
+</ul>
+{% endfor %}

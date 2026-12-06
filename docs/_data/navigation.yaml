@@ -10,104 +10,154 @@ pages:
   members:
   - name: Getting Started with Python
     link: /python/getting-started
+    category: "Setup, Tooling & Workflow"
   - name: Logging
     link: /python/logging
+    category: "Debugging, Testing & Visualisation"
   - name: Timing and Progress
     link: /python/timing
+    category: "Debugging, Testing & Visualisation"
   - name: Opening and Reading Files
     link: /python/reading_files
+    category: "Core Python & Data Structures"
   - name: Functions
     link: /python/functions
+    category: "Core Python & Data Structures"
   - name: My AoC Template
     link: /python/my-aoc-template
+    category: "Setup, Tooling & Workflow"
   - name: Packages and Environments
     link: /python/packages
+    category: "Setup, Tooling & Workflow"
   - name: Classes and Objects
     link: /python/classes
+    category: "Core Python & Data Structures"
   - name: Assertion
     link: /python/assertion
+    category: "Debugging, Testing & Visualisation"
   - name: Regular Expressions
     link: /python/regex
+    category: "Parsing & Text"
   - name: Sets
     link: /python/sets
+    category: "Core Python & Data Structures"
   - name: Indexing and Slicing
     link: /python/slicing
+    category: "Core Python & Data Structures"
   - name: Comprehensions
     link: /python/comprehensions
+    category: "Core Python & Data Structures"
   - name: Complex Numbers
     link: /python/complex
+    category: "Maths & Geometry"
   - name: NumPy
     link: /python/numpy
+    category: "Maths & Geometry"
   - name: Working with Images
     link: /python/images
+    category: "Debugging, Testing & Visualisation"
   - name: Enumerate and Enum
     link: /python/enumerate
+    category: "Core Python & Data Structures"
   - name: Map, Filter, and Reduce
     link: /python/map-filter-reduce
+    category: "Core Python & Data Structures"
   - name: Working with Binary and Other Bases
     link: /python/binary
+    category: "Core Python & Data Structures"
   - name: Visualisations and Plots
     link: /python/visualisation
+    category: "Debugging, Testing & Visualisation"
   - name: Graphs and Graph Theory
     link: /python/graph
+    category: "Algorithms & AoC Patterns"
   - name: Creating and Visualising Graphs with NetworkX
     link: /python/networkx
+    category: "Algorithms & AoC Patterns"
   - name: Defaultdict
     link: /python/defaultdict
+    category: "Core Python & Data Structures"
   - name: Counting with Counter
     link: /python/counter
+    category: "Core Python & Data Structures"
   - name: Recursion
     link: /python/recursion
+    category: "Algorithms & AoC Patterns"
   - name: Caching and Dynamic Programming
     link: /python/dynamic_programming
+    category: "Algorithms & AoC Patterns"
   - name: Exceptions
     link: /python/exceptions
+    category: "Core Python & Data Structures"
   - name: Permutations, Combinations, Products and More
     link: /python/perms_combos
+    category: "Algorithms & AoC Patterns"
   - name: Zip
     link: /python/zip
+    category: "Core Python & Data Structures"
   - name: Unit Testing
     link: /python/unit_test
+    category: "Debugging, Testing & Visualisation"
   - name: Eval and Literal Eval
     link: /python/eval
+    category: "Core Python & Data Structures"
   - name: Priority Queues and Heaps
     link: /python/priority_queues
+    category: "Algorithms & AoC Patterns"
   - name: Shortest Path Algorithms - BFS, Dijkstra, and A*
     link: /python/shortest_paths
+    category: "Algorithms & AoC Patterns"
   - name: LIFO, FIFO, and deques
     link: /python/lifo_fifo
+    category: "Core Python & Data Structures"
   - name: Useful Algorithms
     link: /python/useful_algorithms
+    category: "Algorithms & AoC Patterns"
   - name: Interval and Range Algebra
     link: /python/intervals
+    category: "Algorithms & AoC Patterns"
   - name: Cycle Detection and Modular Arithmetic
     link: /python/cycles_modular
+    category: "Algorithms & AoC Patterns"
   - name: Grid Geometry — Shoelace Formula and Pick's Theorem
     link: /python/grid_geometry
+    category: "Maths & Geometry"
   - name: Cellular Automata and Sparse Grids
     link: /python/cellular_automata
+    category: "Algorithms & AoC Patterns"
   - name: Virtual Machines and Bytecode Decompilation
     link: /python/virtual_machines
+    category: "Algorithms & AoC Patterns"
   - name: Project Structure
     link: /python/project_structure
+    category: "Setup, Tooling & Workflow"
   - name: Using Colours
     link: /python/colours
+    category: "Debugging, Testing & Visualisation"
   - name: Reusable Code
     link: /python/reusable_code
+    category: "Setup, Tooling & Workflow"
   - name: My AoC Template, Version 3
     link: /python/my-aoc-template3
+    category: "Setup, Tooling & Workflow"
   - name: Modern Python Ergonomics for AoC
     link: /python/modern_python
+    category: "Setup, Tooling & Workflow"
   - name: Parsing with Parsimonious
     link: /python/parsimonious
+    category: "Parsing & Text"
   - name: Jupyter Notebooks
     link: /python/jupyter-notebooks
+    category: "Setup, Tooling & Workflow"
   - name: Encrypting Your Input
     link: /python/encrypting
+    category: "Setup, Tooling & Workflow"
   - name: Maths with SymPy
     link: /python/sympy
+    category: "Maths & Geometry"
   - name: Constraint Solving and Integer Optimisation
     link: /python/linear_optimisation
+    category: "Maths & Geometry"
 - name: "2015"
   link: /2015/
   mainnav: True
