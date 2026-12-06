@@ -41,7 +41,7 @@ mathjax: true
 
 ## Why Memoisation Unlocks Part 2
 
-Every Advent of Code veteran knows the Part 1 curveball. Part 1 hands you a cute little search problem — maybe 20 steps deep, or 25 blinks of a pebble simulation, or a handful of branching beams — and your naive recursive solver knocks it out in milliseconds. Feeling smug, you hit **Part 2**... and the depth jumps to 75, 150, or 256. Suddenly your tree has \( 2^{150} \) or \( 3^{40} \) branches, and your laptop starts sounding like a jet engine trying to outlive the heat death of the universe.
+Every Advent of Code veteran knows the Part 1 curveball. Part 1 hands you a cute little search problem — maybe 20 steps deep, or 25 blinks of a pebble simulation, or a handful of branching beams — and your naive recursive solver knocks it out in milliseconds. Feeling smug, you hit **Part 2**... and the depth jumps to 75, 150, or 256. Suddenly your tree has \\( 2^{150} \\) or \\( 3^{40} \\) branches, and your laptop starts sounding like a jet engine trying to outlive the heat death of the universe.
 
 The mental shift that fixes this is simple: **stop counting paths one by one, and start collapsing identical futures**. When two different routes arrive at the exact same remaining situation, they will yield the exact same answer from that point onwards. There is zero reason to solve that subproblem twice.
 
@@ -49,7 +49,7 @@ If you have not read [Recursion](/python/recursion) yet, start there for base ca
 
 ### DAGs vs Exponential Call Trees
 
-Without caching, a recursive search unfolds as a **tree**: even if you reach the exact same node or coordinate via fifty different routes, you re-evaluate its entire downstream subtree fifty separate times. Add memoisation and those duplicate subtrees snap shut into a single **Directed Acyclic Graph (DAG)** — each unique state is evaluated **once**, and every subsequent arrival simply pulls the answer out of a hash table in \( O(1) \) time.
+Without caching, a recursive search unfolds as a **tree**: even if you reach the exact same node or coordinate via fifty different routes, you re-evaluate its entire downstream subtree fifty separate times. Add memoisation and those duplicate subtrees snap shut into a single **Directed Acyclic Graph (DAG)** — each unique state is evaluated **once**, and every subsequent arrival simply pulls the answer out of a hash table in \\( O(1) \\) time.
 
 ![Memoised DAG versus naive recursion tree](/assets/images/pj_dp_dag_memo_diagram.png){: .no-mat}
 
@@ -120,7 +120,7 @@ When your state needs to remember *which subset* of items you have already colle
 
 | Representation | Pros | Cons |
 | :--- | :--- | :--- |
-| **`int` bitmask** | \( O(1) \) hash/equality, zero object allocation, trivially fast | Requires mapping up to ~30 items onto indices `0..k-1` |
+| **`int` bitmask** | \\( O(1) \\) hash/equality, zero object allocation, trivially fast | Requires mapping up to ~30 items onto indices `0..k-1` |
 | **`frozenset[str]`** | Zero indexing setup, readable in logs, arbitrary item count | Slower hashing and higher memory per state than a single `int` |
 
 With a bitmask, testing item `i` is `mask & (1 << i)` and toggling it on is `mask | (1 << i)`:
@@ -233,13 +233,13 @@ Look how concise that is: `ways(idx)` answers *"how many ways can we finish `des
 
 Sometimes you cannot just chop off fixed prefixes — you have wildcard characters (`?`) constrained by contiguous run lengths. In **2023 Day 12** (*Hot Springs*, in [AoC 2023](/2023/) — see [the 2023 notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2023/Dazbo's_Advent_of_Code_2023.ipynb){:target="_blank"}), Part 2 unfolds every spring record five times over, blowing past brute-force substitution.
 
-Building full candidate strings explodes as \( O(2^q) \) for \( q \) question marks. Instead, ask what minimal state is actually needed to validate the rest of a record from left to right:
+Building full candidate strings explodes as \\( O(2^q) \\) for \\( q \\) question marks. Instead, ask what minimal state is actually needed to validate the rest of a record from left to right:
 
 1. `char_idx`: current index in `record`
 2. `group_idx`: index of the damaged `#` group we are currently matching (or waiting to start)
 3. `run_len`: length of the contiguous `#` run accumulated so far
 
-That 3-tuple `(char_idx, group_idx, run_len)` collapses an exponential tree down to at most \( L \times G \times M \) integer states:
+That 3-tuple `(char_idx, group_idx, run_len)` collapses an exponential tree down to at most \\( L \times G \times M \\) integer states:
 
 ```python
 from functools import cache
@@ -304,12 +304,12 @@ What if your puzzle branches into multiple universes on every turn, or lets one 
 
 ### Quantum Roll Frequency Grouping
 
-In **[2021 Day 21 (Dirac Dice)](/2021/21)**, Part 2 replaces a deterministic die with a 3-sided quantum die rolled three times per turn. That creates \( 3^3 = 27 \) branching universes every single turn — easily over \( 10^{14} \) distinct games!
+In **[2021 Day 21 (Dirac Dice)](/2021/21)**, Part 2 replaces a deterministic die with a 3-sided quantum die rolled three times per turn. That creates \\( 3^3 = 27 \\) branching universes every single turn — easily over \\( 10^{14} \\) distinct games!
 
 Two insights turn this from impossible into ~50 milliseconds:
 
 1. **Collapsing outcome multiplicities**: Three rolls of `(1, 2, 3)` yield 27 paths, yet only **7 distinct sums** (`3` through `9`). Precomputing `Counter(map(sum, product((1, 2, 3), repeat=3)))` turns 27 recursive calls per node into 7 weighted calls — multiplying each returned win tuple by the roll frequency `freq`.
-2. **Symmetric player swapping**: There are only \( 10 \times 10 \times 21 \times 21 = 44{,}100 \) non-winning `(pos_active, pos_other, score_active, score_other)` states! By always putting the *active* player first and swapping arguments `(pos_other, nxt_pos, score_other, score_active + nxt_pos)` on recursion, we do not even need a `turn` flag in the state key.
+2. **Symmetric player swapping**: There are only \\( 10 \times 10 \times 21 \times 21 = 44{,}100 \\) non-winning `(pos_active, pos_other, score_active, score_other)` states! By always putting the *active* player first and swapping arguments `(pos_other, nxt_pos, score_other, score_active + nxt_pos)` on recursion, we do not even need a `turn` flag in the state key.
 
 ```python
 from collections import Counter

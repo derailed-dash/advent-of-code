@@ -508,3 +508,6 @@ pages:
   - name: 2
     link: /2026/2
     problem: "Fulminating Farmland"
+  - name: 3
+    link: /2026/3
+    problem: "Foggy Forest"

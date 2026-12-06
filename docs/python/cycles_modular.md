@@ -40,24 +40,24 @@ Then you unlock Part 2:
 
 > *"Do the exact same thing `1_000_000_000` times."*
 > Or `1_000_000_000_000` times.
-> Or wait until six parallel walkers collide at step \( 10^{13} \).
+> Or wait until six parallel walkers collide at step \\( 10^{13} \\).
 
 If you just change `2022` to `1_000_000_000_000` and hit run, you are not watching a fast algorithm anymore — you are watching your terminal sit blank half an hour later while a single CPU core melts. (Ask me how I know — my first brute-force attempt on `2023 Day 8` was still chugging 30 minutes later before I finally hit `Ctrl+C`.)
 
-The insight that shatters Part 2 scale is the **Pigeonhole Principle**. Whenever a simulation is **deterministic** (the next state depends *only* on the current state) and operates over a **finite** state space of size \( N \), it cannot produce new states forever. By step \( N + 1 \) at the absolute latest, it *must* revisit a state it has already seen. From that moment onward, every subsequent transition is locked into a repeating loop forever.
+The insight that shatters Part 2 scale is the **Pigeonhole Principle**. Whenever a simulation is **deterministic** (the next state depends *only* on the current state) and operates over a **finite** state space of size \\( N \\), it cannot produce new states forever. By step \\( N + 1 \\) at the absolute latest, it *must* revisit a state it has already seen. From that moment onward, every subsequent transition is locked into a repeating loop forever.
 
 ![State transition path entering a periodic repeat cycle](/assets/images/pj_cycle_rho_diagram.png){: .no-mat}
 
-Notice the classic "rho" (\(\rho\)) shape in the diagram above. Every deterministic finite system splits neatly into two phases:
+Notice the classic "rho" (\\(\rho\\)) shape in the diagram above. Every deterministic finite system splits neatly into two phases:
 
-1. **A lead-in (transient tail)** of length \(\mu\) steps before the system first touches its eventual cycle.
-2. **A repeating cycle** of period \(P = t - \mu\), starting the first time a state repeats at step \(t\).
+1. **A lead-in (transient tail)** of length \\(\mu\\) steps before the system first touches its eventual cycle.
+2. **A repeating cycle** of period \\(P = t - \mu\\), starting the first time a state repeats at step \\(t\\).
 
-Once you catch that first repeat, simulating a trillion steps is pointless. Any target step \(T \ge \mu\) maps straight onto an already-visited step inside the first cycle using remainder arithmetic:
+Once you catch that first repeat, simulating a trillion steps is pointless. Any target step \\(T \ge \mu\\) maps straight onto an already-visited step inside the first cycle using remainder arithmetic:
 
 $$T_{\text{equiv}} = \mu + ((T - \mu) \bmod P)$$
 
-Instead of running \(10^{12}\) iterations, you simulate \(\mu + P\) iterations and jump across the rest in \(O(1)\).
+Instead of running \\(10^{12}\\) iterations, you simulate \\(\mu + P\\) iterations and jump across the rest in \\(O(1)\\).
 
 ---
 
@@ -65,9 +65,9 @@ Instead of running \(10^{12}\) iterations, you simulate \(\mu + P\) iterations a
 
 ![Lead-in states before periodic repetition](/assets/images/repeating_configs.png)
 
-Depending on what the puzzle is asking for at step \(T\), you will reach for one of two cycle-jumping patterns:
+Depending on what the puzzle is asking for at step \\(T\\), you will reach for one of two cycle-jumping patterns:
 
-- **Direct state lookup**: The answer depends only on the system configuration *at* step \(T\) — e.g. the north support load on a tilted reflector dish in `2023 Day 14`, or memory bank loop size in `2017 Day 6`.
+- **Direct state lookup**: The answer depends only on the system configuration *at* step \\(T\\) — e.g. the north support load on a tilted reflector dish in `2023 Day 14`, or memory bank loop size in `2017 Day 6`.
 - **Cumulative delta jumping**: Something keeps *growing* monotonically across cycles — e.g. the rock tower height in [2022 Day 17](/2022/17) — so the global state never repeats verbatim, even though the active top profile does.
 
 ### Generic Cycle Extrapolation
@@ -212,7 +212,7 @@ Selecting the right dictionary key is where cycle detection usually succeeds or 
 
 ## Synchronising Independent Cycles with `math.lcm`
 
-Sometimes a single global snapshot won't save you because the combined system period is *still* \( 10^{13} \) or \( 10^{14} \) — far too large to reach even a single repeat of the whole machine.
+Sometimes a single global snapshot won't save you because the combined system period is *still* \\( 10^{13} \\) or \\( 10^{14} \\) — far too large to reach even a single repeat of the whole machine.
 
 When that happens, step back and inspect the input topology. Often the system is actually **several small, independent sub-cycles** running side by side, and you only win when they all fire at once.
 
@@ -223,11 +223,11 @@ Two classic examples in [`/2023/`](/2023/) (see the [2023 notebook](https://gith
 
 ![Conjunction counter subgraphs from Pulse Propagation](/assets/images/graphviz_module_graph.png)
 
-Instead of simulating \( 10^{14} \) steps for all four counters together, measure the cycle period \(P_i\) of each subgraph independently and combine them with `math.lcm(*periods)` (built into Python's standard library since Python 3.9).
+Instead of simulating \\( 10^{14} \\) steps for all four counters together, measure the cycle period \\(P_i\\) of each subgraph independently and combine them with `math.lcm(*periods)` (built into Python's standard library since Python 3.9).
 
 ### Always Verify Zero Phase Offset First
 
-Here is the crucial catch that trips people up every December: **`math.lcm(*periods)` ONLY works when `phase_offset == 0`** — meaning each loop reaches its trigger at exact integer multiples \(k \cdot P_i\) (so `first_hit == period`, with no non-zero lead-in shift and no multiple goal hits per cycle).
+Here is the crucial catch that trips people up every December: **`math.lcm(*periods)` ONLY works when `phase_offset == 0`** — meaning each loop reaches its trigger at exact integer multiples \\(k \cdot P_i\\) (so `first_hit == period`, with no non-zero lead-in shift and no multiple goal hits per cycle).
 
 Never blindly break on the first goal hit and call `math.lcm`. Walk until the underlying state repeats in `seen`, then assert that the full state loop period is a multiple of the first goal hit and that goal hits occur at exact multiples of that period:
 
@@ -329,7 +329,7 @@ assert (-3) % 100 == 97
 That makes circular wrapping effortless:
 
 - **Circular dial rotation ([2025 Day 1](/2025/1))**: Turning a `0..99` dial left or right wraps cleanly with `(pos - steps) % 100`, and using mirror symmetry turns left-turn zero-crossing counts into a single `divmod` without nested `if/elif` branches!
-- **Toroidal robot teleportation (`2024 Day 14`, [`/2024/`](/2024/))**: A robot starting at \((p_x, p_y)\) with velocity \((v_x, v_y)\) — even negative velocities — jumps straight to second \(t\) in \(O(1)\) via:
+- **Toroidal robot teleportation (`2024 Day 14`, [`/2024/`](/2024/))**: A robot starting at \\((p_x, p_y)\\) with velocity \\((v_x, v_y)\\) — even negative velocities — jumps straight to second \\(t\\) in \\(O(1)\\) via:
 
 ```python
 def turn_dial(pos: int, direction: str, steps: int, dial_size: int = 100) -> tuple[int, int]:
@@ -354,7 +354,7 @@ assert ((2 + 2 * 5) % 11, (4 + (-3) * 5) % 7) == (1, 3)
 
 In [2022 Day 11 (*Monkey in the Middle*)](/2022/11) (see [`monkey.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2022/d11_monkey_in_the_middle/monkey.py){:target="_blank"}), Part 2 removes the `// 3` relief division and raises rounds from 20 to 10,000. Without clamping, squaring worry values repeatedly creates numbers with hundreds of thousands of digits, stalling Python's arbitrary-precision arithmetic.
 
-Because only addition and multiplication occur (no division!), modular congruence holds across every monkey's divisibility check simultaneously if we reduce modulo \(M = \operatorname{lcm}(d_1, d_2, \dots, d_k)\):
+Because only addition and multiplication occur (no division!), modular congruence holds across every monkey's divisibility check simultaneously if we reduce modulo \\(M = \operatorname{lcm}(d_1, d_2, \dots, d_k)\\):
 
 $$(a + b) \bmod M = ((a \bmod M) + b) \bmod M, \qquad (a \cdot b) \bmod M = ((a \bmod M) \cdot b) \bmod M$$
 
@@ -372,13 +372,13 @@ for _ in range(6):
     assert all((raw_worry % d) == (clamped_worry % d) for d in divisors)
 ```
 
-Since every divisor \(d_i\) divides `lcm_modulus`, reducing `worry %= lcm_modulus` leaves every `worry % d_i == 0` branch 100% identical while keeping `worry` small enough to fit inside a single 64-bit integer.
+Since every divisor \\(d_i\\) divides `lcm_modulus`, reducing `worry %= lcm_modulus` leaves every `worry % d_i == 0` branch 100% identical while keeping `worry` small enough to fit inside a single 64-bit integer.
 
 ### 3. Fast Exponentiation and Modular Inverses (`pow`)
 
-Never write `(base ** exp) % mod` when `exp` is large — Python will try to materialise `base ** exp` in RAM before `%` ever runs. Always use the built-in three-argument `pow(base, exp, mod)` for \(O(\log \text{exp})\) modular exponentiation.
+Never write `(base ** exp) % mod` when `exp` is large — Python will try to materialise `base ** exp` in RAM before `%` ever runs. Always use the built-in three-argument `pow(base, exp, mod)` for \\(O(\log \text{exp})\\) modular exponentiation.
 
-Better still, since Python 3.8+, passing `-1` as the exponent computes the **modular multiplicative inverse** \(a^{-1} \bmod m\) natively (raising `ValueError` if \(\gcd(a, m) \neq 1\)):
+Better still, since Python 3.8+, passing `-1` as the exponent computes the **modular multiplicative inverse** \\(a^{-1} \bmod m\\) natively (raising `ValueError` if \\(\gcd(a, m) \neq 1\\)):
 
 ```python
 # 2020 Day 25 sample Diffie-Hellman handshake (subject=7, loop=8, mod=20201227)
@@ -395,14 +395,14 @@ assert (3 * inv) % 11 == 1
 
 ## The Chinese Remainder Theorem
 
-Now suppose your sub-cycles *do* have non-zero phase offsets — the classic AoC setup where you want the earliest timestamp \(t \ge 0\) satisfying a list of simultaneous congruences:
+Now suppose your sub-cycles *do* have non-zero phase offsets — the classic AoC setup where you want the earliest timestamp \\(t \ge 0\\) satisfying a list of simultaneous congruences:
 
 $$t \equiv r_i \pmod{m_i} \quad \text{for } i = 1, \dots, k$$
 
 This pattern turns up directly in two standout puzzles in this repository:
 
-- **[2016 Day 15 (*Timing is Everything*)](/2016/15)** ([`rotating_discks.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2016/d15_rotating_discs_re_map_dataclass/rotating_discks.py){:target="_blank"}): Dropping a capsule at time \(t\) reaches disc \(i\) (with \(m_i\) positions, initially at \(p_i\)) at time \(t + i\), so slot `0` aligns when \(p_i + t + i \equiv 0 \pmod{m_i}\), i.e. \(t \equiv -(p_i + i) \pmod{m_i}\).
-- **2020 Day 13 (*Shuttle Search*)** ([`/2020/`](/2020/) and [`bus_schedule_pt2_primes_only.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2020/d13_bus_schedule_primes_and_lcm/bus_schedule_pt2_primes_only.py){:target="_blank"}): Bus \(b_i\) at index offset \(i\) departs at \(t + i\), requiring \(t + i \equiv 0 \pmod{b_i}\), i.e. \(t \equiv -i \pmod{b_i}\).
+- **[2016 Day 15 (*Timing is Everything*)](/2016/15)** ([`rotating_discks.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2016/d15_rotating_discs_re_map_dataclass/rotating_discks.py){:target="_blank"}): Dropping a capsule at time \\(t\\) reaches disc \\(i\\) (with \\(m_i\\) positions, initially at \\(p_i\\)) at time \\(t + i\\), so slot `0` aligns when \\(p_i + t + i \equiv 0 \pmod{m_i}\\), i.e. \\(t \equiv -(p_i + i) \pmod{m_i}\\).
+- **2020 Day 13 (*Shuttle Search*)** ([`/2020/`](/2020/) and [`bus_schedule_pt2_primes_only.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2020/d13_bus_schedule_primes_and_lcm/bus_schedule_pt2_primes_only.py){:target="_blank"}): Bus \\(b_i\\) at index offset \\(i\\) departs at \\(t + i\\), requiring \\(t + i \equiv 0 \pmod{b_i}\\), i.e. \\(t \equiv -i \pmod{b_i}\\).
 
 ### Iterative LCM Step-Sieving
 
@@ -453,7 +453,7 @@ assert solve_congruences_sieve([(3, 6), (5, 8)]) == (21, 24)
 
 ### Closed-Form CRT with Modular Inverses
 
-When all moduli \(m_1, m_2, \dots, m_k\) are **pairwise coprime** (for example the prime bus IDs in 2020 Day 13), you can compute \(t\) directly in closed form without any `while` loop at all. Let \(M = \prod_{i} m_i\) and \(M_i = M / m_i\):
+When all moduli \\(m_1, m_2, \dots, m_k\\) are **pairwise coprime** (for example the prime bus IDs in 2020 Day 13), you can compute \\(t\\) directly in closed form without any `while` loop at all. Let \\(M = \prod_{i} m_i\\) and \\(M_i = M / m_i\\):
 
 $$t \equiv \sum_{i=1}^{k} r_i \cdot M_i \cdot (M_i^{-1} \bmod m_i) \pmod M$$
 

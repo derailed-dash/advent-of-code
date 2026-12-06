@@ -38,7 +38,7 @@ In [Maths with SymPy](/python/sympy), symbolic algebra gets you out of trouble f
 
 Then Part 2 lands, and one of three things happens:
 
-1. **The numbers explode to \(10^{13}\) or beyond**, turning a nested `range(100)` loop into heat-death-of-the-universe runtime — whilst running SymPy's symbolic engine inside a loop of hundreds of puzzle inputs stretches a notebook cell from milliseconds to several seconds.
+1. **The numbers explode to \\(10^{13}\\) or beyond**, turning a nested `range(100)` loop into heat-death-of-the-universe runtime — whilst running SymPy's symbolic engine inside a loop of hundreds of puzzle inputs stretches a notebook cell from milliseconds to several seconds.
 2. **The system is underdetermined** — more variables than equations, like 13 buttons wired to 10 counters — so `sympy.solve()` shrugs and hands you free parameters instead of the smallest non-negative integer vector.
 3. **You don't actually have equations at all**, just noisy candidate sets (`dairy` might be `mxmxvkd` or `sqjhc`) or unimodal cost functions where an integer lattice rounding slip changes the total by two.
 
@@ -50,10 +50,10 @@ Before reaching for a heavyweight tool, match the mathematical shape of the puzz
 
 | Approach | Problem Shape | Integer Exactness | Typical AoC Runtime | Best AoC Fit |
 | :--- | :--- | :--- | :--- | :--- |
-| **Closed-Form Cramer's Rule (`divmod`)** | Fixed small linear systems (\(2 \times 2\)) | Exact (arbitrary-precision `int`) | Microseconds for hundreds of systems | `2024 Day 13` (Claw Contraption) |
+| **Closed-Form Cramer's Rule (`divmod`)** | Fixed small linear systems (\\(2 \times 2\\)) | Exact (arbitrary-precision `int`) | Microseconds for hundreds of systems | `2024 Day 13` (Claw Contraption) |
 | **Finite Differences / `Fraction` Fit** | Periodic growth sampled at 3 points | Exact (`int` or `Fraction`) | Sub-millisecond once samples exist | `2023 Day 21` (Step Counter) |
 | **`sympy.solve`** | Ad-hoc nonlinear or square symbolic equations | Exact symbolic rationals | Milliseconds per solve (hundreds of ms in loops) | `2023 Day 6`, `2023 Day 24` |
-| **`scipy.optimize.milp`** | Minimise \(\mathbf{c}^T \mathbf{x}\) subject to \(A\mathbf{x} = \mathbf{b}\), \(\mathbf{x} \in \mathbb{Z}_{\ge 0}^n\) | Exact after `np.rint` + matrix verify | Milliseconds per machine | `2025 Day 10` (Factory Joltages) |
+| **`scipy.optimize.milp`** | Minimise \\(\mathbf{c}^T \mathbf{x}\\) subject to \\(A\mathbf{x} = \mathbf{b}\\), \\(\mathbf{x} \in \mathbb{Z}_{\ge 0}^n\\) | Exact after `np.rint` + matrix verify | Milliseconds per machine | `2025 Day 10` (Factory Joltages) |
 | **Median / Mean / `minimize_scalar`** | Smooth 1D convex or unimodal integer cost | Must check `floor` and `ceil` | Sub-millisecond | `2021 Day 7` (Treachery of Whales) |
 | **Bipartite Constraint Propagation** | 1-to-1 bijection from candidate sets | Exact by set elimination | Microseconds | `2020 Days 16 & 21`, `2021 Day 8` |
 
@@ -61,15 +61,15 @@ Before reaching for a heavyweight tool, match the mathematical shape of the puzz
 
 ### Exact 2x2 Linear Systems with Cramer's Rule
 
-In [2024 Day 13 — Claw Contraption](/2024/) ([2024 Notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2024/Dazbo's_Advent_of_Code_2024.ipynb){:target="_blank"}), each machine gives two buttons moving a claw by \((A_x, A_y)\) and \((B_x, B_y)\), and asks for non-negative integer presses \((a, b)\) that land cleanly on \((P_x, P_y)\) whilst minimising \(3a + b\):
+In [2024 Day 13 — Claw Contraption](/2024/) ([2024 Notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2024/Dazbo's_Advent_of_Code_2024.ipynb){:target="_blank"}), each machine gives two buttons moving a claw by \\((A_x, A_y)\\) and \\((B_x, B_y)\\), and asks for non-negative integer presses \\((a, b)\\) that land cleanly on \\((P_x, P_y)\\) whilst minimising \\(3a + b\\):
 
 $$a A_x + b B_x = P_x, \qquad a A_y + b B_y = P_y$$
 
-Notice there is actually nothing to "optimise" once the button vectors are linearly independent! Two equations in two unknowns have at most **one** solution. Let \(\Delta = A_x B_y - A_y B_x\). By Cramer's rule:
+Notice there is actually nothing to "optimise" once the button vectors are linearly independent! Two equations in two unknowns have at most **one** solution. Let \\(\Delta = A_x B_y - A_y B_x\\). By Cramer's rule:
 
 $$a = \frac{P_x B_y - P_y B_x}{\Delta}, \qquad b = \frac{A_x P_y - A_y P_x}{\Delta}$$
 
-When Part 2 adds \(10^{13}\) to both prize coordinates, brute force dies instantly. SymPy solves it cleanly, yet even SymPy pays symbolic parsing overhead across hundreds of machines. Worse, a quick NumPy or plain-Python floating-point shortcut (`a = num / det; if a % 1 == 0`) risks precision drift at \(10^{13}\)+ scales where IEEE 754 `float64` only has 53 bits of significand precision (about \(9 \times 10^{15}\)). Multiply two large terms together before dividing, and floating-point rounding can turn an exact integer into `.999999999` or falsely pass a near-miss.
+When Part 2 adds \\(10^{13}\\) to both prize coordinates, brute force dies instantly. SymPy solves it cleanly, yet even SymPy pays symbolic parsing overhead across hundreds of machines. Worse, a quick NumPy or plain-Python floating-point shortcut (`a = num / det; if a % 1 == 0`) risks precision drift at \\(10^{13}\\)+ scales where IEEE 754 `float64` only has 53 bits of significand precision (about \\(9 \times 10^{15}\\)). Multiply two large terms together before dividing, and floating-point rounding can turn an exact integer into `.999999999` or falsely pass a near-miss.
 
 Python's built-in arbitrary-precision `int` and `divmod()` eliminate floating-point completely — solving hundreds of machines in a few milliseconds:
 
@@ -128,17 +128,17 @@ Notice that both `divmod` quotients preserve the exact sign and remainder even w
 
 ### Three-Point Quadratic Extrapolation
 
-Just as two points lock down a line, **three** distinct points uniquely determine a quadratic polynomial \(y = ax^2 + bx + c\):
+Just as two points lock down a line, **three** distinct points uniquely determine a quadratic polynomial \\(y = ax^2 + bx + c\\):
 
 ![Three points uniquely defining a quadratic curve](/assets/images/three-points_quadratic.png)
 
-In [2023 Day 21 — Step Counter](/2023/) ([2023 Notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2023/Dazbo's_Advent_of_Code_2023.ipynb){:target="_blank"}), Part 2 asks how many garden plots an elf can reach after \(26{,}501{,}365\) steps on an infinite tiling of square grids. Crucially, the target step count has the exact form \(s_{\text{half}} + k \cdot W\), where \(s_{\text{half}}\) reaches the first tile boundary and \(W\) is the square grid width. Because area grows quadratically as the diamond wavefront expands across identical tiles, sampling just three equidistant checkpoints \(k = 0, 1, 2\) gives you \((p_0, p_1, p_2)\) and lets you jump straight to \(k = 202{,}300\) in \(O(1)\) time.
+In [2023 Day 21 — Step Counter](/2023/) ([2023 Notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2023/Dazbo's_Advent_of_Code_2023.ipynb){:target="_blank"}), Part 2 asks how many garden plots an elf can reach after \\(26{,}501{,}365\\) steps on an infinite tiling of square grids. Crucially, the target step count has the exact form \\(s_{\text{half}} + k \cdot W\\), where \\(s_{\text{half}}\\) reaches the first tile boundary and \\(W\\) is the square grid width. Because area grows quadratically as the diamond wavefront expands across identical tiles, sampling just three equidistant checkpoints \\(k = 0, 1, 2\\) gives you \\((p_0, p_1, p_2)\\) and lets you jump straight to \\(k = 202{,}300\\) in \\(O(1)\\) time.
 
-At \(k = 0, 1, 2\), Newton forward differences handle any integer-valued quadratic clean as a whistle:
+At \\(k = 0, 1, 2\\), Newton forward differences handle any integer-valued quadratic clean as a whistle:
 
 $$\Delta_1 = p(1) - p(0), \qquad \Delta_2 = p(2) - 2p(1) + p(0), \qquad p(k) = p(0) + k\Delta_1 + \frac{k(k - 1)}{2}\Delta_2$$
 
-Because \(k(k - 1)\) is always even, integer division by `2` works exact even when the quadratic coefficient is a half-integer (such as the triangular numbers \(\frac{k(k+1)}{2}\), where \(\Delta_2 = 1\) is odd). For arbitrary non-uniform \(x\)-coordinates (like the `(-10, 105)`, `(-5, 5)`, `(2, 33)` curve above), `fractions.Fraction` Newton divided differences recover exact rational coefficients without NumPy Vandermonde float rounding:
+Because \\(k(k - 1)\\) is always even, integer division by `2` works exact even when the quadratic coefficient is a half-integer (such as the triangular numbers \\(\frac{k(k+1)}{2}\\), where \\(\Delta_2 = 1\\) is odd). For arbitrary non-uniform \\(x\\)-coordinates (like the `(-10, 105)`, `(-5, 5)`, `(2, 33)` curve above), `fractions.Fraction` Newton divided differences recover exact rational coefficients without NumPy Vandermonde float rounding:
 
 ```python
 from collections.abc import Sequence
@@ -188,11 +188,11 @@ Using `np.polyfit(xs, ys, 2)` is fine for rough plotting, yet when an AoC answer
 
 When a puzzle turns linear algebra into a true **optimisation** problem — finding the *minimum* non-negative integer vector satisfying equality constraints — SymPy hits a wall.
 
-Look at [2025 Day 10 — Factory](/2025/10) ([`d10.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2025/d10/d10.py){:target="_blank"}). Part 1 works in \(\text{GF}(2)\) where each button toggles lights and pressing a button twice cancels out, so BFS or small state bitmasks fly. Part 2 flips the rules: each button increments integer joltage counters by `1`, targets reach hundreds, and you want the minimum total button presses:
+Look at [2025 Day 10 — Factory](/2025/10) ([`d10.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2025/d10/d10.py){:target="_blank"}). Part 1 works in \\(\text{GF}(2)\\) where each button toggles lights and pressing a button twice cancels out, so BFS or small state bitmasks fly. Part 2 flips the rules: each button increments integer joltage counters by `1`, targets reach hundreds, and you want the minimum total button presses:
 
 $$\min_{\mathbf{x}} \sum_{j=1}^{n} x_j \qquad \text{subject to} \quad A\mathbf{x} = \mathbf{b}, \quad \mathbf{x} \ge \mathbf{0}, \quad \mathbf{x} \in \mathbb{Z}^n$$
 
-On real inputs you routinely have **13 buttons and 10 counters**. Because there are more variables than equations, the system is underdetermined. Handing \(A\mathbf{x} = \mathbf{b}\) to `sympy.solve()` yields expressions with three free parameters (`x10`, `x11`, `x12`), leaving you to search parameter bounds manually whilst enforcing non-negativity and integrality.
+On real inputs you routinely have **13 buttons and 10 counters**. Because there are more variables than equations, the system is underdetermined. Handing \\(A\mathbf{x} = \mathbf{b}\\) to `sympy.solve()` yields expressions with three free parameters (`x10`, `x11`, `x12`), leaving you to search parameter bounds manually whilst enforcing non-negativity and integrality.
 
 And why can't you simply use a continuous linear program (`scipy.optimize.linprog`) and round the answer? Because the continuous optimum frequently sits on a fractional vertex that does not round cleanly to the nearest valid integer lattice point:
 
@@ -203,7 +203,7 @@ This is exactly what **Mixed-Integer Linear Programming (MILP)** solves out of t
 - **`c`**: Cost vector per variable (`np.ones(num_buttons)` to minimise total presses; or `[3, 1]` if buttons have unequal token costs).
 - **`integrality`**: Array of `1`s (`np.ones(num_buttons, dtype=int)`) constraining every variable to integers.
 - **`bounds`**: `Bounds(lb=0, ub=np.inf)` enforcing non-negative presses.
-- **`constraints`**: `LinearConstraint(matrix_a, target, target)` encoding exact equality \(A\mathbf{x} = \mathbf{b}\) (matching lower and upper bounds).
+- **`constraints`**: `LinearConstraint(matrix_a, target, target)` encoding exact equality \\(A\mathbf{x} = \mathbf{b}\\) (matching lower and upper bounds).
 
 Two guardrails matter in practice:
 
@@ -260,14 +260,14 @@ Notice how concise that is — 15 lines of Python replace a custom branch-and-bo
 
 ## 1D Convex Optimisation: `minimize_scalar` vs Median and Mean
 
-Sometimes the search space has only **one** integer variable — pick a target position \(p\) across a set of coordinates \(x_1, \dots, x_n\) to minimise total cost.
+Sometimes the search space has only **one** integer variable — pick a target position \\(p\\) across a set of coordinates \\(x_1, \dots, x_n\\) to minimise total cost.
 
 Take [2021 Day 7 — The Treachery of Whales](/2021/7):
 
-- **Part 1** uses linear fuel cost \(f_1(p) = \sum_{i=1}^n |x_i - p|\). That is an \(L_1\) norm sum, and its global minimum is always the **median** of the positions (not the mean!).
-- **Part 2** switches to triangular numbers \(f_2(p) = \sum_{i=1}^n \frac{d_i(d_i + 1)}{2}\) where \(d_i = |x_i - p|\). Expanding \(\frac{1}{2}(x_i - p)^2 + \frac{1}{2}|x_i - p|\) shows it is a sum of a squared error term (minimised at the **mean** \(\mu\)) plus a smaller linear term bounded by \(\frac{1}{2}\). Differentiating proves the continuous minimum always sits within \(0.5\) of the sample mean!
+- **Part 1** uses linear fuel cost \\(f_1(p) = \sum_{i=1}^n |x_i - p|\\). That is an \\(L_1\\) norm sum, and its global minimum is always the **median** of the positions (not the mean!).
+- **Part 2** switches to triangular numbers \\(f_2(p) = \sum_{i=1}^n \frac{d_i(d_i + 1)}{2}\\) where \\(d_i = |x_i - p|\\). Expanding \\(\frac{1}{2}(x_i - p)^2 + \frac{1}{2}|x_i - p|\\) shows it is a sum of a squared error term (minimised at the **mean** \\(\mu\\)) plus a smaller linear term bounded by \\(\frac{1}{2}\\). Differentiating proves the continuous minimum always sits within \\(0.5\\) of the sample mean!
 
-When you recognise that analytical shortcut, checking `floor(mean)` and `ceil(mean)` solves Part 2 in \(O(n)\) time. When you *don't* spot the calculus trick — or when the 1D cost function is nonlinear, piecewise, or awkward to differentiate — `scipy.optimize.minimize_scalar(..., method="bounded")` still finds the continuous valley cleanly via Brent's method + golden-section search.
+When you recognise that analytical shortcut, checking `floor(mean)` and `ceil(mean)` solves Part 2 in \\(O(n)\\) time. When you *don't* spot the calculus trick — or when the 1D cost function is nonlinear, piecewise, or awkward to differentiate — `scipy.optimize.minimize_scalar(..., method="bounded")` still finds the continuous valley cleanly via Brent's method + golden-section search.
 
 The catch with *both* approaches is identical: **never round a continuous minimum with `round()`**. Because the discrete objective is asymmetric around a fractional minimum, always evaluate **both** `math.floor(x_opt)` and `math.ceil(x_opt)` and take the smaller integer cost:
 
@@ -381,7 +381,7 @@ assert resolve_unique_assignments(allergen_candidates) == {
 
 ### Paired Push/Pop Stack Constraints
 
-Every few years, an AoC assembly or VM puzzle looks intractable — \(9^{14}\) valid 14-digit model numbers in [2021 Day 24 — Arithmetic Logic Unit](/2021/24) — until you print the instruction blocks side by side and discover they aren't arbitrary at all.
+Every few years, an AoC assembly or VM puzzle looks intractable — \\(9^{14}\\) valid 14-digit model numbers in [2021 Day 24 — Arithmetic Logic Unit](/2021/24) — until you print the instruction blocks side by side and discover they aren't arbitrary at all.
 
 In Day 24, the ALU uses register `z` as a **base-26 stack**:
 
@@ -392,8 +392,9 @@ Once you pair each push block `(push_idx, add_y)` with its matching pop block `(
 
 $$\text{digit}[j] - \text{digit}[i] = \Delta \qquad (\Delta = \text{add\_y}_i + \text{check\_x}_j)$$
 
-To maximise the 14-digit string, push `digit[i]` as high as `9` allows (`min(9, 9 - delta)`); to minimise it, push `digit[i]` as low as `1` allows (`max(1, 1 - delta)`). Seven stack pops solve a \(2.28 \times 10^{13}\) search space in microseconds:
+To maximise the 14-digit string, push `digit[i]` as high as `9` allows (`min(9, 9 - delta)`); to minimise it, push `digit[i]` as low as `1` allows (`max(1, 1 - delta)`). Seven stack pops solve a \\(2.28 \times 10^{13}\\) search space in microseconds:
 
+{% raw %}
 ```python
 def solve_paired_stack_bounds(
     block_params: list[tuple[int, int, int]],
@@ -437,6 +438,7 @@ synthetic_alu = [
 assert solve_paired_stack_bounds(synthetic_alu, maximise=True) == "6799"
 assert solve_paired_stack_bounds(synthetic_alu, maximise=False) == "1134"
 ```
+{% endraw %}
 
 ## AoC Examples
 
@@ -444,9 +446,9 @@ assert solve_paired_stack_bounds(synthetic_alu, maximise=False) == "1134"
 | :--- | :--- | :--- |
 | **2020 Day 16 — Ticket Translation** | Bipartite singleton peeling over valid field-to-column sets | [`ticket_processor.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2020/d16_ticket_validation_with_sets/ticket_processor.py){:target="_blank"} ([2020 Hub](/2020/)) |
 | **2020 Day 21 — Allergen Assessment** | Set intersection followed by `resolve_unique_assignments` | [`ingredients.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2020/d21_allergens_with_sets_and_iterable_unpacking/ingredients.py){:target="_blank"} ([2020 Hub](/2020/)) |
-| **2021 Day 7 — The Treachery of Whales** | Median (\(L_1\)) vs `minimize_scalar` / mean \(\pm 0.5\) checked at `floor`/`ceil` | [2021 Day 7](/2021/7) |
+| **2021 Day 7 — The Treachery of Whales** | Median (\\(L_1\\)) vs `minimize_scalar` / mean \\(\pm 0.5\\) checked at `floor`/`ceil` | [2021 Day 7](/2021/7) |
 | **2021 Day 8 — Seven Segment Search** | Set-algebra candidate elimination (plus `7!` permutation search) | [2021 Day 8](/2021/8) |
 | **2021 Day 24 — Arithmetic Logic Unit** | Base-26 stack push/pop paired digit constraints | [2021 Day 24](/2021/24) |
 | **2023 Day 21 — Step Counter** | 3-point equidistant quadratic finite differences | [2023 Notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2023/Dazbo's_Advent_of_Code_2023.ipynb){:target="_blank"} ([2023 Hub](/2023/)) |
-| **2024 Day 13 — Claw Contraption** | Exact integer \(2 \times 2\) Cramer's rule via `divmod` at \(10^{13}\) scale | [2024 Notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2024/Dazbo's_Advent_of_Code_2024.ipynb){:target="_blank"} ([2024 Hub](/2024/)) |
+| **2024 Day 13 — Claw Contraption** | Exact integer \\(2 \times 2\\) Cramer's rule via `divmod` at \\(10^{13}\\) scale | [2024 Notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2024/Dazbo's_Advent_of_Code_2024.ipynb){:target="_blank"} ([2024 Hub](/2024/)) |
 | **2025 Day 10 — Factory** | Underdetermined non-negative integer minimisation via `scipy.optimize.milp` | [2025 Day 10](/2025/10) ([`d10.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2025/d10/d10.py){:target="_blank"}) |

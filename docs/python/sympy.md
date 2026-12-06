@@ -128,7 +128,7 @@ print(integral)
 
 ### Solving Quadratics
 
-Here, I use `solve()` to determine the values of \( x \). I've specified `dict=True` such that \( x \) can be retrieved by passing its symbol as a dictionary key to the returned `solutions` dictionary.
+Here, I use `solve()` to determine the values of \\( x \\). I've specified `dict=True` such that \\( x \\) can be retrieved by passing its symbol as a dictionary key to the returned `solutions` dictionary.
 
 ```python
 expr = x**2 + 3*x - 10
@@ -250,7 +250,7 @@ def solve_part2(data: list[str]):
 
 ### Claw Machine Linear Systems
 
-In [2024 Day 13 - Claw Contraption](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2024/Dazbo's_Advent_of_Code_2024.ipynb){:target="_blank"}, each claw machine is configured with two button offsets (\( A \) and \( B \)) and a target prize location:
+In [2024 Day 13 - Claw Contraption](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2024/Dazbo's_Advent_of_Code_2024.ipynb){:target="_blank"}, each claw machine is configured with two button offsets (\\( A \\) and \\( B \\)) and a target prize location:
 
 $$
 \begin{align}
@@ -259,7 +259,7 @@ a \cdot Y_A + b \cdot Y_B &= Y_{\text{prize}}
 \end{align}
 $$
 
-Finding the exact button presses \( a \) and \( b \) to reach the prize is a system of two linear equations with two unknowns. SymPy's `solve()` solves this effortlessly and allows us to verify that both \( a \) and \( b \) resolve to concrete non-negative integers:
+Finding the exact button presses \\( a \\) and \\( b \\) to reach the prize is a system of two linear equations with two unknowns. SymPy's `solve()` solves this effortlessly and allows us to verify that both \\( a \\) and \\( b \\) resolve to concrete non-negative integers:
 
 ```python
 import sympy
@@ -282,4 +282,4 @@ def solve_claw_machine(ax: int, ay: int, bx: int, by: int, px: int, py: int) -> 
 
 Combined with [2023 Day 24](#trajectory-intersection) (where 3D hailstone ray intersections form a larger system of equations), SymPy turns what would otherwise be complex algebra into declarative, readable Python.
 
-For closed-form \( 2 \times 2 \) Cramer's rule (which solves hundreds of claw machines in sub-millisecond pure Python), Mixed-Integer Linear Programming (`scipy.optimize.milp`) on under-determined button and joltage systems, polynomial extrapolation, and constraint-propagation search, see the companion chapter on [Constraint Solving and Integer Optimisation](/python/linear_optimisation).
+For closed-form \\( 2 \times 2 \\) Cramer's rule (which solves hundreds of claw machines in sub-millisecond pure Python), Mixed-Integer Linear Programming (`scipy.optimize.milp`) on under-determined button and joltage systems, polynomial extrapolation, and constraint-propagation search, see the companion chapter on [Constraint Solving and Integer Optimisation](/python/linear_optimisation).

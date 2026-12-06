@@ -18,7 +18,7 @@ My hope is that this repository and companion site help you:
 
 | Year | Progress | Format | Site Entry Point |
 | :--- | :--- | :--- | :--- |
-| **2026** | `2 / 12` (`4 ★`) | Python Scripts + Walkthroughs (Template v3) | [2026 Walkthroughs](https://aoc.just2good.co.uk/2026/) |
+| **2026** | `3 / 12` (`6 ★`) | Python Scripts + Walkthroughs (Template v3) | [2026 Walkthroughs](https://aoc.just2good.co.uk/2026/) |
 | **2025** | `12 / 12` (`24 ★`) | Python Scripts + Walkthroughs | [2025 Walkthroughs](https://aoc.just2good.co.uk/2025/) |
 | **2024** | `25 / 25` (`50 ★`) | Jupyter Notebook + Google Colab | [2024 Notebook](https://aoc.just2good.co.uk/2024/) |
 | **2023** | `25 / 25` (`50 ★`) | Jupyter Notebook + Google Colab | [2023 Notebook](https://aoc.just2good.co.uk/2023/) |

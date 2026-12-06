@@ -37,7 +37,7 @@ All of the reusable helpers below (apart from the copy-ready `DisjointSet` recip
 
 ## Merging Overlapping Intervals
 
-Given unsorted closed intervals `[start, end]`, sort by start coordinate and coalesce overlaps in a single \( O(n \log n) \) pass without mutating the caller's list. Note how `aoc_common.merge_intervals` also normalises unit-step `range(a, b)` objects cleanly and supports `merge_adjacent=True` when `[1, 5]` and `[6, 8]` should merge into `[1, 8]`:
+Given unsorted closed intervals `[start, end]`, sort by start coordinate and coalesce overlaps in a single \\( O(n \log n) \\) pass without mutating the caller's list. Note how `aoc_common.merge_intervals` also normalises unit-step `range(a, b)` objects cleanly and supports `merge_adjacent=True` when `[1, 5]` and `[6, 8]` should merge into `[1, 8]`:
 
 ```python
 from collections.abc import Iterable, Sequence
@@ -71,7 +71,7 @@ When a puzzle goes beyond coalescing overlapping pairs — e.g. splitting half-o
 
 ## Binary Search, `lower_bound`, and `upper_bound`
 
-When an input space spans \( 10^{12}+ \) values but a monotonic property flips from `False` to `True` at a single threshold, \( O(\log n) \) binary search solves it in microseconds.
+When an input space spans \\( 10^{12}+ \\) values but a monotonic property flips from `False` to `True` at a single threshold, \\( O(\log n) \\) binary search solves it in microseconds.
 
 Use **exact-match search** (`binary_search`) when looking for a candidate returning an exact target value, and use **monotonic predicate bounds** (`lower_bound` / `upper_bound`) when looking for the minimum passing input or maximum passing budget:
 
@@ -138,7 +138,7 @@ assert upper_bound(0, 20, lambda x: x**2 <= 200) == 14
 
 ## Disjoint Set / Union-Find (`DisjointSet`)
 
-Whenever a puzzle asks you to incrementally connect nodes and query component sizes or track when everything forms a single cluster (such as wiring junction boxes in [2025 Day 8](/2025/8) or Kruskal's minimum spanning tree), a **Disjoint Set Union (DSU)** tracks connected components in near-\( O(1) \) amortised time (`α(n)`) with zero third-party dependencies.
+Whenever a puzzle asks you to incrementally connect nodes and query component sizes or track when everything forms a single cluster (such as wiring junction boxes in [2025 Day 8](/2025/8) or Kruskal's minimum spanning tree), a **Disjoint Set Union (DSU)** tracks connected components in near-\\( O(1) \\) amortised time (`α(n)`) with zero third-party dependencies.
 
 Here is a clean, copy-ready Python `>=3.13` generic implementation using path halving and union-by-size:
 
@@ -195,7 +195,7 @@ class DisjointSet[T]:
 
 ## Get Factors
 
-To enumerate all positive divisors of `num` in \( O(\sqrt{n}) \), iterate up to `math.isqrt(num)` and add each divisor pair `(i, num // i)`. Wrapping with [`@functools.cache`](/python/recursion#optimising-memoisation) avoids recomputing divisors in repeated inner loops:
+To enumerate all positive divisors of `num` in \\( O(\sqrt{n}) \\), iterate up to `math.isqrt(num)` and add each divisor pair `(i, num // i)`. Wrapping with [`@functools.cache`](/python/recursion#optimising-memoisation) avoids recomputing divisors in repeated inner loops:
 
 ```python
 import math

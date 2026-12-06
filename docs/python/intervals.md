@@ -32,9 +32,9 @@ mathjax: true
 
 Part 1 lulls you into thinking everything is tiny. You are given a few hundred ingredient IDs or a neat little `[-50, 50]` bounding cube, so you chuck the integers into a Python `set`, take unions and differences, and collect your gold star in under a second.
 
-Then Part 2 arrives. Suddenly those seed ranges span \( 10^{14} \) integers, or 3D reactor cuboids stretch across hundreds of thousands of units per axis. Try building an element-level `set` of \( 10^{14} \) coordinates and Python will politely ask for a few hundred terabytes of RAM before crashing out.
+Then Part 2 arrives. Suddenly those seed ranges span \\( 10^{14} \\) integers, or 3D reactor cuboids stretch across hundreds of thousands of units per axis. Try building an element-level `set` of \\( 10^{14} \\) coordinates and Python will politely ask for a few hundred terabytes of RAM before crashing out.
 
-The mental shift is to **stop modelling individual elements and start doing arithmetic on boundary endpoints**. With \( R \) intervals, sorting and sweeping endpoints runs in \( O(R \log R) \) time and \( O(R) \) memory — completely indifferent to whether a range spans ten numbers or ten trillion!
+The mental shift is to **stop modelling individual elements and start doing arithmetic on boundary endpoints**. With \\( R \\) intervals, sorting and sweeping endpoints runs in \\( O(R \log R) \\) time and \\( O(R) \\) memory — completely indifferent to whether a range spans ten numbers or ten trillion!
 
 If you just need basic sorting and coalescing of overlapping `[start, end]` pairs, start with `merge_intervals` in [Useful Algorithms](/python/useful_algorithms#merging-overlapping-intervals). Here we build a complete **half-open range algebra** toolkit for subtracting, splitting, shifting, and compressing multi-dimensional intervals.
 
@@ -144,7 +144,7 @@ Once you have `Span.subtract` and `merge_spans`, three classic AoC puzzle patter
 
 - **[2016 Day 20 (Firewall Rules)](/2016/20)**: Subtract merged blacklist `Span`s from `[0, 2**32)` to reveal every allowed IP span — giving both the lowest valid IP (`allowed[0].start`) and the total allowed count (`sum(s.length for s in allowed)`).
 - **[2022 Day 15 (Beacon Exclusion Zone)](/2022/15)**: For a candidate row `y`, each sensor at `(sx, sy)` with Manhattan radius `r` projects a horizontal slice `[sx - reach, sx + reach + 1)` where `reach = r - abs(sy - y)`. Merging those spans counts excluded positions on `y=2_000_000`, and finding a row where `merge_spans` inside `[0, 4_000_001)` leaves two spans pinpoints the lone hidden beacon at `merged[0].stop`!
-- **[2025 Day 5 (Cafeteria)](/2025/5)**: Merge overlapping fresh-ingredient ID ranges spanning \( 10^{14}+ \) values and sum `s.length` in microseconds.
+- **[2025 Day 5 (Cafeteria)](/2025/5)**: Merge overlapping fresh-ingredient ID ranges spanning \\( 10^{14}+ \\) values and sum `s.length` in microseconds.
 
 ```python
 from collections.abc import Iterable, Sequence
@@ -289,7 +289,7 @@ Look how clean that three-way slice is: no tangled `if/elif` overlap cases — `
 
 What if instead of shifting 1D intervals linearly, your rules branch across **multiple independent dimensions**?
 
-In **2023 Day 19** (*Aplenty*, in [AoC 2023](/2023/) — see [the 2023 notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2023/Dazbo's_Advent_of_Code_2023.ipynb){:target="_blank"}), Part 2 asks how many distinct `(x, m, a, s)` combinations in `1..4000` reach Accepted (`A`). That is \( 4000^4 = 2.56 \times 10^{14} \) points — impossible to test one by one!
+In **2023 Day 19** (*Aplenty*, in [AoC 2023](/2023/) — see [the 2023 notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2023/Dazbo's_Advent_of_Code_2023.ipynb){:target="_blank"}), Part 2 asks how many distinct `(x, m, a, s)` combinations in `1..4000` reach Accepted (`A`). That is \\( 4000^4 = 2.56 \times 10^{14} \\) points — impossible to test one by one!
 
 Instead, push a **4D hypercuboid** `Box` (`type Box = dict[str, Span]`) starting with `Span(1, 4001)` on every axis through the workflow decision tree. Whenever a rule compares a single axis (`a < 2006` or `m > 2090`), split only that axis into its `True` (matching) and `False` (remainder) sub-spans:
 
@@ -389,7 +389,7 @@ In **[2021 Day 22 (Reactor Reboot)](/2021/22)**, hundreds of `on` and `off` 3D c
 The cure is **Coordinate Compression**:
 
 1. Collect every half-open boundary endpoint (`start` and `stop`) from every instruction along each axis, sort them, and deduplicate (`x_0 < x_1 < ...`).
-2. Those \( M \) unique boundary coordinates partition space into \( M - 1 \) non-uniform intervals `[xs[i], xs[i + 1])` — **nothing ever changes partway inside a single cell**!
+2. Those \\( M \\) unique boundary coordinates partition space into \\( M - 1 \\) non-uniform intervals `[xs[i], xs[i + 1])` — **nothing ever changes partway inside a single cell**!
 3. Map each instruction's bounds onto compact dense grid indices via `bisect.bisect_left` and toggle voxels `(i, j, k)` inside a dense `bytearray`.
 4. Sum the real physical volume of every active compressed voxel:
 
@@ -468,7 +468,7 @@ assert count_active_voxels([]) == 0
 
 The exact same sparse-axis idea works in reverse when a puzzle asks you to *expand* empty space by a million rows or columns, as in **2023 Day 11** (*Cosmic Expansion*, in [AoC 2023](/2023/) — see [the 2023 notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2023/Dazbo's_Advent_of_Code_2023.ipynb){:target="_blank"}).
 
-Never allocate a million empty strings! Instead, build a 1D prefix-sum coordinate table along rows and columns where occupied lines advance by `1` and empty lines advance by `expansion`. Computing the expanded Manhattan distance between any pair of galaxies becomes two \( O(1) \) array lookups:
+Never allocate a million empty strings! Instead, build a 1D prefix-sum coordinate table along rows and columns where occupied lines advance by `1` and empty lines advance by `expansion`. Computing the expanded Manhattan distance between any pair of galaxies becomes two \\( O(1) \\) array lookups:
 
 ```python
 from collections.abc import Sequence

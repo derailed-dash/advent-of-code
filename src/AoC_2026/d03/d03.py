@@ -1,31 +1,21 @@
 """Author: Darren
-Date: 01/12/2026
+Date: 06/12/2026
 
-Solving https://adventofcode.com/2026/day/3
+Solving https://adventofcode.com/2026/day/3 — Foggy Forest
 
-Template v3 standalone solution module powered by :func:`aoc_common.run_puzzle`.
-
-How This Module Works:
-    1. Paste the example input into ``input/sample_input_part_1.txt`` and update
-       ``PART1_SAMPLES`` (replacing ``None`` with the example's expected answer).
-    2. Implement ``parse_input(raw)`` — called fresh before each sample and before each
-       real part so mutating parsed data in Part 1 cannot affect Part 2.
-    3. Implement ``part1(data)`` and ``part2(data)``. Returning ``None`` marks a part as
-       not started so it skips cleanly without failing.
-    4. Run via ``make run <day>``, ``uv run --no-sync aoc run <year> <day> [flags]``,
-       or directly with ``uv run --no-sync python <script.py> [flags]``:
-       - ``-s`` / ``--sample-only``: validate sample assertions only (uses ``DEBUG`` logs)
-       - ``-p {1,2,all}``: run Part 1, Part 2, or both (defaults to ``all``)
-       - ``--no-samples``: skip sample validation before running on ``input.txt``
-       - ``-d`` / ``--debug``: keep ``DEBUG`` logging active on real ``input.txt``
-       - ``--json``: emit machine-readable JSON on stdout and Rich logs on stderr
-
-    Real puzzle input (``input/input.txt``) is downloaded lazily on demand when running
-    against real data and ``AOC_SESSION_COOKIE`` is configured.
+Given a 2D forest map of trees ('#') and ground ('.'), count the number of
+squares whose four corners all fall on trees. Tree coordinates are parsed into
+a ``set[ac.Point]`` for O(1) corner membership checks.
 
 Part 1:
+    Count grid-aligned squares by treating each tree as a top-left corner and
+    testing every valid side length ``delta`` extending right and down.
 
 Part 2:
+    Count both axis-aligned and rotated squares by iterating pairs of trees
+    ``(tl, tr)`` with edge vector ``(dx, dy)`` where ``dx >= 1`` and ``dy >= 0``
+    (identifying each square uniquely by its top/top-left corner), then rotating
+    the edge vector 90° clockwise to ``(-dy, +dx)`` to check ``bl`` and ``br``.
 """
 
 import logging
@@ -47,26 +37,80 @@ logger = logging.getLogger(locations.script_name)
 #                    Leave as None while scaffolding — entries with None are skipped rather
 #                    than failing. Replace None with the puzzle's example answer once known.
 PART1_SAMPLES: list[ac.SampleInput] = [
-    (locations.input_dir / "sample_input_part_1.txt", None),  # e.g. (..., 142) or ("inline\nsample", 142)
+    ("#...#\n.....\n.....\n.....\n#...#", 1),
+    (".#..#\n.....\n.....\n.#..#\n.....", 1),
+    (".....\n.....\n.##..\n.##..\n.....", 1),
+    ("#.###\n.##.#\n##.##\n.#.#.\n.##.#", 1),
+    ("#..#\n.##.\n.##.\n#..#", 2),
+    ("#...#\n.....\n..#.#\n.....\n#.#.#", 2),
+    ("#...#..\n.......\n..#...#\n.......\n#...#..\n.......\n..#...#", 2),
+    (".##..\n.##.#\n.....\n#.##.\n..##.", 2),
+    ("#.#.#\n.....\n#.#.#\n.....\n#.#.#", 5),
+    ("#####\n#####\n#####\n#####\n#####", 30),
 ]
 PART2_SAMPLES: list[ac.SampleInput] = [
-    (locations.input_dir / "sample_input_part_1.txt", None),  # or sample_input_part_2.txt if Part 2 differs
+    ("#...#\n.....\n.....\n.....\n#...#", 1),
+    (".#...\n....#\n.....\n#....\n...#.", 1),
+    ("..#..\n.....\n#...#\n.....\n..#..", 1),
+    ("....#..\n.......\n#......\n.......\n......#\n.......\n..#....", 1),
+    ("#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#", 6),
+    ("..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#..", 6),
+    ("#.###\n.##.#\n##.##\n.#.#.\n.##.#", 5),
+    ("#######\n#######\n#######\n#######\n#######\n#######\n#######", 196),
 ]
 
 
-def parse_input(raw: str) -> list[str]:
-    """Parse raw puzzle input into a fresh structure per part."""
-    return raw.splitlines()
+def parse_input(raw: str) -> tuple[int, int, set[ac.Point]]:
+    """Parse the forest grid into ``(width, height, tree_points)``."""
+    lines = raw.splitlines()
+
+    trees = {ac.Point(x, y) for y, row in enumerate(lines)
+                            for x, col in enumerate(row)
+                            if col == "#" }
+
+    return (len(lines[0]), len(lines), trees)
+
+def part1(data: tuple[int, int, set[ac.Point]]) -> int | str | None:
+    """Count all grid-aligned squares whose four corners are trees."""
+
+    width, height, trees = data
+    squares = 0
+
+    # Iterate over all trees and look for axis-aligned squares extending right and down
+    for tree in trees:
+        max_side = min((width-1) - tree.x, (height-1) - tree.y)
+        for delta in range(1, max_side+1):
+            # Check if TR, BL, and BR are all trees
+            if all(corner in trees 
+                        for corner in (ac.Point(tree.x + delta, tree.y),
+                                       ac.Point(tree.x, tree.y + delta),
+                                       ac.Point(tree.x + delta, tree.y + delta))):
+                squares += 1
+
+    return squares
 
 
-def part1(data: list[str]) -> int | str | None:
-    """Solve Part 1 and return the answer (or ``None`` while unimplemented)."""
-    return None
+def part2(data: tuple[int, int, set[ac.Point]]) -> int | str | None:
+    """Count all axis-aligned and rotated squares whose four corners are trees."""
+    _, _, trees = data
+    squares = 0
 
+    # Treat each tree as the unique top (or top-left) corner of a candidate square
+    for tl in trees:
+        # Pair with any tree strictly to the right (dx >= 1) and at or below (dy >= 0)
+        for tr in trees:
+            dx = tr.x - tl.x
+            dy = tr.y - tl.y
 
-def part2(data: list[str]) -> int | str | None:
-    """Solve Part 2 and return the answer (or ``None`` while unimplemented)."""
-    return None
+            if dx >= 1 and dy >= 0:
+                # Rotate the top edge vector (dx, dy) 90° clockwise to (-dy, +dx)
+                bl = ac.Point(tl.x - dy, tl.y + dx)
+                br = ac.Point(tr.x - dy, tr.y + dx)
+
+                if bl in trees and br in trees:
+                    squares += 1
+
+    return squares
 
 
 def main(argv: Sequence[str] | None = None) -> int:

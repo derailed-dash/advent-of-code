@@ -27,9 +27,9 @@ mathjax: true
 
 ## Overview
 
-Whilst a Python `list` is great for storing elements and accessing them quickly by index, it performs poorly when you repeatedly need to extract the smallest or largest item from thousands of changing candidates. Scanning an unsorted list each step costs \( O(n) \) per pop — \( O(n^2) \) overall.
+Whilst a Python `list` is great for storing elements and accessing them quickly by index, it performs poorly when you repeatedly need to extract the smallest or largest item from thousands of changing candidates. Scanning an unsorted list each step costs \\( O(n) \\) per pop — \\( O(n^2) \\) overall.
 
-A **priority queue** is an *abstract data structure* built to pop the minimum (or maximum) priority item in \( O(\log n) \) time, no matter how large the queue grows.
+A **priority queue** is an *abstract data structure* built to pop the minimum (or maximum) priority item in \\( O(\log n) \\) time, no matter how large the queue grows.
 
 ## When To Use a Priority Queue?
 
@@ -52,7 +52,7 @@ Calling something an *abstract data structure* specifies *what* operations it su
 
 ## Heaps
 
-Heaps are the standard backing implementation for priority queues because they guarantee \( O(\log n) \) push and pop performance by arranging elements as a complete **binary tree**:
+Heaps are the standard backing implementation for priority queues because they guarantee \\( O(\log n) \\) push and pop performance by arranging elements as a complete **binary tree**:
 
 ![Binary Tree](/assets/images/binary-tree.png){:style="width: 480px"}
 
@@ -71,9 +71,9 @@ In the array layout above, a parent at index `i` always has children at indices 
 
 ### Heapq Methods
 
-- `heapq.heapify(items)`: Reorder a list into a valid heap in-place in \( O(n) \) linear time.
-- `heapq.heappush(heap, element)`: Push an element while restoring the heap property in \( O(\log n) \).
-- `heapq.heappop(heap)`: Pop and return the smallest item in \( O(\log n) \).
+- `heapq.heapify(items)`: Reorder a list into a valid heap in-place in \\( O(n) \\) linear time.
+- `heapq.heappush(heap, element)`: Push an element while restoring the heap property in \\( O(\log n) \\).
+- `heapq.heappop(heap)`: Pop and return the smallest item in \\( O(\log n) \\).
 - `heapq.heappushpop(heap, element)`: Faster combined push followed by pop.
 - `heapq.nsmallest(k, iterable)` / `heapq.nlargest(k, iterable)`: Extract top-k items cleanly.
 

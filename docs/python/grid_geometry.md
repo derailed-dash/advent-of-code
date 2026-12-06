@@ -42,7 +42,7 @@ Then Part 2 scales the coordinates up by six orders of magnitude:
 
 Trying to allocate a `10**12`-tile `Grid` or `set[Point]` will swallow every byte of RAM on your machine before you have even finished walking the first trench!
 
-The insight that makes these problems collapse to milliseconds is **switching from cells to vertices and edges**. Instead of filling every individual square inside a polygon, represent the shape solely by its \(V\) boundary corners and evaluate area, containment, sides, and distances directly in \(O(V)\) or \(O(V^2)\) integer arithmetic.
+The insight that makes these problems collapse to milliseconds is **switching from cells to vertices and edges**. Instead of filling every individual square inside a polygon, represent the shape solely by its \\(V\\) boundary corners and evaluate area, containment, sides, and distances directly in \\(O(V)\\) or \\(O(V^2)\\) integer arithmetic.
 
 ---
 
@@ -70,21 +70,21 @@ Rather than manually pushing every vertex outward by `0.5` units depending on tu
 
 ![Exact Pick's Theorem lattice diagram showing A = 14, b = 18 boundary dots, and i = 6 interior dots](/assets/images/pj_shoelace_picks_diagram.png){: .no-mat}
 
-Given a simple closed polygon with \(n\) integer vertices \((x_0, y_0), (x_1, y_1), \dots, (x_{n-1}, y_{n-1})\) in clockwise or anti-clockwise order (with \((x_n, y_n) = (x_0, y_0)\)), the **Shoelace Formula** calculates twice the geometric area as an exact integer:
+Given a simple closed polygon with \\(n\\) integer vertices \\((x_0, y_0), (x_1, y_1), \dots, (x_{n-1}, y_{n-1})\\) in clockwise or anti-clockwise order (with \\((x_n, y_n) = (x_0, y_0)\\)), the **Shoelace Formula** calculates twice the geometric area as an exact integer:
 
 $$2A = \left| \sum_{k=0}^{n-1} \left( x_k y_{k+1} - x_{k+1} y_k \right) \right|$$
 
-Keeping `twice_area` as a pure Python `int` right up until the final `// 2` avoids floating-point precision loss when coordinates reach \(10^{12}\) or higher.
+Keeping `twice_area` as a pure Python `int` right up until the final `// 2` avoids floating-point precision loss when coordinates reach \\(10^{12}\\) or higher.
 
-Next, **Pick's Theorem** connects that geometric area \(A\) to the number of integer lattice points strictly **inside** the polygon (\(i\)) and **on** its boundary (\(b\)):
+Next, **Pick's Theorem** connects that geometric area \\(A\\) to the number of integer lattice points strictly **inside** the polygon (\\(i\\)) and **on** its boundary (\\(b\\)):
 
 $$A = i + \frac{b}{2} - 1$$
 
 Look at the L-shaped lattice diagram above to see Pick's Theorem in action:
 
-- Geometric area: \(A = 14\) (`twice_area = 28`)
-- Boundary lattice points: \(b = 18\)
-- Interior lattice points: \(i = 6\), satisfying \(6 + \frac{18}{2} - 1 = 14\)
+- Geometric area: \\(A = 14\\) (`twice_area = 28`)
+- Boundary lattice points: \\(b = 18\\)
+- Interior lattice points: \\(i = 6\\), satisfying \\(6 + \frac{18}{2} - 1 = 14\\)
 
 Rearranging Pick's equation gives us both AoC answers directly in integer arithmetic:
 
@@ -182,7 +182,7 @@ Sometimes you don't just need the *count* of enclosed tiles — you need to ask 
 
 In `2023 Day 10` (*Pipe Maze*, [`/2023/`](/2023/)), pipes can run shoulder-to-shoulder (`||`) without leaving an open grid cell between them — yet the space between them still connects to the outside! Naive grid flood-fill treats `||` as an impenetrable wall unless you double the grid resolution first.
 
-**Scanline parity** solves this on the original grid in a single \(O(H \cdot W)\) pass. Walk left-to-right across each row maintaining an `inside = False` toggle:
+**Scanline parity** solves this on the original grid in a single \\(O(H \cdot W)\\) pass. Walk left-to-right across each row maintaining an `inside = False` toggle:
 
 - Every vertical wall `|` crosses the scanline once and flips `inside = not inside`.
 - Horizontal pipe segments `-` never flip parity.
@@ -449,7 +449,7 @@ Not bad for 11 lines of corner arithmetic, right?
 
 ![Taxicab geometry vs Euclidean straight line on a city block grid](/assets/images/taxicab-geometry.png){: .no-mat}
 
-On orthogonal city-block grids, shortest distance isn't a straight Euclidean crow-fly line — it is **Manhattan (\(L_1\)) distance** (`|x1 - x2| + |y1 - y2|`, built right into [`aoc_common.Point.manhattan_distance_from`](/python/reusable_code)).
+On orthogonal city-block grids, shortest distance isn't a straight Euclidean crow-fly line — it is **Manhattan (\\(L_1\\)) distance** (`|x1 - x2| + |y1 - y2|`, built right into [`aoc_common.Point.manhattan_distance_from`](/python/reusable_code)).
 
 In [2018 Day 6 (*Chronal Coordinates*)](/2018/6) ([`d06.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2018/d06/d06.py){:target="_blank"}), we partition the grid into Manhattan **Voronoi regions** by assigning every coordinate to its unique closest seed. How do you know which seeds expand infinitely without searching forever?
 
@@ -487,13 +487,13 @@ sample_seeds = [Point(1, 1), Point(1, 6), Point(8, 3), Point(3, 4), Point(5, 5),
 assert largest_finite_voronoi_area(sample_seeds) == 17
 ```
 
-And here is one last Manhattan trick worth keeping in your back pocket: **the \(45^\circ\) Chebyshev Rotation**.
+And here is one last Manhattan trick worth keeping in your back pocket: **the \\(45^\circ\\) Chebyshev Rotation**.
 
-All points within Manhattan distance \(r\) of a sensor form a tilted \(45^\circ\) **diamond**, which is awkward to intersect or bound. Transform every `(x, y)` coordinate into `(u, v) = (x + y, x - y)`:
+All points within Manhattan distance \\(r\\) of a sensor form a tilted \\(45^\circ\\) **diamond**, which is awkward to intersect or bound. Transform every `(x, y)` coordinate into `(u, v) = (x + y, x - y)`:
 
 $$|x_1 - x_2| + |y_1 - y_2| = \max\left(|u_1 - u_2|,\; |v_1 - v_2|\right)$$
 
-Under that rotation, every tilted Manhattan diamond of radius \(r\) becomes an ordinary **axis-aligned Chebyshev (\(L_\infty\)) square** of half-width \(r\)! That immediately turns intersection of sensor diamonds into plain interval overlap — and finds the maximum pairwise Manhattan distance across \(N\) points in \(O(N)\) linear time instead of \(O(N^2)\):
+Under that rotation, every tilted Manhattan diamond of radius \\(r\\) becomes an ordinary **axis-aligned Chebyshev (\\(L_\infty\\)) square** of half-width \\(r\\)! That immediately turns intersection of sensor diamonds into plain interval overlap — and finds the maximum pairwise Manhattan distance across \\(N\\) points in \\(O(N)\\) linear time instead of \\(O(N^2)\\):
 
 ```python
 from collections.abc import Sequence
@@ -526,6 +526,6 @@ assert max_manhattan_distance(pts) == 15
 | :--- | :--- | :--- |
 | **2018 Day 6** — Chronal Coordinates | Manhattan Voronoi regions & bounding-box infinity detection | [Walkthrough](/2018/6) / [`d06.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2018/d06/d06.py){:target="_blank"} |
 | **2023 Day 10** — Pipe Maze | Scanline parity (`|` vs `L`/`J` bends) & enclosed-tile counting | [2023 Index](/2023/) / [Notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2023/Dazbo's_Advent_of_Code_2023.ipynb){:target="_blank"} |
-| **2023 Day 18** — Lavaduct Lagoon | Integer Shoelace + Pick's Theorem for \(9.5 \times 10^{11}+\) areas | [2023 Index](/2023/) / [Notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2023/Dazbo's_Advent_of_Code_2023.ipynb){:target="_blank"} |
+| **2023 Day 18** — Lavaduct Lagoon | Integer Shoelace + Pick's Theorem for \\(9.5 \times 10^{11}+\\) areas | [2023 Index](/2023/) / [Notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2023/Dazbo's_Advent_of_Code_2023.ipynb){:target="_blank"} |
 | **2024 Day 12** — Garden Groups | Counting straight polygon sides via 2x2 corners | [2024 Index](/2024/) / [Notebook](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2024/Dazbo's_Advent_of_Code_2024.ipynb){:target="_blank"} |
 | **2025 Day 9** — Movie Theater | Sparse odd-even ray casting & inscribed rectangle intersection checks | [Walkthrough](/2025/9) / [`d09.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2025/d09/d09.py){:target="_blank"} |

@@ -31,7 +31,7 @@ From `2015`–`2024`, Advent of Code ran **25 days** (`50 ★`); from `2025` onw
   <a class="year-card" href="{{ '/2026/' | relative_url }}">
     <div class="year-card__head">
       <span class="year-card__year">2026</span>
-      <span class="year-card__stars">★ 4 / 24</span>
+      <span class="year-card__stars">★ 6 / 24</span>
     </div>
     <span class="year-card__format">Scripts + Walkthroughs</span>
     <p class="year-card__note">In progress for December 2026 with Python 3.13+, <code>uv run aoc</code>, and streamlined daily walkthroughs.</p>
