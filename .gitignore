@@ -56,3 +56,4 @@ output/
 
 gha-creds-*.json
 /.agents/skills/aoc-create-doc/SKILL.md
+/.agents/skills/aoc-problem-summary/SKILL.md
