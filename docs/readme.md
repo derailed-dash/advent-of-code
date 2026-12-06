@@ -22,6 +22,6 @@ Run commands from the repository root (or use `docker compose` inside `docs/`):
 
 ## Site Structure & Authoring Notes
 
-- **Navigation**: Top menus, year dropdowns, and prev/next breadcrumbs are driven by [`_data/navigation.yaml`](_data/navigation.yaml).
+- **Navigation**: Top menus, year dropdowns, and prev/next breadcrumbs are driven by [`_data/navigation.yaml`](_data/navigation.yaml). Every Python Journey item carries a `category:` key used by [`python/index.md`](python/index.md) to group chapters dynamically.
 - **Layouts**: [`_config.yml`](_config.yml) defaults Markdown pages to the `day-page` layout. Year landing pages (e.g. `2026/index.md`) must explicitly set `layout: default` in frontmatter, while guides under [`python/`](python/index.md) use `layout: journey-page`.
-- **LaTeX Maths**: Add `mathjax: true` to page frontmatter when rendering equations with MathJax v3 (loaded in [`_includes/head-custom.html`](_includes/head-custom.html)). Avoid single-`$` inline delimiters and text-based `mermaid` or ASCII diagrams.
+- **LaTeX Maths & Liquid Escaping**: Add `mathjax: true` to page frontmatter when rendering equations with MathJax v3 (loaded in [`_includes/head-custom.html`](_includes/head-custom.html)). Use double-backslash `\\( ... \\)` for inline math in Kramdown (single `\(` is stripped before MathJax runs) and `$$...$$` for display blocks; wrap any fenced code block containing literal `{{...}}` (such as Python f-strings) in `{% raw %}` / `{% endraw %}` so Liquid does not parse it. Avoid single-`$` inline delimiters and text-based `mermaid` or ASCII diagrams.
