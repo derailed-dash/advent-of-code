@@ -48,6 +48,7 @@ from rich.markup import escape
 from rich.table import Table
 
 import aoc_common.aoc_commons as ac
+import aoc_common.search as aoc_search
 
 _YEAR_DIR_RE = re.compile(r"^AoC_(\d{4})$")
 _DAY_DIR_RE = re.compile(r"^d(\d{1,2})(?:_.*)?$")
@@ -927,6 +928,73 @@ def _cmd_clean_inputs(root: Path, *, dry_run: bool, as_json: bool) -> int:
     return 0
 
 
+def _cmd_search(root: Path, args: argparse.Namespace) -> int:
+    """Search walkthroughs, Python Journey docs, scripts, and notebooks offline."""
+    if args.tags:
+        tags = aoc_search.list_all_tags(root, year_filter=args.year)
+        if args.json:
+            print(json.dumps({"year": args.year, "tags": [{"name": k, "count": v} for k, v in tags]}, indent=2))
+            return 0
+        console = Console()
+        table = Table(title="AoC Concept Tags" + (f" ({args.year})" if args.year else ""))
+        table.add_column("Tag", style="cyan")
+        table.add_column("Pages", justify="right", style="bold")
+        for name, count in tags[: args.limit]:
+            table.add_row(escape(name), str(count))
+        console.print(table)
+        return 0
+
+    query = " ".join(args.query).strip()
+    if not query and not args.tag:
+        return _emit_cli_error(
+            {"command": "search"},
+            "Provide a search query, --tag <name>, or --tags to list available tags.",
+            as_json=args.json,
+            code=2,
+        )
+
+    hits = aoc_search.search_repo(
+        root,
+        query,
+        tag=args.tag,
+        year=args.year,
+        scope=args.scope,
+        limit=args.limit,
+    )
+    if args.json:
+        payload = {
+            "query": query,
+            "tag": args.tag,
+            "year": args.year,
+            "scope": args.scope,
+            "count": len(hits),
+            "results": [asdict(h) for h in hits],
+        }
+        print(json.dumps(payload, indent=2))
+        return 0
+
+    console = Console()
+    if not hits:
+        console.print("[yellow]No matching docs or solutions found.[/yellow]")
+        return 0
+
+    table = Table(title=f"Search Results ({len(hits)})")
+    table.add_column("Kind", style="magenta", no_wrap=True)
+    table.add_column("Title", style="bold cyan")
+    table.add_column("Path", style="dim")
+    table.add_column("Snippet")
+    for h in hits:
+        loc = f"{h.path}:{h.line}" if h.line else h.path
+        title_cell = (
+            f"[link=https://aoc.just2good.co.uk{h.url}]{escape(h.title)}[/link]"
+            if h.url
+            else escape(h.title)
+        )
+        table.add_row(h.kind, title_cell, escape(loc), escape(h.snippet))
+    console.print(table)
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     """Create the top-level ``aoc`` CLI parser."""
     parser = argparse.ArgumentParser(
@@ -1003,6 +1071,23 @@ def _build_parser() -> argparse.ArgumentParser:
     clean_inputs_parser.add_argument("--dry-run", action="store_true", help="Preview files to remove without deleting.")
     clean_inputs_parser.add_argument("--json", action="store_true", help="Emit JSON summary on stdout.")
 
+    search_parser = subparsers.add_parser(
+        "search",
+        help="Search walkthroughs, Python Journey docs, scripts, and notebooks (never reads input*.txt).",
+    )
+    search_parser.add_argument("query", nargs="*", help="One or more search terms (all must match).")
+    search_parser.add_argument("--tag", default=None, help="Filter docs by frontmatter tag (case-insensitive substring).")
+    search_parser.add_argument("--tags", action="store_true", help="List all frontmatter concept tags with page counts.")
+    search_parser.add_argument("--year", type=_parse_year, default=None, help="Restrict results to a specific AoC year.")
+    search_parser.add_argument(
+        "--scope",
+        choices=("all", "docs", "code"),
+        default="all",
+        help="Search docs only, code only, or all (default: all).",
+    )
+    search_parser.add_argument("--limit", type=int, default=20, help="Maximum results to return (default: 20).")
+    search_parser.add_argument("--json", action="store_true", help="Emit JSON output on stdout.")
+
     return parser
 
 
@@ -1020,6 +1105,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _cmd_new_year(root, args.year, days=args.days, dry_run=args.dry_run, force=args.force, as_json=args.json)
     if args.command == "clean-inputs":
         return _cmd_clean_inputs(root, dry_run=args.dry_run, as_json=args.json)
+    if args.command == "search":
+        return _cmd_search(root, args)
     if args.command == "run":
         return _cmd_run(root, args)
     return 2

@@ -1,0 +1,44 @@
+---
+layout: null
+---
+[
+{% assign first = true %}
+{% for p in site.pages %}
+  {% if p.url contains '/assets/' or p.url == '/search.json' or p.url == '/sitemap.xml' or p.url == '/robots.txt' or p.url == '/feed.xml' %}
+    {% continue %}
+  {% endif %}
+  {% assign has_title = p.title | default: '' | strip %}
+  {% if has_title == '' %}
+    {% continue %}
+  {% endif %}
+  {% if p.url contains '/python/' and p.url != '/python/' %}
+    {% assign kind = 'Python Journey' %}
+  {% elsif p.year and p.day %}
+    {% assign kind = 'Walkthrough' %}
+  {% else %}
+    {% continue %}
+  {% endif %}
+  {% assign display_title = p.title %}
+  {% if p.year and p.day %}
+    {% if p.main_img and p.main_img.name %}
+      {% assign display_title = p.year | append: ' ' | append: p.title | append: ': ' | append: p.main_img.name %}
+    {% else %}
+      {% assign display_title = p.year | append: ' ' | append: p.title %}
+    {% endif %}
+  {% endif %}
+  {% assign snippet = p.description | default: '' | strip %}
+  {% if snippet == '' %}
+    {% assign snippet = p.content | strip_html | normalize_whitespace | truncate: 260 %}
+  {% endif %}
+  {% unless first %},{% endunless %}{% assign first = false %}
+  {
+    "title": {{ display_title | jsonify }},
+    "url": {{ p.url | relative_url | jsonify }},
+    "kind": {{ kind | jsonify }},
+    "year": {% if p.year %}{{ p.year }}{% else %}null{% endif %},
+    "day": {% if p.day %}{{ p.day }}{% else %}null{% endif %},
+    "tags": [{% if p.tags %}{% for t in p.tags %}{% unless forloop.first %},{% endunless %}{{ t.name | default: t | jsonify }}{% endfor %}{% endif %}],
+    "excerpt": {{ snippet | jsonify }}
+  }
+{% endfor %}
+]

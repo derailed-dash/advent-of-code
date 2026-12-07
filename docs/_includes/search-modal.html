@@ -1,0 +1,40 @@
+<div
+  id="site-search-modal"
+  class="search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="site-search-title"
+  data-index-url="{{ '/search.json' | relative_url }}"
+  hidden
+>
+  <div class="search-modal__backdrop" data-search-close></div>
+  <div class="search-modal__panel">
+    <div class="search-modal__header">
+      <h2 id="site-search-title" class="visually-hidden">Search Advent of Code site</h2>
+      <input
+        id="site-search-input"
+        class="search-modal__input"
+        type="search"
+        placeholder="Search walkthroughs, Python Journey, tags (e.g. dijkstra, regex, 2026)..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" class="search-modal__close" data-search-close aria-label="Close search">Esc</button>
+    </div>
+
+    <div class="search-modal__filters" role="tablist" aria-label="Filter search scope">
+      <button type="button" class="search-filter-btn is-active" data-search-scope="all">All</button>
+      <button type="button" class="search-filter-btn" data-search-scope="Python Journey">Python Journey</button>
+      <button type="button" class="search-filter-btn" data-search-scope="Walkthrough">Walkthroughs</button>
+      <span id="site-search-status" class="search-modal__status"></span>
+    </div>
+
+    <ul id="site-search-results" class="search-modal__results" role="listbox"></ul>
+
+    <div class="search-modal__footer">
+      <span><kbd>&#8593;</kbd><kbd>&#8595;</kbd> navigate</span>
+      <span><kbd>Enter</kbd> open</span>
+      <span><kbd>Esc</kbd> close</span>
+    </div>
+  </div>
+</div>

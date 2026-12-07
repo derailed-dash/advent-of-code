@@ -10,7 +10,7 @@ Advent of Code changed from a 25-day event (2015–2024) to a **12-day event fro
 
 | Path | Purpose | Notes |
 | :--- | :--- | :--- |
-| [`src/aoc_common/`](src/aoc_common/aoc_commons.py) | Shared utilities (`aoc_commons.py`, `runner.py`, `cli.py` -> `uv run aoc` including `clean-inputs`) | Packaged editably in `.venv`; zero dependency on `dazbo_commons`; enforces AoC `User-Agent` header; `is_git_crypt_locked` locked-blob detection; in-memory `aoc fetch` parser; notebook-safe `get_aoc_locations` |
+| [`src/aoc_common/`](src/aoc_common/aoc_commons.py) | Shared utilities (`aoc_commons.py`, `runner.py`, `cli.py` -> `uv run aoc` including `search` & `clean-inputs`, `search.py`, `vis.py`) | Packaged editably in `.venv`; zero dependency on `dazbo_commons`; enforces AoC `User-Agent` header; `is_git_crypt_locked` locked-blob detection; in-memory `aoc fetch` parser; offline `aoc search`; NumPy/Pillow `vis.py` helpers; notebook-safe `get_aoc_locations` |
 | [`src/tests/`](src/tests/test_aoc_commons.py) | Offline unit tests ([`test_aoc_commons.py`](src/tests/test_aoc_commons.py), [`test_runner_and_cli.py`](src/tests/test_runner_and_cli.py)) | Must pass completely offline without a live `AOC_SESSION_COOKIE` |
 | [`src/template_folder/`](src/template_folder/template.py) | Template v3 script (`-p`, `-s`, `--no-samples`, `-d`, `--json`) and Jupyter notebook template | Target for `uv run aoc new-year` (`make new-year`) and [`scripts/create_year.sh`](scripts/create_year.sh) |
 | `src/AoC_2015/` – `src/AoC_2025/` | Historical AoC puzzle solutions | Excluded from `ruff`, `codespell`, and `pyright` sweeps |
@@ -27,7 +27,7 @@ Advent of Code changed from a 25-day event (2015–2024) to a **12-day event fro
   - Hydrate environment: `make install` (`uv sync --dev --extra jupyter --extra legacy` — includes `legacy` extras `dazbo-commons` and `colorama` so untouched `2015`–`2024` solutions remain runnable locally; CI runs without `legacy`)
   - Run offline verification gate: `make check` (`codespell -s`, `ruff check`, `pyright`, and `pytest src/tests`)
 - **Historical Solutions Policy**: Do **NOT** run bulk `ruff --fix`, `ruff format`, or `codespell -w` across `src/AoC_2015`–`src/AoC_2025` or prose inside `docs/2015`–`docs/2025` unless explicitly requested. Lint/type gates intentionally cover [`src/aoc_common`](src/aoc_common/aoc_commons.py), [`src/tests`](src/tests/test_aoc_commons.py), [`src/template_folder`](src/template_folder/template.py), and 2026+ code.
-- **Context-Lean Reads & Searches**: Prefer `uv run --no-sync aoc ... --json` for structured metadata. Never `read_file` a whole yearly `.ipynb` notebook (`400 KB`–`1.1 MB`); locate `## Day <N>` line offsets via `grep -n` first and read bounded slices. Pass `--exclude-dir=_site` whenever running `grep` across `docs/` so local Jekyll HTML builds do not pollute results.
+- **Context-Lean Reads & Searches**: Prefer `uv run --no-sync aoc search <query> [--tag ...] [--year ...] [--scope docs|code] --json` (or `aoc search --tags --json`) to cross-reference past walkthroughs, Python Journey chapters, standalone scripts, and notebook days without raw `grep` noise or `.ipynb` output bloat, and `uv run --no-sync aoc list --json` for completion metadata. Never `read_file` a whole yearly `.ipynb` notebook (`400 KB`–`1.1 MB`); locate `## Day <N>` line offsets via `grep -n` first and read bounded slices. Pass `--exclude-dir=_site` whenever running `grep` across `docs/` so local Jekyll HTML builds do not pollute results.
 
 ## Secrets, Puzzle Inputs & `git-crypt` Guardrails
 

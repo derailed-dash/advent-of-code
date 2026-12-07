@@ -292,11 +292,194 @@
     }
   }
 
+  function initSearch() {
+    var modal = document.getElementById("site-search-modal");
+    var openBtn = document.getElementById("search-open-btn");
+    var input = document.getElementById("site-search-input");
+    var resultsEl = document.getElementById("site-search-results");
+    var statusEl = document.getElementById("site-search-status");
+    if (!modal || !openBtn || !input || !resultsEl || !statusEl) return;
+
+    var indexUrl = modal.getAttribute("data-index-url") || "/search.json";
+    var indexData = null;
+    var activeScope = "all";
+    var selectedIdx = 0;
+    var currentMatches = [];
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function scoreItem(item, terms) {
+      if (!terms.length) return 1;
+      var titleL = (item.title || "").toLowerCase();
+      var tagsL = (item.tags || []).join(" ").toLowerCase();
+      var excerptL = (item.excerpt || "").toLowerCase();
+      var yearL = item.year ? String(item.year) : "";
+      var total = 0;
+      for (var i = 0; i < terms.length; i++) {
+        var t = terms[i];
+        var s = 0;
+        if (titleL.indexOf(t) !== -1) s += 12;
+        if (tagsL.indexOf(t) !== -1) s += 9;
+        if (yearL === t) s += 8;
+        if (excerptL.indexOf(t) !== -1) s += 3;
+        if (s === 0) return 0;
+        total += s;
+      }
+      return total;
+    }
+
+    function renderResults() {
+      if (!indexData) return;
+      var query = input.value.trim().toLowerCase();
+      var terms = query ? query.split(/\s+/).filter(Boolean) : [];
+
+      var matches = [];
+      for (var i = 0; i < indexData.length; i++) {
+        var item = indexData[i];
+        if (activeScope !== "all" && item.kind !== activeScope) continue;
+        var sc = scoreItem(item, terms);
+        if (sc > 0) matches.push({ item: item, score: sc });
+      }
+
+      matches.sort(function (a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        return (b.item.year || 0) - (a.item.year || 0) || (a.item.day || 0) - (b.item.day || 0);
+      });
+
+      currentMatches = matches.slice(0, 25);
+      selectedIdx = 0;
+      statusEl.textContent = matches.length + " match" + (matches.length === 1 ? "" : "es");
+
+      if (!currentMatches.length) {
+        resultsEl.innerHTML = '<li class="search-modal__empty">No matching pages found. Try another keyword or tag.</li>';
+        return;
+      }
+
+      resultsEl.innerHTML = currentMatches
+        .map(function (entry, idx) {
+          var it = entry.item;
+          var tagsHtml = (it.tags || [])
+            .slice(0, 5)
+            .map(function (t) {
+              return '<span class="search-result-tag">' + escapeHtml(t) + "</span>";
+            })
+            .join("");
+          return (
+            '<li class="search-result-item" role="option">' +
+            '<a class="search-result-link' + (idx === 0 ? " is-selected" : "") + '" href="' + escapeHtml(it.url) + '" data-idx="' + idx + '">' +
+            '<div class="search-result-top">' +
+            '<span class="search-result-title">' + escapeHtml(it.title) + "</span>" +
+            '<span class="search-result-kind">' + escapeHtml(it.kind) + "</span>" +
+            "</div>" +
+            '<p class="search-result-excerpt">' + escapeHtml(it.excerpt) + "</p>" +
+            (tagsHtml ? '<div class="search-result-tags">' + tagsHtml + "</div>" : "") +
+            "</a></li>"
+          );
+        })
+        .join("");
+    }
+
+    function updateSelection(newIdx) {
+      var links = resultsEl.querySelectorAll(".search-result-link");
+      if (!links.length) return;
+      selectedIdx = (newIdx + links.length) % links.length;
+      links.forEach(function (el, i) {
+        el.classList.toggle("is-selected", i === selectedIdx);
+      });
+      links[selectedIdx].scrollIntoView({ block: "nearest" });
+    }
+
+    function ensureIndexLoaded() {
+      if (indexData) {
+        renderResults();
+        return;
+      }
+      statusEl.textContent = "Loading index...";
+      fetch(indexUrl)
+        .then(function (resp) {
+          return resp.json();
+        })
+        .then(function (data) {
+          indexData = Array.isArray(data) ? data : [];
+          renderResults();
+        })
+        .catch(function () {
+          statusEl.textContent = "Failed to load search index";
+        });
+    }
+
+    function openModal() {
+      modal.hidden = false;
+      ensureIndexLoaded();
+      input.focus();
+      input.select();
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+    }
+
+    openBtn.addEventListener("click", openModal);
+    modal.querySelectorAll("[data-search-close]").forEach(function (el) {
+      el.addEventListener("click", closeModal);
+    });
+
+    modal.querySelectorAll("[data-search-scope]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeScope = btn.getAttribute("data-search-scope") || "all";
+        modal.querySelectorAll("[data-search-scope]").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        renderResults();
+        input.focus();
+      });
+    });
+
+    input.addEventListener("input", renderResults);
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        updateSelection(selectedIdx + 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        updateSelection(selectedIdx - 1);
+      } else if (event.key === "Enter" && currentMatches[selectedIdx]) {
+        event.preventDefault();
+        window.location.href = currentMatches[selectedIdx].item.url;
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      var tag = (event.target && event.target.tagName) || "";
+      var inField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (event.target && event.target.isContentEditable);
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (modal.hidden) openModal();
+        else closeModal();
+      } else if (!inField && event.key === "/" && modal.hidden) {
+        event.preventDefault();
+        openModal();
+      } else if (event.key === "Escape" && !modal.hidden) {
+        closeModal();
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initThemeToggle();
     initDropdown();
     initDrawer();
     initCopyCode();
     initToc();
+    initSearch();
   });
 })();

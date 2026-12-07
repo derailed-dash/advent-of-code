@@ -77,6 +77,19 @@
 
     <div class="site-header__actions">
       <button
+        id="search-open-btn"
+        type="button"
+        class="theme-toggle-btn search-trigger-btn"
+        aria-label="Search site"
+        aria-haspopup="dialog"
+        aria-controls="site-search-modal"
+      >
+        <span aria-hidden="true">&#128269;</span>
+        <span class="search-trigger-btn__label">Search</span>
+        <kbd class="search-trigger-btn__kbd">/</kbd>
+      </button>
+
+      <button
         id="theme-toggle"
         type="button"
         class="theme-toggle-btn"
