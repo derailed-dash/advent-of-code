@@ -47,12 +47,13 @@ logger = logging.getLogger(locations.script_name)
 #                    Leave as None while scaffolding — entries with None are skipped rather
 #                    than failing. Replace None with the puzzle's example answer once known.
 PART1_SAMPLES: list[ac.SampleInput] = [
-    (locations.input_dir / "sample_input_part_1.txt", None),  # e.g. (..., 142) or ("inline\nsample", 142)
+    (locations.input_dir / "sample_input_part_1.txt", 16),
 ]
 PART2_SAMPLES: list[ac.SampleInput] = [
-    (locations.input_dir / "sample_input_part_1.txt", None),  # or sample_input_part_2.txt if Part 2 differs
+    (locations.input_dir / "sample_input_part_2.txt", 16),
 ]
 
+COLOURS = "roygbv"
 
 def parse_input(raw: str) -> list[str]:
     """Parse raw puzzle input into a fresh structure per part."""
@@ -61,12 +62,53 @@ def parse_input(raw: str) -> list[str]:
 
 def part1(data: list[str]) -> int | str | None:
     """Solve Part 1 and return the answer (or ``None`` while unimplemented)."""
-    return None
+
+    result = 0
+
+    for barcode in data:
+        for k in range(1, len(barcode)+1):
+            if try_length(barcode, k):
+                result += k
+                break
+        
+    return result
+
+
+def try_length(barcode: str, k: int) -> bool:
+    """Try to build a k-character instruction sequence that prints the barcode. """
+
+    pattern = ["?"] * k  # Printer starts with k unknown instruction slots
+
+    for i, char in enumerate(barcode):
+        if char == "?":
+            continue  # Any colour is fine here
+
+        # Wrap index i into the repeating k-slot buffer (e.g. for k=5, i=7 -> slot 2)
+        slot = i % k
+        if pattern[slot] == "?":
+            # First time we see a colour for this slot — lock it in
+            # e.g. k=5, i=0 ('o') -> pattern[0] = 'o'; i=3 ('v') -> pattern[3] = 'v'
+            pattern[slot] = char
+        elif pattern[slot] != char:
+            # Clash! This slot is already locked to a different colour
+            # e.g. k=3, i=3 ('v') lands on slot 0, which was locked to 'o' at i=0
+            return False
+
+    return True
 
 
 def part2(data: list[str]) -> int | str | None:
     """Solve Part 2 and return the answer (or ``None`` while unimplemented)."""
-    return None
+    
+    result = 0
+    single_barcode = "".join(barcode for barcode in data)
+    
+    for k in range(1, len(single_barcode)+1):
+        if try_length(single_barcode, k):
+            result += k
+            break
+        
+    return result
 
 
 def main(argv: Sequence[str] | None = None) -> int:

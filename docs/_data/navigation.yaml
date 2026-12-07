@@ -561,3 +561,6 @@ pages:
   - name: 3
     link: /2026/3
     problem: "Foggy Forest"
+  - name: 4
+    link: /2026/4
+    problem: "Perilous Pier"
