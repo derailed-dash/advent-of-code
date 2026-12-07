@@ -74,6 +74,12 @@ Because this page has grown over several years of Advent of Code, you'll see bot
 | **ASCII art / OCR output** | **`ac.render_points()`** (terminal) or 3-line `ax.imshow` | Zero dependencies in terminal; instant readability | Plain text / Rich | [Reusable Code](/python/reusable_code) |
 | **Interactive frame scrubbing** | **`ipywidgets` (`@interact`)** in JupyterLab | One decorator turns any static plot into an interactive step slider | Live notebook UI | [Jupyter Notebooks](/python/jupyter-notebooks) |
 
+> **Runnable Reference Starter Kit:** Want copy-pasteable, CI-verified templates for all five core patterns (terminal `render_points`, static `grid_to_image` PNG, `add_grid` WebP animation, reused-artist Matplotlib scatter WebP, and `imshow` terrain + path overlay)? Run [`src/aoc_common/vis_examples.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/aoc_common/vis_examples.py){:target="_blank"} directly:
+>
+> ```bash
+> uv run python -m aoc_common.vis_examples --out /tmp/aoc_vis_demo
+> ```
+
 ## Installing
 
 ```bash

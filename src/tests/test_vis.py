@@ -10,6 +10,7 @@ from PIL import Image
 
 import aoc_common.aoc_commons as ac
 import aoc_common.vis as vis
+import aoc_common.vis_examples as vis_examples
 
 matplotlib.use("Agg")
 
@@ -98,3 +99,27 @@ def test_frame_recorder_empty_raises(tmp_path: Path) -> None:
         recorder.save_gif(tmp_path / "empty.gif")
     with pytest.raises(ValueError, match="no frames"):
         recorder.save_webp(tmp_path / "empty.webp")
+
+
+def test_vis_examples_run_all_creates_all_reference_outputs(tmp_path: Path) -> None:
+    results = vis_examples.run_all(tmp_path)
+
+    rendered = results["terminal_points"]
+    assert isinstance(rendered, str)
+    assert "#" in rendered
+
+    for key in (
+        "static_grid_png",
+        "grid_animation_webp",
+        "scatter_animation_webp",
+        "terrain_path_png",
+    ):
+        out_path = results[key]
+        assert isinstance(out_path, Path)
+        assert out_path.exists()
+        assert out_path.stat().st_size > 0
+
+    with Image.open(results["grid_animation_webp"]) as img:
+        assert getattr(img, "n_frames", 1) == 10
+    with Image.open(results["scatter_animation_webp"]) as img:
+        assert getattr(img, "n_frames", 1) == 13
