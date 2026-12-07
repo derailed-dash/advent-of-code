@@ -29,7 +29,7 @@ tags:
   - [Zero-Overhead Matplotlib → Pillow (`buffer_rgba`)](#zero-overhead-matplotlib--pillow-buffer_rgba)
   - [ImageIO (Niche: Video Streams & MP4)](#imageio-niche-video-streams--mp4)
 
-> **Looking for charts, 3D plots, Rich terminal UIs, or AoC puzzle animations (GIF / WebP / MP4)?** Head over to [Visualisations, Plots & Animations](/python/visualisation) — this page focuses specifically on **image manipulation, pixel buffers, and Pillow**.
+> **Looking for static charts, 3D plots, or Seaborn?** Head to [Visualisations & Plots](/python/visualisation). **Looking for GIFs, animated WebP, `FuncAnimation` MP4s, or Rich live terminal UIs?** See [Animations & Live Visualisations](/python/animations) — this page focuses specifically on **image manipulation, pixel buffers, and Pillow**.
 
 ## Overview & Choosing an Image Library
 
@@ -142,7 +142,7 @@ img = vis.grid_to_image(grid, palette, scale=32)
 img.save("output/maze.png")
 ```
 
-*(To turn a sequence of rendered grids or Matplotlib plots into an animated WebP, GIF, or MP4 with `vis.FrameRecorder`, see [Visualisations, Plots & Animations](/python/visualisation#generating-gifs-animated-webp--mp4-with-aoc_commonvisframerecorder).)*
+*(To turn a sequence of rendered grids or Matplotlib plots into an animated WebP, GIF, or MP4 with `vis.FrameRecorder`, see [Animations & Live Visualisations](/python/animations#fast-grid--figure-animations-with-aoc_commonvisframerecorder).)*
 
 ## Converting Between Pillow, NumPy, Matplotlib, and ImageIO
 

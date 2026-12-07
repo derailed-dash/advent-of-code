@@ -68,6 +68,9 @@ pages:
   - name: Visualisations and Plots
     link: /python/visualisation
     category: "Debugging, Testing & Visualisation"
+  - name: Animations & Live Visualisations
+    link: /python/animations
+    category: "Debugging, Testing & Visualisation"
   - name: Graphs and Graph Theory
     link: /python/graph
     category: "Algorithms & AoC Patterns"

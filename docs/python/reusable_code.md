@@ -195,7 +195,7 @@ Instead of rewriting `Image.putdata()` loops or `BytesIO` PNG round-trips for ev
 - **`figure_to_image(fig, *, close=False)`**: Captures a Matplotlib `Figure` straight from `fig.canvas.buffer_rgba()` with zero intermediate PNG encoding/decoding.
 - **`FrameRecorder`**: Collects frames (`add_image`, `add_grid`, `add_figure`) and exports palette-optimised **GIF** (`save_gif`), full-colour **animated WebP** (`save_webp`), or **H.264 MP4** (`save_mp4`).
 
-See [Working with Images](/python/images#fast-pixel-grids-with-aoc_commonvisgrid_to_image) for pixel-grid rendering and [Visualisations, Plots & Animations](/python/visualisation#generating-gifs-animated-webp--mp4-with-aoc_commonvisframerecorder) for animation examples and format guidance.
+See [Working with Images](/python/images#fast-pixel-grids-with-aoc_commonvisgrid_to_image) for pixel-grid rendering and [Animations & Live Visualisations](/python/animations#fast-grid--figure-animations-with-aoc_commonvisframerecorder) for animation examples and format guidance.
 
 ---
 
