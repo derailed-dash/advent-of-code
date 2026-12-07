@@ -21,6 +21,7 @@ tags:
 ### Page Contents
 
 - [Overview](#overview)
+- [Keyword-Only and Positional-Only Parameters](#keyword-only-and-positional-only-parameters)
 - [Fibonacci Example](#fibonacci-example)
 - [Lambda Functions](#lambda-functions)
 - [Examples](#examples)
@@ -62,6 +63,27 @@ Output:
 ```
 
 Note how the output is actually just a single tuple, containing our two values.
+
+### Keyword-Only and Positional-Only Parameters
+
+In Python, you can place a bare `*` in a function's parameter list to force every parameter **after** it to be **keyword-only** (PEP 3102):
+
+```python
+def bfs_reachable_values(
+    buttons: list[Button],
+    *,
+    max_presses: int | None = None,
+    max_value: int | None = None,
+) -> dict[int, int]:
+    ...
+
+bfs_reachable_values(buttons, max_presses=3)  # OK
+bfs_reachable_values(buttons, max_value=9999) # OK
+bfs_reachable_values(buttons, 3, 9999)        # TypeError: takes 1 positional argument
+```
+
+- **Why use `*`?** When a function takes multiple optional parameters of the same type (like two `int | None` limits in [2026 Day 5](/2026/5)), a bare `*` prevents accidentally passing `9999` positionally into `max_presses` instead of `max_value`, and keeps every call site self-documenting.
+- **Its counterpart `/`:** A bare `/` makes every parameter **before** it **positional-only** (commonly seen in Python built-ins like `len(obj, /)`). You can even combine both: `def f(pos_only, /, standard, *, kw_only): ...`.
 
 ### Fibonacci Example
 
