@@ -1,6 +1,18 @@
 ---
 title: Shortest Paths (BFS, Dijkstra, and A*)
 description: Modern Python shortest-path patterns for Advent of Code — unweighted BFS with collections.deque, weighted Dijkstra with heapq and itertools.count tie-breakers, A* heuristics, and Grid integration.
+main_img:
+  name: Dijkstra vs A* Shortest Path Comparison
+  link: /assets/images/python-shortest-paths-hero.png
+tags:
+  - name: BFS
+    link: /python/lifo_fifo
+  - name: Dijkstra & Priority Queues
+    link: /python/priority_queues
+  - name: Graphs
+    link: /python/graph
+  - name: Animations
+    link: /python/animations
 ---
 ## Overview
 
@@ -60,6 +72,10 @@ def bfs_shortest_distance(
 ```
 
 Notice how `Grid.neighbours_of(..., include_diagonals=False)` already guarantees every yielded `Point` satisfies `nxt in grid`.
+
+On a 2D grid, that FIFO `deque` produces a clean concentric wavefront expanding one step per distance ring:
+
+![BFS grid flood-fill wavefront animation](/assets/images/python-vis-floodfill.webp){:style="width:360px"}
 
 ---
 
@@ -147,6 +163,10 @@ f(n) = g(n) + h(n)
 - `h(n)`: heuristic estimate from `n` to the goal
 
 As long as `h(n)` never **overestimates** the true remaining cost (an **admissible** heuristic), A\* is guaranteed to find an optimal shortest path while typically exploring far fewer states than Dijkstra. On orthogonal 2D grids with unit or minimum step cost `1`, **Manhattan distance** (`point.manhattan_distance_from(goal)`) is both fast and admissible.
+
+Watch both algorithms race on the exact same weighted maze (open cells cost `1`, mud costs `5`). Both find the identical optimal path of cost **36**, but A\* expands **286 cells** instead of Dijkstra's **461** — barely touching the high-cost mud patch:
+
+![Side-by-side animated comparison of Dijkstra vs A* on a weighted maze](/assets/images/python-shortest-paths-dijkstra-vs-astar.webp)
 
 ```python
 from collections.abc import Callable, Iterable

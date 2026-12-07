@@ -1,11 +1,20 @@
 ---
 trigger: model_decision
-description: Apply whenever fetching Advent of Code puzzle descriptions, sample inputs, or user-specific puzzle inputs from adventofcode.com, or when updating, refreshing, or troubleshooting AOC_SESSION_COOKIE (including HTTP 400/401/403/500 errors).
+description: Apply whenever fetching Advent of Code puzzle descriptions, sample inputs, or user-specific puzzle inputs from adventofcode.com, when Dazbo uses the "prep d<N>" (or "prep d<N> p2") shorthand to prepare a puzzle day/part, or when updating, refreshing, or troubleshooting AOC_SESSION_COOKIE (including HTTP 400/401/403/500 errors).
 ---
 
 # AoC Puzzle Description, Sample & Input Retrieval
 
-When Dazbo asks to fetch a puzzle, description, sample input, or puzzle input (e.g. *"fetch the sample for day 7"*), or to refresh his AoC session cookie, follow this workflow using [`aoc fetch`](../../src/aoc_common/cli.py) cleanly rather than ad-hoc HTML downloads.
+When Dazbo asks to fetch a puzzle, description, sample input, or puzzle input (e.g. *"fetch the sample for day 7"*), uses the **`prep`** shorthand below, or asks to refresh his AoC session cookie, follow this workflow using [`aoc fetch`](../../src/aoc_common/cli.py) cleanly rather than ad-hoc HTML downloads.
+
+## Shorthand: `prep d<N>` / `prep d<N> p2`
+
+When Dazbo types **`prep d<N>`** (optionally with a year or part, e.g. `prep d7`, `prep d7 p2`, `prep 2025 d8`), execute the full spoiler-free day-prep pipeline in one go:
+
+1. **Fetch description & cache input** via `uv run --no-sync aoc fetch <target> --json` (`BypassSandbox: true`, or `--desc-only --json` if `input/input.txt` already exists).
+2. **Verify & write sample input** to `src/AoC_{year}/d{nn}/input/sample_input_part_{part}.txt` (skip writing a second file for Part 2 if it reuses Part 1's sample input).
+3. **Wire expected sample answer** into `PART1_SAMPLES` (or `PART2_SAMPLES`) in `src/AoC_{year}/d{nn}/d{nn}.py` when still `None` — **never implement solver logic** unless asked.
+4. **Summarise the puzzle part** using the `aoc-problem-summary` skill (spoiler-free, Dazbo style, no ASCII/Mermaid diagrams), displaying it in chat and saving `src/AoC_{year}/d{nn}/problem-summary-part-{part}.md`.
 
 ## 1. Resolve Year & Day
 
