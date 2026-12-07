@@ -52,11 +52,13 @@ tags:
 - [Animating with Matplotlib (`FuncAnimation`)](#animating-with-matplotlib-funcanimation)
 - [Going Beyond Matplotlib](#going-beyond-matplotlib)
   - [Console & TUI Visualisation with Rich](#console--tui-visualisation-with-rich)
-  - [Generating GIFs & Animated WebP with `aoc_common.vis.FrameRecorder`](#generating-gifs--animated-webp-with-aoc_commonvisframerecorder)
+  - [Generating GIFs, Animated WebP & MP4 with `aoc_common.vis.FrameRecorder`](#generating-gifs-animated-webp--mp4-with-aoc_commonvisframerecorder)
   - [Complex 3D Animations](#complex-3d-animations)
 - [Seaborn](#seaborn)
 
 ## Overview & The AoC Visualisation Playbook
+
+> **Looking for Pillow image resizing, alpha masks, `ImageDraw`, or Pillow ↔ NumPy conversions?** Head over to [Working with Images](/python/images) — this page is the single home for **plotting and animating AoC puzzles**.
 
 Visualisation is a superpower. Whether you're debugging a tricky 2D grid or showing off a solution on Reddit, a good chart or animation is worth a thousand `print()` statements.
 
@@ -64,7 +66,7 @@ Because this page has grown over several years of Advent of Code, you'll see bot
 
 | AoC Puzzle Archetype | Recommended Tool | Pros / Cons | Best Output Format | What Good Looks Like (Repo Examples) |
 | :--- | :--- | :--- | :--- | :--- |
-| **2D discrete grids & cellular automata** | NumPy LUT + [`aoc_common.vis`](/python/images#fast-grid-rendering-and-animations-with-aoc_commonvis) (`grid_to_image`, `FrameRecorder`) | 50–100× faster than `putdata()` / Matplotlib loops; pixel-sharp `NEAREST` scaling; no axes/legends | Animated **WebP** or palette-capped **GIF** (`<= 100 KB`) | [Images Guide Flood-Fill](/python/images#fast-grid-rendering-and-animations-with-aoc_commonvis), [2026 Day 3](/2026/3) |
+| **2D discrete grids & cellular automata** | NumPy LUT + [`aoc_common.vis`](#generating-gifs-animated-webp--mp4-with-aoc_commonvisframerecorder) (`grid_to_image`, `FrameRecorder`) | 50–100× faster than `putdata()` / Matplotlib loops; pixel-sharp `NEAREST` scaling; no axes/legends | Animated **WebP** or palette-capped **GIF** (`<= 100 KB`) | [BFS Flood-Fill Demo below](#generating-gifs-animated-webp--mp4-with-aoc_commonvisframerecorder), [2026 Day 3](/2026/3) |
 | **2D paths, polygons & geometry** | **Matplotlib** (`imshow`, `fill`, `LineCollection`, `PatchCollection`) | Crisp axes, legends, annotations; single vectorised draw call for thousands of shapes | **PNG** (`<= 800px`) or `FuncAnimation` | [2026 Day 3 Rotated Square](/2026/3), [2023 Day 18](/2023/) |
 | **3D point clouds, voxels & circuits** | **Plotly** (`Scatter3d` / `Mesh3d`) for debugging; Matplotlib `FuncAnimation` for embedded videos | Plotly orbits smoothly in browser/Jupyter; `mplot3d` is slow to rotate interactively | Interactive **HTML** (local) / **H.264 MP4** (docs) | [2022 Day 18](/2022/18), [2025 Day 8](/2025/8) |
 | **Graphs, BFS trees & logic circuits** | **Graphviz** (`dot`) for DAGs/circuits; **NetworkX** for graph analysis; **Pillow** for educational cards | Graphviz produces clean hierarchical circuit layouts where `spring_layout` tangles | **SVG** / **PNG** / lightweight **GIF** | [NetworkX Guide](/python/networkx), [2026 Day 5](/2026/5) |
@@ -393,7 +395,7 @@ fig.show()  # Opens interactive WebGL 3D view (or fig.write_html("cloud.html"))
 
 ### 2D Hexagons Animation (Legacy Per-Frame PNGs)
 
-> **Legacy approach (not recommended for new code):** This 2020 example creates a brand-new `plt.subplots()` figure and saves a temporary PNG file to disk on every single frame. For new animations, either reuse artists with `FuncAnimation(..., blit=True)` or capture in-memory frames with [`aoc_common.vis.FrameRecorder`](/python/images#fast-grid-rendering-and-animations-with-aoc_commonvis).
+> **Legacy approach (not recommended for new code):** This 2020 example creates a brand-new `plt.subplots()` figure and saves a temporary PNG file to disk on every single frame. For new animations, either reuse artists with `FuncAnimation(..., blit=True)` or capture in-memory frames with [`aoc_common.vis.FrameRecorder`](#generating-gifs-animated-webp--mp4-with-aoc_commonvisframerecorder).
 
 Taken from [2020 Day 24: Hexagons and Neighbours](https://github.com/derailed-dash/Advent-of-Code/tree/master/src/AoC_2020/d24_hexagons_and_neighbours):
 
@@ -1037,9 +1039,56 @@ And for a live zooming terminal animation from **2025 Day 5: Cafeteria** (using 
 
 ![Console Visualisation]({{'/assets/media/2025-d05-vis.gif' | relative_url }})
 
-### Generating GIFs & Animated WebP with `aoc_common.vis.FrameRecorder`
+### Generating GIFs, Animated WebP & MP4 with `aoc_common.vis.FrameRecorder`
 
-In earlier 2022–2025 scripts, I wrote ad-hoc `self._animator.add_frame(BytesIO)` wrappers around `plt.savefig()`. That pattern is now replaced by [`aoc_common.vis.FrameRecorder`](/python/reusable_code#visualisation--animation-aoc_commonvis), which captures Matplotlib figures directly from `buffer_rgba()` (or renders NumPy grids directly with `add_grid()`) and exports **animated WebP**, **palette-optimised GIF**, or **H.264 MP4**:
+In earlier 2022–2025 scripts, I wrote ad-hoc `self._animator.add_frame(BytesIO)` wrappers around `plt.savefig()`. That pattern is now replaced by [`aoc_common.vis.FrameRecorder`](/python/reusable_code#visualisation--animation-aoc_commonvis), which either renders 2D grids directly with `add_grid()` (accepting CSS3 colour names, `#RRGGBB` hex strings, or RGB tuples) or captures Matplotlib figures straight from `buffer_rgba()` with `add_figure()`.
+
+#### Choosing an Animation Format: GIF vs WebP vs MP4
+
+Huge multi-megabyte GIFs bloat Git repositories and slow down web pages (some of my early 2021–2025 GIFs hit 6–85 MB!). Choose your export format based on length and colour depth:
+
+| Format | Best For | Pros | Cons | How to Export |
+| :--- | :--- | :--- | :--- | :--- |
+| **Animated WebP** | Almost all web/blog grid & diagram animations | Full 24-bit colour, typically **5–10× smaller than GIF**, native browser support, zero `ffmpeg` needed | Slightly older desktop viewers may not animate it | `recorder.save_webp("out.webp", fps=10, quality=80)` |
+| **Optimised GIF** | Short, low-colour diagrams (≤ 60 frames, ≤ 64 colours) or Discord/chat embeds | Universal compatibility everywhere | 256-colour palette cap; balloons rapidly on smooth gradients or > 100 frames | `recorder.save_gif("out.gif", fps=10, colors=64, max_width=800)` |
+| **H.264 MP4** | Long simulations (> 100 frames), smooth Matplotlib gradients, or 3D orbits | Scrubbing playback controls, tiny file size for long videos, 30–60 fps | Requires `<video>` tag in Markdown and `ffmpeg` installed | `recorder.save_mp4("out.mp4", fps=24)` or `FuncAnimation.save(..., writer="ffmpeg")` |
+
+> **Embedding animated WebP in Markdown:** Animated WebP renders natively using standard Markdown image syntax — `![My animation](/assets/images/python-vis-floodfill.webp)` — just like a GIF! Jekyll turns it into a plain `<img>` tag, and every modern browser (Chrome, Edge, Firefox, Safari) plays it automatically with no `<video>` tag or JavaScript required.
+
+#### Example 1: 2D BFS Flood-Fill Grid Animation (No Matplotlib Needed)
+
+```python
+from collections import deque
+import aoc_common.vis as vis
+
+# 0=empty, 1=wall, 2=visited, 3=active frontier, 4=start
+palette = ["whitesmoke", "midnightblue", "dodgerblue", "darkorange", "forestgreen"]
+
+recorder = vis.FrameRecorder()
+recorder.add_grid(grid, palette, scale=28)
+
+frontier = deque([start])
+visited = {start}
+while frontier:
+    grid[grid == 3] = 2  # Previous frontier becomes visited
+    for _ in range(len(frontier)):
+        cx, cy = frontier.popleft()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = cx + dx, cy + dy
+            if 0 <= nx < w and 0 <= ny < h and grid[ny, nx] == 0 and (nx, ny) not in visited:
+                visited.add((nx, ny))
+                grid[ny, nx] = 3
+                frontier.append((nx, ny))
+    recorder.add_grid(grid, palette, scale=28)
+
+recorder.save_webp("output/floodfill.webp", fps=6, quality=85)
+```
+
+That 35-frame animation weighs just **16.7 KB** as an animated WebP:
+
+![35-frame BFS flood-fill animation generated with aoc_common.vis FrameRecorder](/assets/images/python-vis-floodfill.webp)
+
+#### Example 2: Capturing Matplotlib Figures into `FrameRecorder`
 
 ```python
 import matplotlib.pyplot as plt
@@ -1055,11 +1104,7 @@ for step, grid in enumerate(simulation_steps):
     recorder.add_figure(fig)  # Zero BytesIO PNG round-trip!
 
 plt.close(fig)
-
-# Choose the right format for your animation:
-recorder.save_webp("output/sim.webp", fps=10, quality=80)  # Best default for web (5-10x smaller than GIF)
-recorder.save_gif("output/sim.gif", fps=10, colors=64)     # Short, low-colour diagrams / Discord embeds
-recorder.save_mp4("output/sim.mp4", fps=24)                # Long (>100 frames) or 3D videos (requires ffmpeg)
+recorder.save_webp("output/sim.webp", fps=10, quality=80)
 ```
 
 - **When to prefer `FrameRecorder` over `FuncAnimation`:** Whenever frame logic is driven by a puzzle simulation loop (BFS, falling sand, cellular automata) or you want pixel-sharp grids without Matplotlib overhead.

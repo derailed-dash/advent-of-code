@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageColor
 
 from aoc_common.aoc_commons import Grid
 
@@ -29,7 +29,23 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
 RGB = tuple[int, int, int]
+Colour = RGB | str
 DEFAULT_BG: RGB = (15, 23, 42)  # Midnight slate fallback
+
+
+def _to_rgb(colour: Colour) -> RGB:
+    """Resolve an ``(r, g, b)`` tuple, hex string (``'#EA580C'``), or CSS3 colour name to RGB."""
+    if isinstance(colour, str):
+        rgb = ImageColor.getrgb(colour)
+        return (rgb[0], rgb[1], rgb[2])
+    return (int(colour[0]), int(colour[1]), int(colour[2]))
+
+
+def _palette_to_lut(palette: Sequence[Colour] | np.ndarray) -> np.ndarray:
+    """Convert a sequence of RGB tuples / CSS colour strings or array into an ``(N, 3)`` ``uint8`` LUT."""
+    if isinstance(palette, np.ndarray):
+        return np.asarray(palette, dtype=np.uint8)
+    return np.asarray([_to_rgb(c) for c in palette], dtype=np.uint8)
 
 
 def _resize_if_wider(image: Image.Image, max_width: int | None) -> Image.Image:
@@ -42,8 +58,8 @@ def _resize_if_wider(image: Image.Image, max_width: int | None) -> Image.Image:
 
 def _rows_to_rgb(
     rows: Sequence[Sequence[Any]],
-    palette: Mapping[Any, RGB] | Sequence[RGB] | np.ndarray,
-    default_colour: RGB,
+    palette: Mapping[Any, Colour] | Sequence[Colour] | np.ndarray,
+    default_colour: Colour,
 ) -> np.ndarray:
     """Convert a 2D sequence of cell values into an ``(H, W, 3)`` ``uint8`` RGB array."""
     height = len(rows)
@@ -52,13 +68,14 @@ def _rows_to_rgb(
     width = len(rows[0])
 
     if not isinstance(palette, Mapping):
-        lut = np.asarray(palette, dtype=np.uint8)
+        lut = _palette_to_lut(palette)
         return lut[np.asarray(rows, dtype=np.intp)]
 
-    rgb = np.full((height, width, 3), default_colour, dtype=np.uint8)
+    resolved = {k: _to_rgb(v) for k, v in palette.items()}
+    rgb = np.full((height, width, 3), _to_rgb(default_colour), dtype=np.uint8)
     for y, row in enumerate(rows):
         for x, cell in enumerate(row):
-            colour = palette.get(cell)
+            colour = resolved.get(cell)
             if colour is not None:
                 rgb[y, x] = colour
     return rgb
@@ -66,10 +83,10 @@ def _rows_to_rgb(
 
 def grid_to_image(
     grid: np.ndarray | Grid[Any] | Sequence[Sequence[Any]],
-    palette: Mapping[Any, RGB] | Sequence[RGB] | np.ndarray,
+    palette: Mapping[Any, Colour] | Sequence[Colour] | np.ndarray,
     *,
     scale: int = 1,
-    default_colour: RGB = DEFAULT_BG,
+    default_colour: Colour = DEFAULT_BG,
 ) -> Image.Image:
     """Render a 2D grid directly into a crisp RGB :class:`PIL.Image.Image`.
 
@@ -78,10 +95,11 @@ def grid_to_image(
 
     Args:
         grid: 2D NumPy array, :class:`aoc_common.Grid`, or sequence of rows (e.g. ``list[str]``).
-        palette: Either a ``{cell_value: (r, g, b)}`` mapping or an indexable RGB lookup
-            table (sequence/array of ``(r, g, b)`` tuples) for integer NumPy grids.
+        palette: Either a ``{cell_value: colour}`` mapping or an indexable colour lookup
+            table for integer NumPy grids. Each colour may be an ``(r, g, b)`` tuple, a hex
+            string (``"#EA580C"``), or any CSS3 colour name (``"midnightblue"``, ``"orange"``).
         scale: Integer pixel-magnification factor (must be ``>= 1``).
-        default_colour: Fallback RGB colour for cell values absent from a mapping palette.
+        default_colour: Fallback colour for cell values absent from a mapping palette.
 
     Returns:
         An ``RGB`` Pillow image of size ``(width * scale, height * scale)``.
@@ -93,7 +111,7 @@ def grid_to_image(
         if grid.ndim != 2:
             raise ValueError(f"Expected a 2D NumPy array, got shape {grid.shape}")
         if not isinstance(palette, Mapping) and np.issubdtype(grid.dtype, np.integer):
-            rgb = np.asarray(palette, dtype=np.uint8)[grid]
+            rgb = _palette_to_lut(palette)[grid]
         else:
             rgb = _rows_to_rgb(grid.tolist(), palette, default_colour)
     else:
@@ -149,10 +167,10 @@ class FrameRecorder:
     def add_grid(
         self,
         grid: np.ndarray | Grid[Any] | Sequence[Sequence[Any]],
-        palette: Mapping[Any, RGB] | Sequence[RGB] | np.ndarray,
+        palette: Mapping[Any, Colour] | Sequence[Colour] | np.ndarray,
         *,
         scale: int = 1,
-        default_colour: RGB = DEFAULT_BG,
+        default_colour: Colour = DEFAULT_BG,
     ) -> None:
         """Render ``grid`` with :func:`grid_to_image` and append it as a frame."""
         self._frames.append(grid_to_image(grid, palette, scale=scale, default_colour=default_colour))

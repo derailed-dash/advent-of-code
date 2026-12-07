@@ -36,6 +36,18 @@ def test_grid_to_image_aoc_grid_and_mapping_palette() -> None:
     assert img.getpixel((2, 2)) == (250, 100, 50)
 
 
+def test_grid_to_image_accepts_css_names_and_hex_strings() -> None:
+    grid = np.array([[0, 1], [1, 2]], dtype=np.int32)
+    img = vis.grid_to_image(grid, ["red", "#00FF00", "dodgerblue"], scale=2)
+    assert img.getpixel((0, 0)) == (255, 0, 0)
+    assert img.getpixel((2, 0)) == (0, 255, 0)
+    assert img.getpixel((2, 2)) == (30, 144, 255)
+
+    mapped = vis.grid_to_image(["#."], {"#": "midnightblue", ".": "#FFFFFF"})
+    assert mapped.getpixel((0, 0)) == (25, 25, 112)
+    assert mapped.getpixel((1, 0)) == (255, 255, 255)
+
+
 def test_grid_to_image_rejects_invalid_inputs() -> None:
     with pytest.raises(ValueError, match="scale"):
         vis.grid_to_image([[0]], [(0, 0, 0)], scale=0)
