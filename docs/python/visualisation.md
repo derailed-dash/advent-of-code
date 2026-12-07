@@ -1257,11 +1257,66 @@ recorder.save_webp("output/sim.webp", fps=10, quality=80)
 - **When to prefer `FrameRecorder` over `FuncAnimation`:** Whenever frame logic is driven by a puzzle simulation loop (BFS, falling sand, cellular automata) or you want pixel-sharp grids without Matplotlib overhead.
 - **When to prefer `FuncAnimation`:** When you already have all frames/positions pre-computed and want smooth Matplotlib axes/legends blitted directly to MP4.
 
+For a real AoC example of this grid-simulation animation pattern, see [2025 Day 4](/2025/4):
+
 ![Day 4 GIF]({{'/assets/media/2025_d04_vis.gif' | relative_url }})
 
 ### Complex 3D Animations
 
-For **2025 Day 8: Playground**, we connected 3D lighting circuits between junction boxes using `FuncAnimation` exported to H.264 MP4 (much smaller and smoother than GIF for 3D video!):
+Taken from [2025 Day 8: Playground](/2025/8) ([`d08.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2025/d08/d08.py){:target="_blank"}), this animation connects 3D lighting circuits between junction boxes while smoothly orbiting the camera. The two key performance tricks are:
+
+1. **`Line3DCollection`** — batching all established 3D edges into a single artist (`set_segments(...)`) instead of calling `ax.plot()` 1,000+ times.
+2. **H.264 MP4 export via `ffmpeg`** — far smaller and smoother than GIF for 30 fps 3D video.
+
+```python
+from pathlib import Path
+import matplotlib.animation as animation
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d.art3d import Line3DCollection
+from tqdm import tqdm
+
+plt.style.use("dark_background")
+fig = plt.figure(figsize=(10, 8))
+ax = fig.add_subplot(1, 1, 1, projection="3d")
+ax.set_axis_off()
+ax.set_facecolor("black")
+fig.patch.set_facecolor("black")
+fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
+
+# Initial 3D points + a single Line3DCollection for all established edges
+scatter = ax.scatter(xs, ys, zs, c="dodgerblue", s=15, alpha=0.8)
+line_segments: list[list[tuple[int, int, int]]] = []
+line_collection = Line3DCollection([], colors="white", linewidths=1.5, alpha=0.5)
+ax.add_collection(line_collection)
+title_text = ax.text2D(0.05, 0.95, "", transform=ax.transAxes, color="white", fontsize=14)
+
+
+def update(frame_idx: int) -> None:
+    box1, box2, circuit_count = frames_list[frame_idx]
+    ax.view_init(elev=20, azim=(frame_idx * 0.5) % 360)  # Smooth camera orbit
+    line_segments.append([(box1.x, box1.y, box1.z), (box2.x, box2.y, box2.z)])
+    line_collection.set_segments(line_segments)
+    title_text.set_text(f"Circuits: {circuit_count}")
+
+
+ani = animation.FuncAnimation(
+    fig, update, frames=len(frames_list), interval=33, blit=False
+)
+
+output_path = Path("output/2025_d08_vis.mp4")
+output_path.parent.mkdir(parents=True, exist_ok=True)
+with tqdm(total=len(frames_list), desc="Saving MP4", unit="frame") as pbar:
+    ani.save(
+        output_path,
+        writer="ffmpeg",
+        fps=30,
+        extra_args=["-vcodec", "libx264"],
+        progress_callback=lambda cur, _tot: (setattr(pbar, "n", cur), pbar.refresh()),
+    )
+plt.close(fig)
+```
+
+Output:
 
 <video width="100%" controls autoplay loop muted>
   <source src="/assets/media/2025_d08_vis.mp4" type="video/mp4">
