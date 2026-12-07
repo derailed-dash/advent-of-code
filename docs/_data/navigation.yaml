@@ -564,3 +564,6 @@ pages:
   - name: 4
     link: /2026/4
     problem: "Perilous Pier"
+  - name: 5
+    link: /2026/5
+    problem: "Rhythmic Factory"

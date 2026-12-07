@@ -224,3 +224,4 @@ Notice how setting `heuristic=lambda _: 0` turns `astar` directly back into Dijk
 - **[2023 Day 17](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2023/Dazbo's_Advent_of_Code_2023.ipynb)** — Crucible shortest path with `(point, direction, streak)` state nodes
 - **[2024 Day 16](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2024/Dazbo's_Advent_of_Code_2024.ipynb)** — Reindeer Maze: weighted `(point, heading)` Dijkstra plus tracking all tied optimal paths
 - **[2024 Day 18](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2024/Dazbo's_Advent_of_Code_2024.ipynb)** — BFS combined with `binary_search` over falling byte coordinates
+- **[2026 Day 5](/2026/5)** — State-space BFS over fancy microwave display values with `Callable` button transitions and depth/value caps
