@@ -107,7 +107,7 @@ def grid_to_image(
     return img
 
 
-def figure_to_image(fig: Figure, *, close: bool = False) -> Image.Image:
+def figure_to_image(fig: "Figure", *, close: bool = False) -> Image.Image:
     """Capture a Matplotlib :class:`~matplotlib.figure.Figure` directly as an RGB Pillow image.
 
     Reads pixels straight from ``fig.canvas.buffer_rgba()`` without intermediate
@@ -157,7 +157,7 @@ class FrameRecorder:
         """Render ``grid`` with :func:`grid_to_image` and append it as a frame."""
         self._frames.append(grid_to_image(grid, palette, scale=scale, default_colour=default_colour))
 
-    def add_figure(self, fig: Figure, *, close: bool = False) -> None:
+    def add_figure(self, fig: "Figure", *, close: bool = False) -> None:
         """Capture a Matplotlib figure via :func:`figure_to_image` and append it."""
         self._frames.append(figure_to_image(fig, close=close))
 
