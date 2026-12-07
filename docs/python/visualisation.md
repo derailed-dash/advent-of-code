@@ -25,12 +25,12 @@ tags:
 
 - [Overview & The AoC Visualisation Playbook](#overview--the-aoc-visualisation-playbook)
 - [Installing](#installing)
-- [Basic Usage](#basic-usage)
+- [Matplotlib Basics](#matplotlib-basics)
   - [Getting Axes](#getting-axes)
   - [Showing the Visualisation](#showing-the-visualisation)
   - [Grid Lines and Axis Limits](#grid-lines-and-axis-limits)
   - [Saving the Visualisation to a File](#saving-the-visualisation-to-a-file)
-- [Examples](#examples)
+- [Matplotlib Examples](#matplotlib-examples)
   - [Basic Line Plot](#basic-line-plot)
   - [Line Plots with Equations](#line-plots-with-equations)
   - [Argand Diagram](#argand-diagram)
@@ -85,10 +85,14 @@ uv add matplotlib numpy pillow rich graphviz
 uv add plotly seaborn
 ```
 
-## Basic Usage
+## Matplotlib Basics
 
-- Many of the basic capabilities you'll need are exposed through the `pyplot`. So the first thing you'll want to do is import `pyplot`.
-- Visualisations are created on `figures`, which in turn contain one or more `axes`; i.e. an individual plot area.
+Most of the static charts on this page use **[Matplotlib](https://matplotlib.org/){:target="_blank"}**, Python's standard 2D/3D plotting library, through its `matplotlib.pyplot` interface (imported by convention as `import matplotlib.pyplot as plt`).
+
+- **What `pyplot` is:** A high-level wrapper around Matplotlib's object-oriented plotting engine that lets you create figures, draw data, add labels/legends, and save or display charts in a few lines of code.
+- **When you need it:** Reach for Matplotlib (`pyplot`) whenever you want **coordinate axes, tick marks, legends, colormaps, annotations, polygons, or line/scatter plots** (and note that [Seaborn](#seaborn) also sits on top of Matplotlib figures and axes).
+- **When you don't need it:** Not every AoC visualisation uses Matplotlib! Skip `pyplot` completely for terminal ASCII/OCR grids (`ac.render_points()`), pixel-sharp 2D grid snapshots or animations ([`aoc_common.vis`](/python/animations) — pure NumPy + Pillow), interactive 3D WebGL point clouds (**Plotly**), live terminal dashboards (**Rich**), or circuit/DAG diagrams (**Graphviz**).
+- **`Figure` vs `Axes`:** A `Figure` is the outer canvas/window (which you save or display), while an `Axes` is an individual plot area inside that figure (with its own x/y axes, ticks, title, and plotted data). A single `Figure` can hold one `Axes` or a grid of subplots.
 
 ### Getting Axes
 
@@ -146,7 +150,7 @@ plt.savefig("myfile.jpg")
 plt.savefig("myfile.jpg", transparent=True)
 ```
 
-Maybe we want to save to a particular folder, and create that folder if it doesn't already exit:
+Maybe we want to save to a particular folder, and create that folder if it doesn't already exist:
 
 ```python
 from pathlib import Path
@@ -160,7 +164,7 @@ if not Path.exists(OUTPUT_DIR):               # Create folder if it doesn't exis
 plt.savefig(OUTPUT_FILE)
 ```
 
-## Examples
+## Matplotlib Examples
 
 The next few examples will start with this:
 
