@@ -184,8 +184,33 @@ Oliver Smith
 
 Consequently, lambda functions are extremely useful as parameters to any functions that work on collections, such as `min`, `max`, `sorted`, `map`, `filter`, and `reduce`.
 
+### Passing Functions with `Callable`, Closures & Default Arguments
+
+Because functions are first-class objects in Python, you can store them in data structures or pass them into other functions. Use `collections.abc.Callable[[ArgTypes...], ReturnType]` to type-hint a function parameter or attribute:
+
+```python
+from collections.abc import Callable
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class Button:
+    label: str
+    apply: Callable[[int], int]  # Any function taking an int and returning an int
+
+
+def make_multiplier(factor: int, *, offset: int = 0) -> Button:
+    """Factory function: creates a fresh closure scope so `factor` and `offset` are captured safely."""
+    return Button(f"[*{factor}]", lambda val: val * factor + offset)
+```
+
+Notice two handy Python features here:
+- **Keyword-only default arguments (`*, offset: int = 0`):** Everything after `*` must be passed by name, making call sites self-documenting.
+- **Factory functions prevent loop-closure bugs:** Creating `lambda`s directly inside a `for` loop binds the loop variable *late* (every lambda sees the final iteration's value). Returning the `lambda` from a small helper like `make_multiplier()` captures each value cleanly in its own scope.
+
 ### Examples
 
 See:
 - [Lambda — 2015 Day 21](/2015/21)
 - [Lambda — 2021 Day 7](/2021/7)
+- [Callable, lambdas, and factory closures — 2026 Day 5](/2026/5)

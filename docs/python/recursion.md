@@ -452,6 +452,10 @@ So let's compare the number of calls with caching compared to without:
 
 So whereas it took a minute or so to compute the 40th term without caching, we can now compute the 1000th term instantly, with caching. Nice!
 
+![Comparison of fib(5) call trees without and with functools.cache memoisation](/assets/images/python-recursion-memoisation.png)
+
+> **Watch out for Python's recursion limit (`RecursionError`):** Python caps call-stack depth at `1000` frames by default (`sys.getrecursionlimit()`). On deep AoC DFS or maze puzzles you can raise it temporarily with `sys.setrecursionlimit(10_000)` — or better yet, switch to an explicit iterative stack using [`collections.deque`](/python/lifo_fifo) or bottom-up DP.
+
 Once `@cache` clicks for Fibonacci, the next leap in Advent of Code is applying it to full state-space recursion — designing hashable state tuples, counting ways over strings and DAGs, compressing small sets into bitmasks, and adding branch-and-bound pruning. Those patterns are covered in [Caching and Dynamic Programming](/python/dynamic_programming).
 
 ### Calculating the Next Term in an Nth-Degree Arithmetic Progression

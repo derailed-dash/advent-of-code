@@ -85,6 +85,32 @@ make check
 
 Because `pytest` discovers and executes both standard Python test functions (`def test_*(): ...`) and `unittest.TestCase` classes, it integrates smoothly with existing test suites.
 
+### Writing Tests with `pytest`
+
+Unlike `unittest`, `pytest` requires no boilerplate classes — just plain `def test_*()` functions, standard `assert` statements, `@pytest.mark.parametrize` for table-driven cases, and `pytest.raises` for expected exceptions:
+
+```python
+import pytest
+import aoc_common.aoc_commons as ac
+
+
+@pytest.mark.parametrize(
+    ("value", "base", "expected"),
+    [
+        (0, 2, "0"),
+        (10, 2, "1010"),
+        (255, 16, "ff"),
+    ],
+)
+def test_to_base_n(value: int, base: int, expected: str) -> None:
+    assert ac.to_base_n(value, base) == expected
+
+
+def test_invalid_base_raises() -> None:
+    with pytest.raises(ValueError):
+        ac.to_base_n(10, 1)
+```
+
 ## The Python unittest Framework
 
 Python includes a built-in `unittest` package in its standard library. Knowing how `unittest` works is a core Python skill.
@@ -109,10 +135,10 @@ if __name__ == "__main__":
 | Method | What it does | Example |
 | :--- | :--- | :--- |
 | `assertTrue(expr)` | Checks that the expression evaluates to `True` | `self.assertTrue(6 in self.items)` |
-| `assertFalse(expr)` | Checks that the expression evaluates to `False` | `self.assertFalse(len(items) > 0)` |
-| `assertEqual(a, b)` | Checks that `a == b` | `self.assertEqual(len(items), 0)` |
-| `assertNotEqual(a, b)` | Checks that `a != b` | `self.assertNotEqual(len(items), 0)` |
-| `assertRaises(exc)` | Checks that a code block raises an expected exception | `self.assertRaises(ValueError, lambda: int("abc"))` |
+| `assertFalse(expr)` | Checks that the expression evaluates to `False` | `self.assertFalse(len(self.items) > 0)` |
+| `assertEqual(a, b)` | Checks that `a == b` | `self.assertEqual(len(self.items), 0)` |
+| `assertNotEqual(a, b)` | Checks that `a != b` | `self.assertNotEqual(len(self.items), 0)` |
+| `assertRaises(exc)` | Checks that a code block raises an expected exception | `with self.assertRaises(ValueError): int("abc")` |
 
 ### Example: Testing with unittest.TestCase
 

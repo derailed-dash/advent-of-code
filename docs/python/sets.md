@@ -88,6 +88,24 @@ Mathematical _set algebra_ is easily achieved using Python sets. For example, we
 | Superset / Contains (`>=` or proper `>`) | ![Set superset](/assets/images/set_superset.png) |
 | Subset (`<=` or proper `<`) | Proper subset of another set: `A < B` (or `A <= B`) |
 
+### Set Operations, `frozenset`, and Common Gotchas
+
+```python
+a = {1, 2, 3}
+b = {3, 4, 5}
+
+print(a | b)  # Union:                {1, 2, 3, 4, 5}
+print(a & b)  # Intersection:         {3}
+print(a - b)  # Difference:           {1, 2}
+print(a ^ b)  # Symmetric difference: {1, 2, 4, 5}
+
+a.discard(99)  # Safe removal: does nothing if 99 is absent (unlike a.remove(99), which raises KeyError)
+```
+
+Two classic Advent of Code set gotchas:
+- **Empty set syntax:** `{}` creates an empty `dict`, **not** a `set`! Always write `set()` for an empty set.
+- **Sets of sets (`frozenset`):** Because a `set` is mutable, it is unhashable and cannot be placed inside another `set`, used as a `dict` key, or passed to `@functools.cache`. Wrap it in an immutable `frozenset(...)` whenever a BFS state or cache key needs a collection of items (e.g. `frozenset` of collected keys).
+
 ## Examples
 
 - [Unique points visited - 2015 Day 3](/2015/3)

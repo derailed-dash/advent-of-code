@@ -54,9 +54,10 @@ Well, that depends on the _default factory_ that we have assigned to our `defaul
 
 We can assign many types of _default factory_ to a `defaultdict`, such as:
 
-- int
-- set
-- dict
+- `int`
+- `list`
+- `set`
+- `dict`
 - a custom function
 
 #### int
@@ -169,9 +170,9 @@ node_map: defaultdict[str, dict[str, int]] = defaultdict(dict)
 for (x, y), weight in edges.items():
     node_map[x][y] = weight  # vertices that link to x
 
-for k, v in node_map.items():
-    vals = "; ".join("to " + k + " with weight " + str(v) for k, v in v.items()) 
-    print(f"From node {k}: {vals}")
+for node, neighbours in node_map.items():
+    vals = "; ".join(f"to {target} with weight {weight}" for target, weight in neighbours.items())
+    print(f"From node {node}: {vals}")
 ```
 
 The output looks like this:
@@ -236,10 +237,15 @@ print(dd["some_other_key"])  # Not explicitly set; so default is used
 The output:
 
 ```text
-Output:
 Some value
 Not defined
 ```
+
+#### `list` & The Read-Mutation Gotcha
+
+`defaultdict(list)` is ideal for grouping items (e.g. `groups[key].append(item)` without checking `if key not in groups`).
+
+> **Watch out for silent mutation on reads:** Simply *reading* a missing key (`val = dd["missing"]`) inserts `"missing": default_factory()` into the dictionary — which can inflate `len(dd)` or raise `RuntimeError: dictionary changed size during iteration`. Use `key in dd` or `dd.get(key)` whenever you want to inspect without mutating.
 
 ### Examples
 

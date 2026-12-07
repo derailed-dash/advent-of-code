@@ -92,7 +92,9 @@ Here, we're:
 - Calling `match()` against `re`, rather than against a precompiled pattern.
 - We're returning the four groups in the pattern.
 - We're mapping all four groups from `str` type to `int` type, since we expect the data to always be numeric.
-- We use the four numbers - which are two pairs of x,y coordinates - to create a Line object. 
+- We use the four numbers - which are two pairs of x,y coordinates - to create a Line object.
+
+> **Tip (`re.fullmatch()`):** `re.match()` only checks the *beginning* of the string (so `re.match(r"\d+", "123abc")` still matches `"123"`). When you want to guarantee the **entire** string matches the pattern without writing `^...$`, use `re.fullmatch(pattern, line)` instead.
 
 ## Including Optional Matches
 

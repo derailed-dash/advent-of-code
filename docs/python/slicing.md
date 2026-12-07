@@ -65,7 +65,9 @@ print(ids[3:])   # [78, 45, 55]  (omit stop -> goes all the way to the end)
 print(ids[:])    # [57, 43, 76, 78, 45, 55] (shallow copy of the full list)
 ```
 
-One easy mental trick: `len(seq[a:b])` is always `b - a` (when both are within bounds), and `seq[:k] + seq[k:]` always reconstructs the original sequence without duplicating or skipping index `k`.
+![Python slicing ruler showing positive and negative indices on PYTHON!](/assets/images/python-slicing-indices.png)
+
+One easy mental trick: `len(seq[a:b])` equals `b - a` whenever `0 <= a <= b <= len(seq)`, and `seq[:k] + seq[k:]` always reconstructs the original sequence without duplicating or skipping index `k`.
 
 ### Slicing from the End (`seq[-n:]`)
 
@@ -101,6 +103,17 @@ ids = [57, 43, 76, 78, 45, 55]
 print(ids[::2])    # [57, 76, 45] (every second item, starting at 0)
 print(ids[1::2])   # [43, 78, 55] (every second item, starting at 1)
 print(ids[::-1])   # [55, 45, 78, 76, 43, 57] (full list in reverse order)
+```
+
+### Slicing Iterators & Fixed-Size Chunking (`islice` and `batched`)
+
+Square-bracket slicing (`seq[a:b]`) only works on sequences (`list`, `str`, `tuple`), not lazy iterators or generators. For those, use `itertools.islice()` — and for splitting any iterable into fixed-size chunks in Python 3.12+, reach for `itertools.batched()` (with `strict=True` in Python 3.13+ to catch uneven remainders):
+
+```python
+from itertools import batched, islice
+
+first_three = list(islice((n * n for n in range(100)), 3))  # [0, 1, 4]
+chunks = list(batched([1, 2, 3, 4, 5, 6], 2, strict=True))  # [(1, 2), (3, 4), (5, 6)]
 ```
 
 You can also combine negative steps with slicing from the end. For example, if you want the last 3 elements **with the very last item first**, `ids[::-1][:3]` (or `ids[-1:-4:-1]`) returns `[55, 45, 78]`.

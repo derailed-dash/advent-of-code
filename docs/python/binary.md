@@ -184,6 +184,19 @@ Positive complement of 0b0110 as dec: 9
 
 The complement operation is worth noting. When we take the bitwise complement of `6` (`~6`), we end up with `-7`. Because Python integers have arbitrary precision (effectively infinite sign-extension in two's complement), flipping *every* bit of any non-negative integer `x` always produces `-(x + 1)` — even if there is no leading zero (`~0b1111 == -16`). When we want an unsigned fixed-width bit flip instead, we mask the result with bitwise `&` against an all-ones mask of the desired width (`(1 << width) - 1`, or `0b1111` for 4 bits). That clamps the inverted bits back to a positive integer!
 
+![Bitwise complement of 6 and 4-bit bitmasking in Python](/assets/images/python-bitwise-mask.png)
+
+### Useful Modern `int` Bit Helpers
+
+Python integers include two fast built-in methods that show up constantly in Advent of Code bitmask puzzles:
+
+```python
+mask = (1 << 4) - 1         # 0b1111 (15) — cleaner than building "0b" + "1" * 4
+value = 0b1011_0100         # Underscores make long binary literals readable
+print(value.bit_length())   # 8 (minimum bits needed to represent value)
+print(value.bit_count())    # 4 (number of set 1-bits — Python 3.10+ popcount)
+```
+
 ## Arbitrary Bases with `aoc_common`
 
 While Python provides built-in `bin()`, `oct()`, and `hex()` for bases 2, 8, and 16, Advent of Code puzzles occasionally require arbitrary bases (such as ternary or base-5). In [`aoc_common`](/python/reusable_code), the `ac.to_base_n(n, base)` helper converts any non-negative integer into its string representation in any base from 2 to 36.

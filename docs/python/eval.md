@@ -77,6 +77,8 @@ For this reason, `eval()` is considered **unsafe**. Avoid it if you can, and onl
 
 The `ast.literal_eval()` function is much safer! It is able to parse a string as if it were a Python type, such as an `int`, `list`, `dict`, etc., but will **never** execute arbitrary code, call functions, or import modules.
 
+*(Tip: when your input is also valid JSON — like nested lists of integers, strings, and dicts, as in 2022 Day 13 — `json.loads(data)` from the standard library is just as safe and noticeably faster than `ast.literal_eval()`, because it runs in C.)*
+
 Imagine if you needed to read in some external data that looks like Python data types, and you want Python to treat the data as if it truly is a Python data type. For example, this input:
 
 ```text

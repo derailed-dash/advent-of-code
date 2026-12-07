@@ -253,20 +253,24 @@ vals = [expression if condition
         else value for value in iterable]
 ```
 
-## Aggregating Comprehensions
+## Set Comprehensions & Generator Expressions
 
-Here we want to add up the values, but only for keys that match a condition:
+Swapping the outer brackets changes what Python builds — without changing the inner syntax:
+
+![Anatomy of Python list, set, and generator comprehensions](/assets/images/python-comprehension-anatomy.png)
+
+- **Set comprehension (`{...}`):** Automatically deduplicates results and gives `O(1)` membership lookups — ideal for grid coordinates or unique visited states:
 
 ```python
-sum_of_values = sum(fields[x] for x in fields.keys() if x.startswith("departure"))
+trees = {(x, y) for y, row in enumerate(lines) for x, ch in enumerate(row) if ch == "#"}
 ```
 
-And here are two equivalent ways to count values that match a boolean condition:
+- **Generator expression (`(...)`):** Evaluates **lazily** (one item at a time) instead of building an intermediate list in memory. When passed as the sole argument to `sum()`, `any()`, `all()`, `min()`, or `max()`, you can omit the extra pair of parentheses:
 
 ```python
+sum_of_values = sum(v for k, v in fields.items() if k.startswith("departure"))
+
+# Count values matching a boolean condition (two equivalent idioms):
 valid_for_posn = sum(1 for word in words if word.is_valid_for_posn())
-```
-
-```python
 valid_for_posn = sum(word.is_valid_for_posn() for word in words)
 ```

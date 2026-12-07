@@ -188,15 +188,19 @@ Our shared helper module (`aoc_common`) provides common utilities (`Point`, `Gri
 
 #### 1. Local Notebooks (JupyterLab or VS Code)
 
-When running locally with `make install` (`uv sync --dev --extra jupyter`), the repository packages `src/aoc_common` **editably** into `.venv/`. You can import it directly without any path manipulation:
+When running locally with `make install` (`uv sync --dev --extra jupyter --extra legacy`), the repository packages `src/aoc_common` **editably** into `.venv/`. You can import it directly — including the notebook-safe location and sample-checking helpers (safe when `__file__` is undefined and raising `AssertionError` rather than calling `sys.exit()`):
 
 ```python
 import aoc_common.aoc_commons as ac
 
-# Use spatial helpers, grids, and utilities directly:
+# Notebook-safe paths (no __file__ needed) and sample verification:
+locations = ac.get_aoc_locations(2026, 1)
 p1 = ac.Point(0, 0)
 p2 = ac.Point(3, 4)
 print(p1.manhattan_distance_from(p2))  # 7
+
+# Inside a notebook cell, ac.check_samples(...) raises AssertionError on mismatch:
+# ac.check_samples(part1, parse_input, PART1_SAMPLES, part_name="Part 1")
 ```
 
 #### 2. Google Colaboratory
@@ -204,8 +208,9 @@ print(p1.manhattan_distance_from(p2))  # 7
 Google Colab runs on an isolated virtual machine in the cloud that does not have your local `.venv/` or cloned repository folders. To use `aoc_common` inside a Colab notebook, add an installation cell at the top of your notebook:
 
 ```python
-# Install aoc_common directly from the GitHub repository into Colab:
-!pip install -q "git+https://github.com/derailed-dash/Advent-of-Code.git"
+# Install aoc_common directly from the GitHub repository into Colab (requires Python >= 3.13):
+%pip install -q uv
+!uv pip install --system -q "git+https://github.com/derailed-dash/Advent-of-Code.git"
 
 import aoc_common.aoc_commons as ac
 ```
