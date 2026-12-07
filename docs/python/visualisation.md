@@ -3,33 +3,27 @@ title: Visualisation in Python
 description: Comprehensive guide to data and algorithmic visualisation in Python for Advent of Code, covering Matplotlib, 3D animations, Rich terminal rendering, and Pillow GIFs.
 redirect_from: /python/matplotlib
 main_img:
-  name: matplotlib
-  link: /assets/images/numpy_logo.png
+  name: Visualisation in Python
+  link: /assets/images/python-vis-collections.png
 tags: 
   - name: Matplotlib
     link: https://matplotlib.org/
   - name: Rich
     link: https://github.com/Textualize/rich
-  - name: Pillow
-    link: https://python-pillow.org/
-  - name: Official Matplotlib Tutorials
-    link: https://matplotlib.org/stable/tutorials/index.html
-  - name: Geeks-for-Geeks Matplotlib Tutorial
-    link: https://www.geeksforgeeks.org/matplotlib-tutorial/?ref=lbp
-  - name: Graph Plotting with Matplotlib
-    link: https://www.geeksforgeeks.org/graph-plotting-in-python-set-1/
-  - name: Python Guides Matplotlib Tutorials
-    link: https://pythonguides.com/category/python-tutorials/matplotlib/
-  - name: Improving Your Graphs
-    link: https://towardsdatascience.com/simple-ways-to-improve-your-matplotlib-b64eebccfd5
+  - name: Pillow & aoc_common.vis
+    link: /python/images
+  - name: Plotly (Interactive 3D)
+    link: https://plotly.com/python/
   - name: Seaborn
     link: https://seaborn.pydata.org/
+  - name: Graphviz
+    link: https://graphviz.readthedocs.io/
   - name: NumPy
     link: /python/numpy
 ---
 ## Page Contents
 
-- [Overview](#overview)
+- [Overview & The AoC Visualisation Playbook](#overview--the-aoc-visualisation-playbook)
 - [Installing](#installing)
 - [Basic Usage](#basic-usage)
   - [Getting Axes](#getting-axes)
@@ -43,8 +37,8 @@ tags:
   - [Scatter Plot: No Lines](#scatter-plot-no-lines)
   - [Inverted and With Hidden Axes: Rendering Characters!](#inverted-and-with-hidden-axes-rendering-characters)
   - [Rendering Cubes using Matplotlib and NumPy](#rendering-cubes-using-matplotlib-and-numpy)
-  - [Rendering 3D Conway Cubes Animation, With NumPy and 3D Scatter](#rendering-3d-conway-cubes-animation-with-numpy-and-3d-scatter)
-  - [2D Hexagons Animation](#2d-hexagons-animation)
+  - [Rendering 3D Conway Cubes — Vectorised 3D Scatter vs Plotly](#rendering-3d-conway-cubes--vectorised-3d-scatter-vs-plotly)
+  - [2D Hexagons Animation (Legacy Per-Frame PNGs)](#2d-hexagons-animation-legacy-per-frame-pngs)
   - [2D Migration Animation](#2d-migration-animation)
   - [Rendering an Animated Snake with Scatter](#rendering-an-animated-snake-with-scatter)
   - [Visualising a Path Through a Maze](#visualising-a-path-through-a-maze)
@@ -54,26 +48,38 @@ tags:
   - [Plotting a 2D grid from NumPy, with Legend](#plotting-a-2d-grid-from-numpy-with-legend)
   - [Plotting and Filling a Polygon](#plotting-and-filling-a-polygon)
   - [Plotting a Perimeter and Marking Contained Points](#plotting-a-perimeter-and-marking-contained-points)
-  - [Creating Squares Around Points](#creating-squares-around-points)
-- [Animating with Matplotlib](#animating-with-matplotlib)
+  - [Creating Squares Around Points (Legacy Loop vs PatchCollection)](#creating-squares-around-points-legacy-loop-vs-patchcollection)
+- [Animating with Matplotlib (`FuncAnimation`)](#animating-with-matplotlib-funcanimation)
 - [Going Beyond Matplotlib](#going-beyond-matplotlib)
-  - [Console Visualisation with Rich](#console-visualisation-with-rich)
-  - [Generating GIFs with Pillow](#generating-gifs-with-pillow)
-  - [Complex Animations](#complex-animations)
+  - [Console & TUI Visualisation with Rich](#console--tui-visualisation-with-rich)
+  - [Generating GIFs & Animated WebP with `aoc_common.vis.FrameRecorder`](#generating-gifs--animated-webp-with-aoc_commonvisframerecorder)
+  - [Complex 3D Animations](#complex-3d-animations)
 - [Seaborn](#seaborn)
 
-## Overview
+## Overview & The AoC Visualisation Playbook
 
-Visualisation is a superpower. Whether you're debugging a complex algorithm or just want to show off your solution on Reddit, a good chart (or animation) is worth a thousand `print()` statements.
+Visualisation is a superpower. Whether you're debugging a tricky 2D grid or showing off a solution on Reddit, a good chart or animation is worth a thousand `print()` statements.
 
-In this guide, we'll look at the industry standard—**Matplotlib**—for creating static, animated, and interactive visualisations. But we won't stop there. We'll also look at how to create **retro console animations** using `Rich`, and how to stitch images together into GIFs using `Pillow`.
+Because this page has grown over several years of Advent of Code, you'll see both **modern recommended patterns** and **historical 2020–2023 snippets** below (clearly flagged where a newer, faster alternative exists). Use this playbook to pick the right tool before writing any code:
 
-So... grab a piña colada, fire up your IDE, and let's get visual!
+| AoC Puzzle Archetype | Recommended Tool | Pros / Cons | Best Output Format | What Good Looks Like (Repo Examples) |
+| :--- | :--- | :--- | :--- | :--- |
+| **2D discrete grids & cellular automata** | NumPy LUT + [`aoc_common.vis`](/python/images#fast-grid-rendering-and-animations-with-aoc_commonvis) (`grid_to_image`, `FrameRecorder`) | 50–100× faster than `putdata()` / Matplotlib loops; pixel-sharp `NEAREST` scaling; no axes/legends | Animated **WebP** or palette-capped **GIF** (`<= 100 KB`) | [Images Guide Flood-Fill](/python/images#fast-grid-rendering-and-animations-with-aoc_commonvis), [2026 Day 3](/2026/3) |
+| **2D paths, polygons & geometry** | **Matplotlib** (`imshow`, `fill`, `LineCollection`, `PatchCollection`) | Crisp axes, legends, annotations; single vectorised draw call for thousands of shapes | **PNG** (`<= 800px`) or `FuncAnimation` | [2026 Day 3 Rotated Square](/2026/3), [2023 Day 18](/2023/) |
+| **3D point clouds, voxels & circuits** | **Plotly** (`Scatter3d` / `Mesh3d`) for debugging; Matplotlib `FuncAnimation` for embedded videos | Plotly orbits smoothly in browser/Jupyter; `mplot3d` is slow to rotate interactively | Interactive **HTML** (local) / **H.264 MP4** (docs) | [2022 Day 18](/2022/18), [2025 Day 8](/2025/8) |
+| **Graphs, BFS trees & logic circuits** | **Graphviz** (`dot`) for DAGs/circuits; **NetworkX** for graph analysis; **Pillow** for educational cards | Graphviz produces clean hierarchical circuit layouts where `spring_layout` tangles | **SVG** / **PNG** / lightweight **GIF** | [NetworkX Guide](/python/networkx), [2026 Day 5](/2026/5) |
+| **1D tapes, intervals & live debugging** | **Rich** (`rich.live.Live`, `Console.save_svg`) or **Pillow `ImageDraw`** | Zero-setup terminal TUI while solving; crisp SVG export for docs | Terminal / **SVG** / lightweight **GIF** | [2025 Day 5](/2025/5), [2026 Day 4](/2026/4) |
+| **ASCII art / OCR output** | **`ac.render_points()`** (terminal) or 3-line `ax.imshow` | Zero dependencies in terminal; instant readability | Plain text / Rich | [Reusable Code](/python/reusable_code) |
+| **Interactive frame scrubbing** | **`ipywidgets` (`@interact`)** in JupyterLab | One decorator turns any static plot into an interactive step slider | Live notebook UI | [Jupyter Notebooks](/python/jupyter-notebooks) |
 
 ## Installing
 
 ```bash
-uv add matplotlib
+# Core visualisation stack (already in pyproject.toml):
+uv add matplotlib numpy pillow rich graphviz
+
+# Optional extras for interactive 3D and statistical charts:
+uv add plotly seaborn
 ```
 
 ## Basic Usage
@@ -341,61 +347,53 @@ The code above is taken from my [2022 Day 18](/2022/18) solution.  The rendered 
 
 ![Droplet](/assets/images/lava_droplet.png)
 
-### Rendering 3D Conway Cubes Animation, With NumPy and 3D Scatter
+### Rendering 3D Conway Cubes — Vectorised 3D Scatter vs Plotly
 
-Taken from [2020 Day 17: Conway Cubes](https://github.com/derailed-dash/Advent-of-Code/tree/master/src/AoC_2020/d17_conway_cubes_cell_knows_neighbours):
+Taken from [2020 Day 17: Conway Cubes](https://github.com/derailed-dash/Advent-of-Code/tree/master/src/AoC_2020/d17_conway_cubes_cell_knows_neighbours).
+
+> **Performance fix:** My original 2020 code called `axes.scatter3D(*index, ...)` inside a Python `np.ndenumerate(xyz)` loop — issuing one draw call per voxel! Passing all active coordinates in a single vectorised `axes.scatter3D(*np.nonzero(xyz))` call is dramatically faster and cleaner:
 
 ```python
-def show_grid(grid):
-    x_vals = [cell.get_x() for cell in grid]
-    y_vals = [cell.get_y() for cell in grid]
-    z_vals = [cell.get_z() for cell in grid]
+def show_grid(xyz: np.ndarray) -> None:
+    """Plot active and inactive 3D Conway cubes in two vectorised scatter calls."""
+    fig, ax = plt.subplots(subplot_kw={"projection": "3d"})
 
-    min_x_add = 0
-    min_y_add = 0
-    min_z_add = 0
+    active_x, active_y, active_z = np.nonzero(xyz == 1)
+    inactive_x, inactive_y, inactive_z = np.nonzero(xyz == 0)
 
-    min_x = min(x_vals)
-    min_y = min(y_vals)
-    min_z = min(z_vals)
+    ax.scatter(active_x, active_y, active_z, c="blue", marker="s", s=200, alpha=0.7, label="Active")
+    ax.scatter(inactive_x, inactive_y, inactive_z, c="yellow", marker="s", s=80, alpha=0.2, label="Inactive")
 
-    # we need to get rid of negative coords, since numpy doesn't support -ve values for indexes
-    if min_x < 0:
-        min_x_add = 0 - min_x
-    if min_y < 0:
-        min_y_add = 0 - min_y
-    if min_z < 0:
-        min_z_add = 0 - min_z        
-
-    x_size = (max(x_vals) + 1) - min(x_vals)
-    y_size = (max(y_vals) + 1) - min(y_vals)
-    z_size = (max(z_vals) + 1) - min(z_vals)
-    xyz = np.zeros((x_size, y_size, z_size))
-    for cell in grid:
-        x = cell.get_x() + min_x_add
-        y = cell.get_y() + min_y_add
-        z = cell.get_z() + min_z_add
-
-        xyz[x, y, z] = 1
-
-    axes = plt.axes(projection='3d')
-    for index, active in np.ndenumerate(xyz):
-        if active == 1:
-            axes.scatter3D(*index, c='blue', marker='s', s=200, alpha=0.7)
-        else:
-            axes.scatter3D(*index, c='yellow', marker='s', s=200, alpha=0.7)
-
-    axes.set_xlabel('x')
-    axes.set_ylabel('y')
-    axes.set_zlabel('z')
-    axes.set_title('Cells')
-
+    ax.set(xlabel="x", ylabel="y", zlabel="z", title="Conway 3D Cells")
+    ax.legend()
     plt.show()
 ```
 
 <img src="{{'/assets/images/conway_3d.png' | relative_url }}" alt="Conway 3D" style="width:480px;" />
 
-### 2D Hexagons Animation
+#### Why Plotly Beats `mplot3d` for Interactive 3D AoC Puzzles
+
+Matplotlib's `mplot3d` is fine for static screenshots, but it is sluggish and awkward to orbit interactively when you're trying to inspect 3D beacons (2021 Day 19), falling bricks (2023 Day 22), or 3D circuits (2025 Day 8). For interactive 3D exploration in JupyterLab or a browser, **[Plotly](https://plotly.com/python/){:target="_blank"}** (`uv add plotly`) gives you smooth WebGL pan, zoom, hover tooltips, and orbit in five lines:
+
+```python
+import plotly.graph_objects as go
+
+fig = go.Figure(
+    data=go.Scatter3d(
+        x=active_x,
+        y=active_y,
+        z=active_z,
+        mode="markers",
+        marker={"size": 6, "color": active_z, "colorscale": "Viridis", "opacity": 0.85},
+    )
+)
+fig.update_layout(title="Interactive 3D AoC Point Cloud", scene_aspectmode="data")
+fig.show()  # Opens interactive WebGL 3D view (or fig.write_html("cloud.html"))
+```
+
+### 2D Hexagons Animation (Legacy Per-Frame PNGs)
+
+> **Legacy approach (not recommended for new code):** This 2020 example creates a brand-new `plt.subplots()` figure and saves a temporary PNG file to disk on every single frame. For new animations, either reuse artists with `FuncAnimation(..., blit=True)` or capture in-memory frames with [`aoc_common.vis.FrameRecorder`](/python/images#fast-grid-rendering-and-animations-with-aoc_commonvis).
 
 Taken from [2020 Day 24: Hexagons and Neighbours](https://github.com/derailed-dash/Advent-of-Code/tree/master/src/AoC_2020/d24_hexagons_and_neighbours):
 
@@ -818,9 +816,30 @@ def plot_path(path: list[tuple[int, int]], inside: set[tuple[int, int]] | None =
 
 ![Sample data lava lagoon](/assets/images/lava_lagoon_sample.png)
 
-### Creating Squares Around Points
+### Creating Squares Around Points (Legacy Loop vs `PatchCollection`)
 
-Taken from [2023 Day 18: Filling the Lava Lagoon](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2023/Dazbo's_Advent_of_Code_2023.ipynb){:target="_blank"}:
+> **Legacy approach vs modern vectorised Matplotlib:** In my 2023 Day 18 snippet below, I called `ax.add_patch(Rectangle(...))` inside a Python loop for every cell. On large grids (thousands of cells), batching all rectangles into a single `PatchCollection` and all path segments into a `LineCollection` renders orders of magnitude faster:
+
+```python
+from matplotlib.collections import LineCollection, PatchCollection
+from matplotlib.patches import Rectangle
+
+fig, ax = plt.subplots(figsize=(6.4, 3.4), dpi=120)
+
+patches = [Rectangle((x - 0.45, y - 0.45), 0.9, 0.9) for x, y in points]
+ax.add_collection(PatchCollection(patches, facecolor="#3B82F6", edgecolor="#1E3A8A", alpha=0.8))
+
+segments = [path[i : i + 2] for i in range(len(path) - 1)]
+ax.add_collection(LineCollection(segments, colors="#EA580C", linewidths=3.0, zorder=5))
+
+ax.set_aspect("equal")
+ax.invert_yaxis()
+ax.grid(True, linestyle="--", alpha=0.35)
+```
+
+![Vectorised PatchCollection and LineCollection rendered in a single draw call](/assets/images/python-vis-collections.png)
+
+For comparison, here is the original loop-based version from [2023 Day 18: Filling the Lava Lagoon](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2023/Dazbo's_Advent_of_Code_2023.ipynb){:target="_blank"}:
 
 ```python
 def plot_path(path: list[tuple[int, int]], inside: set[tuple[int, int]] | None = None) -> None:
@@ -868,11 +887,13 @@ def plot_path(path: list[tuple[int, int]], inside: set[tuple[int, int]] | None =
 
 ![Dig plan](/assets/images/lava_lagoon_1-by-1_squares.png)
 
-## Animating with Matplotlib
+## Animating with Matplotlib (`FuncAnimation`)
 
-E.g.
+When you need Matplotlib axes, legends, or vector markers in an animation, `FuncAnimation(..., blit=True)` is far faster than clearing and redrawing axes every frame — provided you avoid two classic traps:
+1. **Don't leak figures:** Create the figure once inside `create_animation()` (not in `__init__` *and* again in `create_animation()`), and always call `plt.close(fig)` afterwards.
+2. **Update incrementally (`O(1)` per frame):** Append the new frame's point to a per-direction buffer instead of re-slicing `self._visited[:n + 1]` from scratch on every frame (`O(N^2)`).
 
-Taken from [2024 Day 6: Guard Gallivant](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2024/Dazbo's_Advent_of_Code_2024.ipynb){:target="_blank"}:
+Adapted from [2024 Day 6: Guard Gallivant](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2024/Dazbo's_Advent_of_Code_2024.ipynb){:target="_blank"}:
 
 
 My `VisGuardMap` extends `GuardMap`. It animates the path of a guard moving through a grid.
@@ -887,85 +908,62 @@ This approach is efficient since we don't recreate the axes with each frame.
 
 ```python
 class VisGuardMap(GuardMap):
-    def __init__(self, grid_array: list[list[str]], animating: bool = True, **kwargs: object) -> None:
+    def __init__(self, grid_array: list[list[str]], **kwargs: object) -> None:
         super().__init__(grid_array=grid_array, **kwargs)
-        
-        self.animating = animating
-        if self.animating:
-            self._plot_info = self._setup_fig()
-            self._frame_index = 0
-    
-    def _setup_fig(self) -> tuple[object, object, float, dict[str, object]]:
-        """ Initialise the plot """   
-        my_dpi = 120
-        fig, axes = plt.subplots(figsize=(1024/my_dpi, 768/my_dpi), dpi=my_dpi, facecolor="white") # set size in pixels
+        self._visited_scatters: dict[str, object] = {}
+        self._points_by_dir: dict[str, list[tuple[int, int]]] = {d: [] for d in VisGuardMap.DIRECTIONS}
 
-        axes.get_xaxis().set_visible(True)
-        axes.get_yaxis().set_visible(True)
-        axes.tick_params(axis='both', colors='black')  # Change tick colour
-        axes.xaxis.label.set_color('black')  # Change x-axis label colour
-        axes.yaxis.label.set_color('black')  # Change y-axis label colour
+    def _setup_fig(self) -> tuple[object, object, float, dict[str, object]]:
+        """Initialise the plot and pre-create one scatter artist per direction."""
+        my_dpi = 120
+        fig, axes = plt.subplots(figsize=(1024 / my_dpi, 768 / my_dpi), dpi=my_dpi, facecolor="white")
+        axes.tick_params(axis="both", colors="black")
         axes.invert_yaxis()
-        
-        axes.set_aspect('equal') # set x and y to equal aspect
-        axes.set_facecolor('xkcd:black')
-        
+        axes.set_aspect("equal")
+        axes.set_facecolor("xkcd:black")
+
         min_x, max_x = -0.5, self._width - 0.5
         min_y, max_y = -0.5, self._height - 0.5
         axes.set_xlim(min_x, max_x)
         axes.set_ylim(max_y, min_y)
 
-        # dynamically compute the marker size
         fig.canvas.draw()
-        mkr_size = ((axes.get_window_extent().width / (max_x-min_x) * (45/fig.dpi)) ** 2)
+        mkr_size = ((axes.get_window_extent().width / (max_x - min_x) * (45 / fig.dpi)) ** 2)
 
-        # Plot the obstacles
-        obst_x, obst_y = zip(*[(point.x, point.y) for point in self._all_obstacles])
-        axes.scatter(obst_x, obst_y, marker="*", s=mkr_size*0.5, color="xkcd:azure", label="Obstacle")
-        
-        # Prepare empty scatter plots - one for each direction
-        visited_scatters = {dirn: axes.scatter([], [], marker=dirn, s=mkr_size * 0.5, color="white", label=f"Visited {dirn}")
-                            for dirn in VisGuardMap.DIRECTIONS}
-        
+        obst_x, obst_y = zip(*[(point.x, point.y) for point in self._all_obstacles], strict=True)
+        axes.scatter(obst_x, obst_y, marker="*", s=mkr_size * 0.5, color="xkcd:azure", label="Obstacle")
+
+        visited_scatters = {
+            dirn: axes.scatter([], [], marker=dirn, s=mkr_size * 0.5, color="white", label=f"Visited {dirn}")
+            for dirn in VisGuardMap.DIRECTIONS
+        }
         return fig, axes, mkr_size, visited_scatters
 
-    def create_animation(self, output_folder: Path, file_name: str, fps=10):
-        """ Create the animation, by calling the animate_step() method for each frame. """
-        self._plot_info = self._setup_fig()  # Set up the figure for plotting
-        fig, axes, mkr_size, visited_scatter = self._plot_info
+    def create_animation(self, output_folder: Path, file_name: str, fps: int = 10) -> Path:
+        """Render the guard patrol animation and save to MP4 without leaking figures."""
+        fig, _, _, self._visited_scatters = self._setup_fig()
+        self._points_by_dir = {d: [] for d in VisGuardMap.DIRECTIONS}
 
-        # Creating the animation   
-        logger.debug(f"Creating the animation. We have {len(self._visited)} frames to render.")
-        anim = FuncAnimation(fig, 
-                             self.animate_step,
-                             frames=len(self._visited), 
-                             interval=1000/fps, blit=True)
+        anim = FuncAnimation(
+            fig,
+            self.animate_step,
+            frames=len(self._visited),
+            interval=1000 / fps,
+            blit=True,
+        )
 
-        # Save the animation
         output_folder.mkdir(parents=True, exist_ok=True)
         output_path = output_folder / file_name
-        anim.save(output_path, writer='ffmpeg')
-        
-        # Close the figure to prevent inline display in Jupyter Notebook
+        anim.save(output_path, writer="ffmpeg")
         plt.close(fig)
+        return output_path
 
-    def animate_step(self, n):
-        """ Add a frame for the nth step in the animation. """
-
-        if n > 0:
-            if n % 100 == 0:
-                logger.debug(f"Rendering frame {n}...")
-                
-        # Update each scatter plot with points of the corresponding direction
-        for dirn in VisGuardMap.DIRECTIONS:
-            # Add the points to be shown in this frame, for this direction
-            new_points = [(point.x, point.y) for point, d in self._visited[:n+1] if d == dirn]
-            if new_points:
-                x, y = zip(*new_points)
-                # update the positions of the points in the scatter plot
-                self._plot_info[3][dirn].set_offsets(list(zip(x, y)))
-        
-        return [scatter for scatter in self._plot_info[3].values()]
+    def animate_step(self, n: int) -> list[object]:
+        """Incrementally append step ``n`` in O(1) instead of rescanning ``[:n + 1]``."""
+        point, dirn = self._visited[n]
+        self._points_by_dir[dirn].append((point.x, point.y))
+        self._visited_scatters[dirn].set_offsets(self._points_by_dir[dirn])
+        return list(self._visited_scatters.values())
 ```
 
 And we can use it like this:
@@ -982,22 +980,47 @@ guard_map.create_animation(output_folder=locations.output_dir,
 ```
 
 <video width="640" controls>
-  <source src="https://aoc.just2good.co.uk/assets/media/anim_2024d06_sample.mp4" type="video/mp4">
+  <source src="/assets/media/anim_2024d06_sample.mp4" type="video/mp4">
 Your browser does not support the video tag.
 </video>
 <br>
 
 ## Going Beyond Matplotlib
 
-Sometimes, Matplotlib isn't the right tool for the job. Maybe you want that **retro hacker aesthetic**, or maybe you just need a simple GIF to share on Discord.
+Sometimes Matplotlib isn't the right tool for the job. Maybe you want a zero-setup **live terminal UI (TUI)** while debugging, a crisp **animated WebP** for your walkthrough, or an interactive **3D WebGL** view.
 
-### Console Visualisation with Rich
+### Console & TUI Visualisation with Rich
 
-For **2025 Day 5: Cafeteria**, the challenge involved managing inventory ranges for fresh ingredients. The "falling interval" mechanic was perfect for a console animation. Enter: **Rich**.
+**Rich** (already a core dependency in `pyproject.toml`) shines for live debugging in the terminal — no GUI windows, no Matplotlib overhead, and full ANSI colour support:
 
-By using `rich.live.Live` and a `Layout`, we can create a smooth terminal animation. The key trick here was implementing a "Zoom Out" camera — as the coordinate ranges grew massive, we dynamically scaled the viewport to keep everything in frame.
+- **`rich.live.Live`**: Updates a `Table`, `Panel`, or coloured grid in place at 10–30 fps while your solver runs (great for watching interval merges, BFS frontiers, or falling sand).
+- **`Console(record=True).save_svg(...)`**: Exports a razor-sharp vector SVG of any terminal dashboard straight into your documentation!
 
-(Groovy, right?)
+```python
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+
+console = Console(record=True, width=72)
+table = Table(title="AoC 2026 Day 5 — Live BFS Frontier", border_style="cyan")
+table.add_column("Depth", justify="right", style="bold cyan")
+table.add_column("New States", justify="right", style="green")
+table.add_column("Total Visited", justify="right", style="yellow")
+table.add_column("Sample Values", style="white")
+table.add_row("0", "1", "1", "0")
+table.add_row("1", "1", "2", "9")
+table.add_row("2", "4", "6", "4, 11, 81, 99")
+table.add_row("3", "16", "22", "1, 2, 5, 8, 13, 36, ... 999")
+
+console.print(Panel(table, title="Rich Console.save_svg() Demo", border_style="bright_blue"))
+console.save_svg("output/rich_tui.svg", title="AoC Rich TUI")
+```
+
+Here is the vector SVG exported directly by that snippet (16.7 KB):
+
+![Rich TUI table exported directly to SVG via Console.save_svg](/assets/images/python-vis-rich-tui.svg)
+
+And for a live zooming terminal animation from **2025 Day 5: Cafeteria** (using `rich.live.Live` + `Layout`):
 
 ```python
     def check_zoom(self, next_interval_end: int):
@@ -1014,24 +1037,39 @@ By using `rich.live.Live` and a `Layout`, we can create a smooth terminal animat
 
 ![Console Visualisation]({{'/assets/media/2025-d05-vis.gif' | relative_url }})
 
-### Generating GIFs with Pillow
+### Generating GIFs & Animated WebP with `aoc_common.vis.FrameRecorder`
 
-For **2025 Day 4: Printing Department**, we needed to help elves optimise forklift access to paper rolls on a grid. Matplotlib is great for the static frame, but for the animation, we can just save each frame as an image and stitch them together using `Pillow`.
-
-This is often more robust than `FuncAnimation` if you want per-frame control.
+In earlier 2022–2025 scripts, I wrote ad-hoc `self._animator.add_frame(BytesIO)` wrappers around `plt.savefig()`. That pattern is now replaced by [`aoc_common.vis.FrameRecorder`](/python/reusable_code#visualisation--animation-aoc_commonvis), which captures Matplotlib figures directly from `buffer_rgba()` (or renders NumPy grids directly with `add_grid()`) and exports **animated WebP**, **palette-optimised GIF**, or **H.264 MP4**:
 
 ```python
-    # Save the plot as a frame; store the frame in-memory, using a BytesIO buffer
-    frame = BytesIO()
-    plt.savefig(frame, format='png') # save to memory
-    self._animator.add_frame(frame)
+import matplotlib.pyplot as plt
+import aoc_common.vis as vis
+
+recorder = vis.FrameRecorder()
+fig, ax = plt.subplots(figsize=(6, 4), dpi=100)
+
+for step, grid in enumerate(simulation_steps):
+    ax.clear()
+    ax.imshow(grid, cmap="viridis", vmin=0, vmax=3)
+    ax.set_title(f"Step {step}")
+    recorder.add_figure(fig)  # Zero BytesIO PNG round-trip!
+
+plt.close(fig)
+
+# Choose the right format for your animation:
+recorder.save_webp("output/sim.webp", fps=10, quality=80)  # Best default for web (5-10x smaller than GIF)
+recorder.save_gif("output/sim.gif", fps=10, colors=64)     # Short, low-colour diagrams / Discord embeds
+recorder.save_mp4("output/sim.mp4", fps=24)                # Long (>100 frames) or 3D videos (requires ffmpeg)
 ```
+
+- **When to prefer `FrameRecorder` over `FuncAnimation`:** Whenever frame logic is driven by a puzzle simulation loop (BFS, falling sand, cellular automata) or you want pixel-sharp grids without Matplotlib overhead.
+- **When to prefer `FuncAnimation`:** When you already have all frames/positions pre-computed and want smooth Matplotlib axes/legends blitted directly to MP4.
 
 ![Day 4 GIF]({{'/assets/media/2025_d04_vis.gif' | relative_url }})
 
-### Complex Animations
+### Complex 3D Animations
 
-For **2025 Day 8: Playground**, we found ourselves in a massive underground playground connecting lighting circuits between junction boxes in 3D space. We used `FuncAnimation` to visualise the clusters of connected boxes forming circuits.
+For **2025 Day 8: Playground**, we connected 3D lighting circuits between junction boxes using `FuncAnimation` exported to H.264 MP4 (much smaller and smoother than GIF for 3D video!):
 
 <video width="100%" controls autoplay loop muted>
   <source src="/assets/media/2025_d08_vis.mp4" type="video/mp4">
@@ -1041,4 +1079,26 @@ Your browser does not support the video tag.
 
 ## Seaborn
 
-[Seaborn](https://seaborn.pydata.org/){:target="_blank"} is a statistical data visualisation library built on top of Matplotlib. It provides high-level abstractions, attractive default themes, and built-in support for Pandas DataFrames — ideal for heatmaps, statistical distributions, and categorical plots.
+[Seaborn](https://seaborn.pydata.org/){:target="_blank"} (`uv add seaborn`) sits on top of Matplotlib and gives you attractive statistical plots and annotated heatmaps in a single call.
+
+- **Use Seaborn when:** You want an **annotated numeric heatmap** (e.g. a 2D distance/risk matrix with cell values printed cleanly), a **distribution histogram / KDE** (e.g. checking whether puzzle inputs cluster or follow a pattern), or quick Pandas DataFrame plots with sensible colour palettes out of the box.
+- **Stick to plain Matplotlib / `aoc_common.vis` when:** You are drawing discrete pixel grids, custom polygons, or frame-by-frame animations (Seaborn adds overhead with no benefit there).
+
+```python
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+sns.set_theme(style="darkgrid")
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))
+
+# 1. Annotated 2D heatmap (e.g. shortest-path distance matrix)
+sns.heatmap(dist_grid, annot=True, fmt="d", cmap="mako", cbar=True, ax=ax1)
+ax1.set_title("BFS Distance Heatmap")
+
+# 2. Input value distribution (e.g. spotting bimodal or skewed puzzle inputs)
+sns.histplot(step_counts, bins=20, kde=True, color="#EA580C", ax=ax2)
+ax2.set_title("Step Count Distribution")
+
+fig.tight_layout()
+plt.show()
+```

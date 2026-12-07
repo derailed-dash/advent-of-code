@@ -18,6 +18,9 @@ Package Layout:
       orchestration (:func:`run_puzzle`).
     - :mod:`aoc_common.cli`: Repository-wide ``aoc`` console entry point (``run``,
       ``list``, ``fetch``, ``new-year``, ``clean-inputs``).
+    - :mod:`aoc_common.vis`: Lightweight NumPy/Pillow grid rendering (:func:`grid_to_image`),
+      zero-overhead Matplotlib capture (:func:`figure_to_image`), and :class:`FrameRecorder`
+      for optimised GIF, animated WebP, and MP4 export.
 
 Typical usage:
     ``import aoc_common.aoc_commons as ac`` or ``from aoc_common import Point, Grid``.
@@ -61,9 +64,11 @@ from aoc_common.aoc_commons import (
     validate,
     write_puzzle_input_file,
 )
+from aoc_common.vis import FrameRecorder, figure_to_image, grid_to_image
 
 __all__ = [
     "AOC_USER_AGENT",
+    "FrameRecorder",
     "Grid",
     "Locations",
     "PartRunSummary",
@@ -80,11 +85,13 @@ __all__ = [
     "check_samples",
     "cls",
     "fetch_puzzle_page",
+    "figure_to_image",
     "format_duration",
     "get_aoc_locations",
     "get_aoc_session_cookie",
     "get_factors",
     "get_locations",
+    "grid_to_image",
     "is_git_crypt_locked",
     "lower_bound",
     "merge_intervals",

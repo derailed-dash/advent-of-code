@@ -187,6 +187,18 @@ Key `Grid[T]` capabilities:
 
 ---
 
+## Visualisation & Animation (`aoc_common.vis`)
+
+Instead of rewriting `Image.putdata()` loops or `BytesIO` PNG round-trips for every visual puzzle, [`src/aoc_common/vis.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/aoc_common/vis.py){:target="_blank"} provides three lightweight helpers (exported directly from `aoc_common` or imported as `import aoc_common.vis as vis`):
+
+- **`grid_to_image(grid, palette, *, scale=1)`**: Renders any 2D NumPy array, `ac.Grid`, or `list[str]` directly to a crisp RGB Pillow `Image` using NumPy colour-table indexing and `Image.Resampling.NEAREST`.
+- **`figure_to_image(fig, *, close=False)`**: Captures a Matplotlib `Figure` straight from `fig.canvas.buffer_rgba()` with zero intermediate PNG encoding/decoding.
+- **`FrameRecorder`**: Collects frames (`add_image`, `add_grid`, `add_figure`) and exports palette-optimised **GIF** (`save_gif`), full-colour **animated WebP** (`save_webp`), or **H.264 MP4** (`save_mp4`).
+
+See [Working with Images and Animations](/python/images#fast-grid-rendering-and-animations-with-aoc_commonvis) and [Visualisations and Plots](/python/visualisation) for full examples and format guidance.
+
+---
+
 ## Puzzle Runner & Template v3
 
 Every modern solution uses the shared `runner` module (`SampleInput`, `PartRunSummary`, `PuzzleRunSummary`, `format_duration`, `check_samples`, `run_puzzle`), exposed directly from `aoc_common`:
@@ -217,7 +229,7 @@ For the full script structure, `--json` telemetry, sample assertions, and CLI fl
 
 ## Offline Testing & Static Gate
 
-All shared modules are backed by an offline `pytest` suite in [`src/tests/`](https://github.com/derailed-dash/Advent-of-Code/tree/master/src/tests) (`test_aoc_commons.py` and `test_runner_and_cli.py`) that uses temporary directories and mock HTTP responses so it never touches real secrets or hits `adventofcode.com`:
+All shared modules are backed by an offline `pytest` suite in [`src/tests/`](https://github.com/derailed-dash/Advent-of-Code/tree/master/src/tests) (`test_aoc_commons.py`, `test_runner_and_cli.py`, and `test_vis.py`) that uses temporary directories and mock HTTP responses so it never touches real secrets or hits `adventofcode.com`:
 
 ```bash
 # Run the full offline static & test gate (codespell, ruff, pyright, pytest):

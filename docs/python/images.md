@@ -1,457 +1,268 @@
 ---
 title: Working with Images and Animations
-description: "Generating images, heatmaps, and animations in Python with Pillow, Matplotlib, and ImageIO to visualise Advent of Code puzzles."
+description: Modern image manipulation, NumPy-to-Pillow pixel grids, aoc_common.vis FrameRecorder, and choosing between GIF, animated WebP, and H.264 MP4 for Advent of Code.
 main_img:
-  name: RGB Image
+  name: Working with Images
   link: /assets/images/rgb_image.gif
 tags: 
+  - name: Pillow
+    link: https://pillow.readthedocs.io/en/stable/
   - name: NumPy
     link: /python/numpy
-  - name: Pillow
-    link: https://pillow.readthedocs.io/en/stable/handbook/overview.html
-  - name: Matplotlib
-    link: https://matplotlib.org/
-  - name: ImageIO
-    link: https://imageio.readthedocs.io/en/stable/user_guide/index.html    
+  - name: Visualisations and Plots
+    link: /python/visualisation
+  - name: Reusable Code (aoc_common.vis)
+    link: /python/reusable_code
+  - name: ImageIO (Niche Video I/O)
+    link: https://imageio.readthedocs.io/en/stable/
 ---
-
 ## Page Contents
 
-- [Overview](#overview)
-- [Working with Different Imaging Libraries](#working-with-different-imaging-libraries)
-  - [Loading and Showing Image File with Pillow](#loading-and-showing-image-file-with-pillow)
-  - [Loading and Showing Image File with Matplotlib (NumPy)](#loading-and-showing-image-file-with-matplotlib-numpy)
-  - [Converting from Pillow to NumPy](#converting-from-pillow-to-numpy)
-  - [Converting from NumPy to Pillow](#converting-from-numpy-to-pillow)
-  - [Converting from Matplotlib to BytesIO](#converting-from-matplotlib-to-bytesio)
-  - [Converting from BytesIO to Pillow](#converting-from-bytesio-to-pillow)
-  - [From Pillow to various formats, including BytesIO](#from-pillow-to-various-formats-including-bytesio)
-  - [From BytesIO to Pillow](#from-bytesio-to-pillow)
-  - [From BytesIO to Matplotlib](#from-bytesio-to-matplotlib)
-  - [From BytesIO to ImageIO](#from-bytesio-to-imageio)
-  - [From ImageIO to File, and File to Pillow](#from-imageio-to-file-and-file-to-pillow)
-- [Examples](#examples)
-  - [Heatmap](#heatmap)
-  - [Flashing Grid](#flashing-grid)
-  - [Trench Map](#trench-map)
-  - [Height Map](#height-map)
-  - [Rope Bridge](#rope-bridge)
+- [Overview & Choosing a Library](#overview--choosing-a-library)
+- [Fast Grid Rendering and Animations with `aoc_common.vis`](#fast-grid-rendering-and-animations-with-aoc_commonvis)
+- [Choosing an Animation Format: GIF vs WebP vs MP4](#choosing-an-animation-format-gif-vs-webp-vs-mp4)
+- [Converting Between Pillow, NumPy, Matplotlib, and ImageIO](#converting-between-pillow-numpy-matplotlib-and-imageio)
+  - [Loading and Showing with Pillow](#loading-and-showing-with-pillow)
+  - [Pillow ↔ NumPy (`asarray` and `Image.fromarray`)](#pillow--numpy-asarray-and-imagefromarray)
+  - [Zero-Overhead Matplotlib → Pillow (`buffer_rgba`)](#zero-overhead-matplotlib--pillow-buffer_rgba)
+  - [ImageIO (Niche: Video Streams & MP4)](#imageio-niche-video-streams--mp4)
+- [Historical AoC Examples (and How They Evolved)](#historical-aoc-examples-and-how-they-evolved)
+  - [Heatmap (2021 Day 9 — Legacy `putdata`)](#heatmap-2021-day-9--legacy-putdata)
+  - [Flashing Grid with Text Overlay (2021 Day 11)](#flashing-grid-with-text-overlay-2021-day-11)
+  - [Trench Map (2021 Day 20)](#trench-map-2021-day-20)
+  - [Height Map (2022 Day 8)](#height-map-2022-day-8)
 
-## Overview
+## Overview & Choosing a Library
 
-Images can be described as a two dimensional grid of pixels, where each pixel has a particular colour. For grayscale images, the pixels simply require intensity, so a grayscale image can be represented as a 2D `ndarray` with shape `(height, width)` (i.e. `(y, x)`).
-Whereas a colour image is typically represented as a 2D grid of pixels plus three channels for each of R, G, B — an `ndarray` with shape `(height, width, 3)` (i.e. `(y, x, 3)`).
+Digital images are 2D pixel grids. A grayscale image is a 2D NumPy `ndarray` of shape `(height, width)` (i.e. `(y, x)`), while a colour RGB image has shape `(height, width, 3)` (`(y, x, 3)` with `uint8` channels `0..255`).
 
-There are a few ways to work with images in Python. These include:
+Over several years of Advent of Code, my image workflow evolved from ad-hoc `Image.putdata()` loops and `BytesIO` PNG round-trips to a much leaner modern stack:
 
-- **NumPy / Matplotlib**
-  - Images are represented as `ndarray` objects with shape `(height, width, colour channels)` (row-major: `y` first, then `x`).
-  - When Matplotlib is working with images, the underlying format is the NumPy `ndarray`.
-- **Pillow**
-  - Extensive image format support and general image processing.
-  - Capabilities include image processing, thumbnail creation, conversion between formats, point operations, animations, and image transformation.
-- **ImageIO**
-  - Useful package for reading and writing images.
-  - Particularly useful for animations, and for capturing images from various sources and streams.
+| Library | Best Used For | Pros | Cons / Caveats | When to Pick Over Alternatives |
+| :--- | :--- | :--- | :--- | :--- |
+| **Pillow** (`PIL.Image`, `ImageDraw`) | Loading/resizing/saving PNG, JPEG, GIF, WebP; stamping text, shapes, and diagrams | Lightweight, pure-Python friendly, crisp `NEAREST` upscaling, adaptive-palette GIF & animated WebP built in | Slow for per-pixel math loops; no axes or legends | Pick over **Matplotlib** for pixel grids/diagrams; pick over **ImageIO** for PNG/JPEG/GIF/WebP |
+| **NumPy** (`ndarray`) | Fast vectorised pixel math, colour lookup tables (`palette[grid]`), masking, thresholding | 50–100× faster than Python pixel loops; shared memory format across Pillow, Matplotlib, and ImageIO | Pure data array — cannot save or display images by itself | Always pair with **Pillow** (`Image.fromarray`) instead of `Image.putdata()` loops |
+| **`aoc_common.vis`** | Reusable `grid_to_image`, `figure_to_image`, and `FrameRecorder` | 5-line AoC grid/plot animations, automatic palette optimisation & `max_width` capping | Thin wrapper over Pillow/NumPy (MP4 still needs `ffmpeg`) | Default choice for any new AoC grid or step-by-step animation in this repo |
+| **Matplotlib** (`pyplot`) | Scientific plots, coordinate axes, legends, colormaps, polygons, `LineCollection` | Publication-quality charts and vectorised geometry | Slower per frame than Pillow for raw pixel grids | Pick over **Pillow** whenever you need axes, tick labels, colourbars, or legends (see [Visualisations](/python/visualisation)) |
+| **ImageIO** (`imageio.v3`) | Streaming raw NumPy frames straight to MP4 video, or reading frames from video files | Clean one-liner `iio.imwrite("out.mp4", frames, fps=24)` | Extra dependency for PNG/GIF/WebP where Pillow already excels | **Niche:** pick over **Pillow** only for MP4/video streams (or when you don't want `FuncAnimation`) |
+| **OpenCV (`cv2`) / scikit-image** | Real-time computer vision, edge detection, connected-component morphology | Blazing-fast C++ vision algorithms | Heavy install; OpenCV uses BGR channel order (easy source of swapped-colour bugs) | Rarely needed in AoC — `scipy.ndimage` / NumPy + Pillow cover 99% of puzzles |
 
-You can add these libraries to your project environment using `uv`:
+All core image packages are pre-configured in `pyproject.toml`:
 
 ```bash
-uv add pillow imageio matplotlib numpy
+uv add pillow numpy matplotlib imageio
 ```
 
-## Working with Different Imaging Libraries
+## Fast Grid Rendering and Animations with `aoc_common.vis`
 
-The code below demonstrates how to read and write images with a few Python libraries, and how to convert between them.
+In older AoC scripts, I wrote repetitive loops converting grids into flat lists of RGB tuples and calling `Image.putdata()`, or bouncing Matplotlib figures through `BytesIO` into an external `Animator` helper.
 
-First, some basic imports and prep...
+Today, [`src/aoc_common/vis.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/aoc_common/vis.py){:target="_blank"} replaces all of that boilerplate with three focused tools:
+
+- **`vis.grid_to_image(grid, palette, *, scale=1)`**: Maps any 2D NumPy integer array, `ac.Grid`, or `list[str]` directly into a `(H, W, 3)` `uint8` array and upscales with `Image.Resampling.NEAREST` so pixel cells stay razor sharp.
+- **`vis.figure_to_image(fig, *, close=False)`**: Reads pixels straight from Matplotlib's `fig.canvas.buffer_rgba()` with zero PNG encode/decode overhead.
+- **`vis.FrameRecorder`**: Collects frames in memory (`add_image`, `add_grid`, `add_figure`) and exports optimised **GIF**, **animated WebP**, or **H.264 MP4**.
+
+Here is a complete 2D BFS flood-fill animation written with `aoc_common.vis` — no `putdata()`, no `BytesIO`, and no temporary PNG files on disk:
 
 ```python
-from io import BytesIO
-from pathlib import Path
-import imageio.v3 as iio
-from PIL import Image
-from matplotlib import pyplot as plt, image as plt_img
+from collections import deque
 import numpy as np
+import aoc_common.vis as vis
 
-SCRIPT_DIR = Path.cwd()
-print(SCRIPT_DIR)
-OUTPUT_DIR = SCRIPT_DIR / "output"
-IMG_FILE = SCRIPT_DIR / "my_pic.jpg"
+# 0=empty, 1=wall, 2=visited, 3=active frontier, 4=start
+palette = [
+    (241, 245, 249),  # empty
+    (15, 23, 42),     # wall
+    (59, 130, 246),   # visited
+    (249, 115, 22),   # frontier
+    (22, 163, 74),    # start
+]
 
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+recorder = vis.FrameRecorder()
+recorder.add_grid(grid, palette, scale=28)
+
+frontier = deque([start])
+visited = {start}
+while frontier:
+    grid[grid == 3] = 2  # Previous frontier becomes visited
+    for _ in range(len(frontier)):
+        cx, cy = frontier.popleft()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = cx + dx, cy + dy
+            if 0 <= nx < w and 0 <= ny < h and grid[ny, nx] == 0 and (nx, ny) not in visited:
+                visited.add((nx, ny))
+                grid[ny, nx] = 3
+                frontier.append((nx, ny))
+    recorder.add_grid(grid, palette, scale=28)
+
+recorder.save_webp("output/floodfill.webp", fps=6, quality=85)
 ```
 
-### Loading and Showing Image File with Pillow
+That 35-frame animation weighs just **16.7 KB** as an animated WebP:
+
+![35-frame BFS flood-fill animation generated with aoc_common.vis FrameRecorder](/assets/images/python-vis-floodfill.webp)
+
+## Choosing an Animation Format: GIF vs WebP vs MP4
+
+Huge multi-megabyte GIFs bloat Git repositories and slow down web pages (some of my early 2021–2025 GIFs hit 6–85 MB!). Choose your export format based on length and colour depth:
+
+| Format | Best For | Pros | Cons | How to Export |
+| :--- | :--- | :--- | :--- | :--- |
+| **Animated WebP** | Almost all web/blog grid & diagram animations | Full 24-bit colour, typically **5–10× smaller than GIF**, native browser support, zero `ffmpeg` needed | Slightly older desktop viewers may not animate it | `recorder.save_webp("out.webp", fps=10, quality=80)` |
+| **Optimised GIF** | Short, low-colour diagrams (≤ 60 frames, ≤ 64 colours) or Discord/chat embeds | Universal compatibility everywhere | 256-colour palette cap; balloons rapidly on smooth gradients or > 100 frames | `recorder.save_gif("out.gif", fps=10, colors=64, max_width=800)` |
+| **H.264 MP4** | Long simulations (> 100 frames), smooth Matplotlib gradients, or 3D orbits | Scrubbing playback controls, tiny file size for long videos, 30–60 fps | Requires `<video>` tag in Markdown and `ffmpeg` installed | `recorder.save_mp4("out.mp4", fps=24)` or `FuncAnimation.save(..., writer="ffmpeg")` |
+
+> **Rule of thumb:** Default to **`save_webp()`** (or palette-capped **`save_gif(..., colors=64)`** for short diagrams) and switch to **MP4** as soon as an animation crosses ~100 frames or uses 3D/continuous shading.
+
+## Converting Between Pillow, NumPy, Matplotlib, and ImageIO
+
+Because no single Python library does *everything* best, real-world visualisations often hand image data across library boundaries — for example, computing pixels in **NumPy**, annotating or resizing in **Pillow**, plotting axes in **Matplotlib**, or exporting long videos with **ImageIO**. Here is **when and why** you would make each conversion, and the cleanest way to do it.
+
+### Loading and Showing with Pillow
+
+**When & why:** Use Pillow whenever you need to open an existing image file, inspect its dimensions/mode, resize it (e.g. downscaling a hero illustration to `800px` wide progressive JPEG), or save it in a different format.
 
 ```python
-print("Loading image with PIL...")
-pil_image = Image.open(IMG_FILE)
-print(f"Type: {type(pil_image)}")
-print(f"Size: {pil_image.size}")
-print(f"Format: {pil_image.format}")
-print(f"Mode: {pil_image.mode}")
-pil_image.show("Pillow Image")  # show the image
+from pathlib import Path
+from PIL import Image
+
+img_file = Path("my_pic.jpg")
+with Image.open(img_file) as pil_img:
+    print(f"Size: {pil_img.size}, Format: {pil_img.format}, Mode: {pil_img.mode}")
+    pil_img.show()
 ```
 
-```
-Loading image with PIL...
-Type: <class 'PIL.JpegImagePlugin.JpegImageFile'>
-Size: (400, 225)
-Format: JPEG
-Mode: RGB
-```
+### Pillow ↔ NumPy (`asarray` and `Image.fromarray`)
 
-### Loading and Showing Image File with Matplotlib (NumPy)
+**When & why:**
+- **Pillow → NumPy (`np.asarray(pil_img)`):** When you loaded an image with Pillow and want fast vectorised pixel math — e.g. thresholding brightness, inverting channels, masking regions, or feeding pixels into Matplotlib's `ax.imshow()`.
+- **NumPy → Pillow (`Image.fromarray(arr)`):** When you computed a 2D AoC grid or RGB array in NumPy and want crisp `NEAREST` upscaling, text overlays via `ImageDraw`, or direct export to PNG, JPEG, GIF, or animated WebP.
+
+Converting between the two is instant and lossless — just remember Pillow reports `(width, height)` while NumPy arrays are row-major `(height, width, 3)`:
 
 ```python
-print("\nLoading image with matplotlib...")
-py_img = plt_img.imread(IMG_FILE)
-print(f"Type: {type(py_img)}")
-print(f"Dtype: {py_img.dtype}")
-print(f"Shape: {py_img.shape}")
-plt.axis("off")
-plt.imshow(py_img)  # attach the image to the plot
-plt.show()  # show the image
+import numpy as np
+from PIL import Image
+
+# Pillow -> NumPy (height, width, 3) uint8
+arr = np.asarray(pil_img)
+print(arr.shape, arr.dtype)  # e.g. (225, 400, 3) uint8
+
+# NumPy -> Pillow (Pillow infers RGB automatically from (H, W, 3) uint8)
+back_to_pil = Image.fromarray(arr)
 ```
 
-```text
-Loading image with matplotlib...
-Type: <class 'numpy.ndarray'>
-Dtype: uint8
-Shape: (225, 400, 3)
-```
+### Zero-Overhead Matplotlib → Pillow (`buffer_rgba`)
 
-### Converting from Pillow to NumPy
+**When & why:** Use this when your frame *needs* Matplotlib features (coordinate axes, legends, polygons, or LaTeX labels), and you want to capture each rendered figure into Pillow or [`FrameRecorder`](#fast-grid-rendering-and-animations-with-aoc_commonvis) to stitch an animated WebP or GIF — without writing temporary PNGs to disk or installing `ffmpeg`.
+
+> **Legacy pattern to avoid:** Older snippets saved every Matplotlib frame into a `BytesIO` buffer with `plt.savefig(frame, format="png")` and re-opened it with `Image.open(frame)`. That wastes CPU compressing and decompressing PNGs on every single frame!
+
+Instead, read the rendered pixel buffer directly (wrapped for you in `vis.figure_to_image(fig, close=True)`):
 
 ```python
-print("\nConverting from Pillow to NumPy ndarray...")
-from_pillow_to_numpy = np.array(pil_image)
-print(f"Type: {type(from_pillow_to_numpy)}")
-print(f"Dtype: {from_pillow_to_numpy.dtype}")
-print(f"Shape: {from_pillow_to_numpy.shape}")
-plt.axis("off")
-plt.imshow(from_pillow_to_numpy)
-plt.show()
+import matplotlib.pyplot as plt
+import numpy as np
+from PIL import Image
+
+fig, ax = plt.subplots()
+ax.plot([0, 1, 2], [0, 1, 4])
+
+fig.canvas.draw()
+pil_frame = Image.fromarray(np.asarray(fig.canvas.buffer_rgba())).convert("RGB")
+plt.close(fig)  # Always close figures created inside loops!
 ```
 
-```text
-Converting from Pillow to NumPy ndarray...
-Type: <class 'numpy.ndarray'>
-Dtype: uint8
-Shape: (225, 400, 3)
-```
+### ImageIO (Niche: Video Streams & MP4)
 
-### Converting from NumPy to Pillow
+**When & why:** While my early 2021–2022 scripts used `imageio` for GIFs, **Pillow already handles PNG, JPEG, GIF, and animated WebP natively** with better palette control (`Image.Palette.ADAPTIVE`). Today, reach for `imageio.v3` only when you have a long simulation (> 100 frames) or smooth 3D frames that would bloat as a GIF and want to stream `(H, W, 3)` NumPy frames straight to **H.264 MP4** (or read frames back out of a video file):
 
 ```python
-print("\nConverting from NumPy ndarray to Pillow...")
-from_numpy_to_pillow = Image.fromarray(py_img)
-print(f"Type: {type(from_numpy_to_pillow)}")
-print(f"Size: {from_numpy_to_pillow.size}")
-print(f"Format: {from_numpy_to_pillow.format}")
-print(f"Mode: {from_numpy_to_pillow.mode}")
-from_numpy_to_pillow.show("From NumPy to Pillow")
+import imageio.v3 as iio
+
+# Stream a list of (H, W, 3) uint8 NumPy arrays straight to MP4 (requires ffmpeg):
+iio.imwrite("output/simulation.mp4", rgb_frames, fps=24)
 ```
 
-```text
-Converting from NumPy ndarray to Pillow...
-Type: <class 'PIL.Image.Image'>
-Size: (400, 225)
-Format: None
-Mode: RGB
-```
+## Historical AoC Examples (and How They Evolved)
 
-### Converting from Matplotlib to BytesIO
+The examples below come from my 2021–2022 AoC solutions. They still work, and I've kept them here with notes showing where modern `NumPy` + `aoc_common.vis` simplifies them.
 
-```python
-print(f"Source type: {type(py_img)}")
-frame = BytesIO()
-plt.imshow(py_img)  # load the image into Plt
-plt.savefig(frame, format='png')  # save the image to (BytesIO) memory
-plt.savefig(OUTPUT_DIR / "pyplot_img_file.png")  # save to disk
-```
+### Heatmap (2021 Day 9 — Legacy `putdata`)
 
-### Converting from BytesIO to Pillow
-
-```python
-print("\nReading BytesIO in Pillow...")
-pil_img = Image.open(frame) # Pillow open seeks for us
-pil_img.show()
-```
-
-### From Pillow to Various Formats, Including BytesIO
-
-```python
-print("\nOpening image in Pillow and then saving in various formats to")
-print(OUTPUT_DIR.resolve())
-pil_img = Image.open(IMG_FILE)
-pil_img.save(OUTPUT_DIR / "pil_img_file.jpg")
-pil_img.save(OUTPUT_DIR / "pil_img_file.png")
-print("And saving directly to BytesIO...")
-frame = BytesIO()
-pil_img.save(frame, format="PNG") # We can save to a file, or to a file-like object, like BytesIO
-print("Success.")
-```
-
-### From BytesIO to Pillow
-
-```python
-print("\nOpening newly saved BytesIO in Pillow...")
-pil_img = Image.open(frame) # Pillow open seeks for us
-pil_img.show()
-```
-
-### From BytesIO to Matplotlib
-
-```python
-print("And reading the BytesIO back in using Pillow, and convert to Matplotlib...")
-pil_img = Image.open(frame)  # Pillow open seeks for us
-img_array = np.asarray(pil_img)
-plt.imshow(img_array)
-plt.show()
-```
-
-### From BytesIO to ImageIO
-
-```python
-# From BytesIO into ImageIO
-print("From BytesIO back into ImageIO...")
-frame.seek(0)   # We need to seek back to 0
-iio_img = iio.imread(frame)
-```
-
-### From ImageIO to File, and File to Pillow
-
-```python
-# And saving ImageIO to file
-print("From ImageIO to file...")
-iio.imwrite(OUTPUT_DIR / "iio_file.png", iio_img)
-
-# Let's read it back, to prove...
-print("And from file to Pillow to show...")
-pil_img = Image.open(OUTPUT_DIR / "iio_file.png") # Pillow open seeks for us
-pil_img.show()
-```
-
-## Examples
-
-### Heatmap
+> **Historical note:** This 2021 snippet builds a flat Python list of RGB tuples and calls `image.putdata(...)`. In new code, build a `(H, W, 3)` `uint8` NumPy array (or pass your grid and palette straight to `vis.grid_to_image(grid, palette, scale=scale)`) instead of looping in Python.
 
 From [2021 Day 9 — Lava Basins](/2021/9):
 
 ```python
-    def render_image(self, target_width:int=600) -> Image.Image:
-        """ Render grid as a heatmap image
+def render_image(self, target_width: int = 600) -> Image.Image:
+    """Render grid as a heatmap image."""
+    scale = max(1, target_width // self._width)
 
-        Args:
-            width (int, optional): Target width, in pixels. Defaults to 600.
-        """
-        scale = target_width // self._width  # our original image is only a few pixels across. We need to scale up.
-        
-        # Flatten our x,y array into a single list of height values
-        height_values = [self.height_at_point(Point(x,y)) for y in range(self._height) 
-                                                          for x in range(self._width)]
-        max_height = max(height_values)
+    height_values = [
+        self.height_at_point(Point(x, y))
+        for y in range(self._height)
+        for x in range(self._width)
+    ]
+    max_height = max(height_values)
 
-        # create a new list of RGB values, where each is given by an (R,G,B) tuple.
-        # To achieve a yellow->amber->red effect, we want R to always be 255, B to always be 0, and G to vary based on height
-        pixel_colour_map = list(map(lambda x: (255, int(255*((max_height-x)/max_height)), 0), height_values)) 
+    # Yellow -> amber -> red: R=255, B=0, G varies with height
+    pixel_colour_map = [
+        (255, int(255 * ((max_height - h) / max_height)), 0)
+        for h in height_values
+    ]
 
-        image = Image.new(mode='RGB', size=(self._width, self._height))
-        image.putdata(pixel_colour_map)  # load our colour map into the image
-
-        # scale the image and return it
-        return image.resize((self._width*scale, self._height*scale), Image.NEAREST)
+    image = Image.new(mode="RGB", size=(self._width, self._height))
+    image.putdata(pixel_colour_map)
+    return image.resize((self._width * scale, self._height * scale), Image.Resampling.NEAREST)
 ```
 
-<img src="{{'/assets/images/d9_real_heatmap.png' | relative_url }}" alt="Heatmap" style="width:480px;" />
+![Heatmap](/assets/images/d9_real_heatmap.png)
 
-### Flashing Grid
+### Flashing Grid with Text Overlay (2021 Day 11)
 
-Taken from [2021 Day 11 - Flashing Octopi](/2021/11):
+`ImageDraw.Draw` + `textbbox()` (which replaced Pillow 9's removed `textsize()`) is still the cleanest way to stamp crisp counters or labels onto pixel-grid frames. Taken from [2021 Day 11 — Flashing Octopi](/2021/11):
 
 ```python
-    def generate_frame(self):
-        """ Render an image frame showing the current cycle state.
-        Saves the frame to the self._frames list.
-        Superimposes the cycle number text to the frame. """
-        scale = 50
-        all_values = [self.value_at_point(point) for point in self.all_points()] # flattened values
-        max_energy = Grid.FLASH_THRESHOLD
-        
-        # create a new list of pixels, where each is given by an (R,G,B) tuple.
-        pixel_colour_map = list(map(lambda x: (x*255//max_energy, 0, 0), all_values)) 
-        
-        # Create an image from the flattened list of pixels, and scale up the size
-        small_image = Image.new(mode='RGB', size=(self.x_size, self.y_size))
-        small_image.putdata(pixel_colour_map)  # load our original data into the image
-        scaled_image = small_image.resize((self.x_size * scale, self.y_size * scale))
-
-        # Add our cycle count text to the bottom right of the image
-        image_draw = ImageDraw.Draw(scaled_image)        
-        font = ImageFont.truetype('arial.ttf', 24)
-        text = str(self._generation)
-        rgba = (140, 200, 250, 255) # light blue
-        left, top, right, bottom = image_draw.textbbox((0, 0), text, font=font)
-        textwidth, textheight = right - left, bottom - top
-        im_width, im_height = scaled_image.size
-        margin = 10     # margin we want round the text to the edge
-        x_locn = im_width - textwidth - margin
-        y_locn = im_height - textheight - margin
-        image_draw.text((x_locn, y_locn), text, font=font, fill=rgba)
-        
-        if (0, 0, 0) in pixel_colour_map:  # if 0 in colour_map, we need to flash  
-            flash_image = small_image.copy()
-            new_image_data = []
-            for pixel in pixel_colour_map:
-                if pixel == (0, 0, 0):  # replace black with white
-                    new_image_data.append((255, 255, 255))
-                else:
-                    new_image_data.append(pixel)
-            
-            # Add the new image data, and then resize as before
-            flash_image.putdata(new_image_data)
-            flash_image = flash_image.resize((self.x_size * scale, self.y_size * scale))
-            
-            flash_image_draw = ImageDraw.Draw(flash_image)
-            flash_image_draw.text((x_locn, y_locn), text, font=font, fill=rgba)
-            
-            # Flash frame needs to get appended before the 'black' frame
-            self._frames.append(flash_image)
-
-        self._frames.append(scaled_image)
+def stamp_generation(image: Image.Image, generation: int) -> None:
+    """Draw the current step counter in the bottom-right corner of a Pillow frame."""
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.load_default(size=24)
+    text = str(generation)
+    left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+    text_w, text_h = right - left, bottom - top
+    margin = 10
+    draw.text(
+        (image.width - text_w - margin, image.height - text_h - margin),
+        text,
+        font=font,
+        fill=(140, 200, 250),
+    )
 ```
 
 ![Flashing Octopi](/assets/images/opt_octopi.gif)
 
-### Trench Map
+### Trench Map (2021 Day 20)
 
-Taken from [2021 Day 20 - Trench Map Enhancement](/2021/20):
+From [2021 Day 20 — Trench Map Enhancement](/2021/20) — using `vis.grid_to_image` with a sparse `set[Point]` becomes just a few lines of NumPy:
 
 ```python
-    def _render_image(self) -> Image.Image:
-        """ Render as an image """
-        width = (self._max_x+1) - self._min_x
-        height = (self._max_y+1) - self._min_y
-
-        image = Image.new(mode='RGB', size=(width, height))
-        image_data = []
-        
-        for y in range(height):
-            for x in range(width):
-                x_val = x + self._min_x
-                y_val = y + self._min_y
-                point = Point(x_val, y_val)
-
-                if point in self._pixels:
-                    image_data.append((255, 255, 255)) # lit pixels
-                else:
-                    image_data.append((128, 0, 0)) # dark pixels
-
-        image.putdata(image_data)
-        return image   
+def render_trench(pixels: set[Point], min_x: int, max_x: int, min_y: int, max_y: int) -> Image.Image:
+    width = (max_x + 1) - min_x
+    height = (max_y + 1) - min_y
+    grid = np.zeros((height, width), dtype=np.uint8)
+    for pt in pixels:
+        grid[pt.y - min_y, pt.x - min_x] = 1
+    return vis.grid_to_image(grid, [(128, 0, 0), (255, 255, 255)], scale=4)
 ```
 
 ![Trench Map](/assets/images/trench_anim_sample.gif)
 
-### Height Map
+### Height Map (2022 Day 8)
 
-Taken from [2022 Day 8 — Tree House Grid](/2022/8):
+From [2022 Day 8 — Treetop Tree House](/2022/8):
 
-```python
-    def render_image(self, target_width:int=600) -> Image.Image:
-        """ Render grid as a heatmap image
+![Hidden Trees](/assets/images/hidden_trees.png)
 
-        Args:
-            width (int, optional): Target width, in pixels. Defaults to 600.
-        """
-        scale = target_width // self._width  # our original image is only a few pixels across. We need to scale up.
-        
-        hidden_trees = self.get_hidden_trees()
-        
-        # Flatten our x,y array into a single list of height values
-        # If the tree is a hidden tree, set its height to -1 in the flattened array
-        height_values = [self.height_at_point(Point(x,y)) 
-                         if Point(x,y) not in hidden_trees else -1
-                                        for y in range(self._height) 
-                                        for x in range(self._width)]
-        
-        max_height = max(height_values)
-
-        # create a new list of RGB values, where each is given by an (R,G,B) tuple.
-        # To achieve a yellow->amber->red effect, we want R to always be 255, B to always be 0, and G to vary based on height
-        pixel_colour_map = list(map(
-                    lambda x: (255, int(255*((max_height-x)/max_height)), 0) if x >= 0 else (0, 0, 0), 
-                    height_values))        
-
-        image = Image.new(mode='RGB', size=(self._width, self._height))
-        image.putdata(pixel_colour_map)  # load our colour map into the image
-
-        # scale the image and return it
-        return image.resize((self._width*scale, self._height*scale), Image.Resampling.NEAREST)
-```
-
-![Hidden Trees]({{"/assets/images/hidden_trees.png" | relative_url }}){:style="width:400px"}
-
-### Rope Bridge
-
-Taken from [2022 Day 9 — Rope Bridge](/2022/9).
-
-Here we use `matplotlib` and `imageio` to render an animation:
-
-```python
-    def _init_plt(self):
-        """ Generate a Figure and Axes objects which are reused. """
-        my_dpi = 120
-        figure, axes = plt.subplots(figsize=(1024/my_dpi, 768/my_dpi), dpi=my_dpi, facecolor="white") # set size in pixels
-        axes.set_aspect('equal') # set x and y to equal aspect
-        axes.set_facecolor('xkcd:black')
-        
-        return figure, axes
-    
-    def _render_frame(self, visited: set[Point], iteration: int=0):
-        """ Only renders an animation frame if we've attached an enabled Animator """
-        
-        fig, axes = self._plt_info
-        axes.clear()
-        
-        # The grid will grow as the rope head moves around
-        max_x = max(self._all_head_locations, key=lambda point: point.x).x
-        min_x = min(self._all_head_locations, key=lambda point: point.x).x
-        max_y = max(self._all_head_locations, key=lambda point: point.y).y
-        min_y = min(self._all_head_locations, key=lambda point: point.y).y
-        axes.set_xlim(min_x - 2, max_x + 2)
-        axes.set_ylim(min_y - 2, max_y + 2)
-
-        # dynamically compute the marker size
-        fig.canvas.draw()
-        factor = 40  # Smaller factor means smaller markers
-        mkr_size = int((axes.get_window_extent().width / (max_x-min_x+1) * (factor/fig.dpi)) ** 2)
-
-        # make sure the ticks have integer values
-        axes.xaxis.set_major_locator(MaxNLocator(integer=True))
-        
-        head = self._knots[0]
-        tail = self._knots[-1]
-        others_knots = self._knots[1:-1]
-        
-        visited_x = [point.x for point in visited if point != tail]
-        visited_y = [point.y for point in visited if point != tail]
-
-        for knot in others_knots:
-            axes.scatter(knot.x, knot.y, marker=MarkerStyle("."), s=mkr_size/2, color="white")
-            
-        axes.scatter(head.x, head.y, marker=MarkerStyle("."), s=mkr_size, color="red")
-        axes.scatter(visited_x, visited_y, marker=MarkerStyle("x"), s=mkr_size/3, color="grey")
-        axes.scatter(tail.x, tail.y, marker=MarkerStyle("*"), s=mkr_size/2, color="yellow")
-                
-        axes.set_title(f"Iteration: {iteration}; tail has visited {len(visited)} locations")
-        
-        # save the plot as a frame; store the frame in-memory, using a BytesIO buffer
-        frame = BytesIO()
-        plt.savefig(frame, format='png') # save to memory, rather than file
-        self._animator.add_frame(frame)
-```
-
-[![Rope Simulator Animation]({{"/assets/images/rope_sim_screenshot.png" | relative_url }}){:style="width:400px"}](https://youtu.be/f7ZdSHXCSxc "Rope Simulator Animation"){:target="_blank"}
+*(For Matplotlib-based animations such as 2022 Day 9 Rope Bridge, `FuncAnimation`, Plotly 3D, Seaborn, and Rich terminal UIs, see [Visualisations and Plots](/python/visualisation).)*

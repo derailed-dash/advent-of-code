@@ -8,6 +8,8 @@ tags:
     link: https://docs.pytest.org/
   - name: Assertion
     link: /python/assertion
+  - name: My AoC Template, Version 3
+    link: /python/my-aoc-template3
 ---
 ## Page Contents
 

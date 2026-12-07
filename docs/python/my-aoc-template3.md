@@ -154,7 +154,7 @@ Separating parsing from solving ensures that:
 
 ### 3. Declarative `SampleInput` Pairs
 
-`SampleInput` is a type alias for `tuple[Path | str, Any]` — meaning a sample entry can reference either a file on disk (`locations.input_dir / "sample_input_part_1.txt"`) or an inline multi-line string directly in Python. Setting the expected value to `None` skips assertion while scaffolding; once you read the puzzle example, replacing `None` with the expected answer turns every subsequent run into an automatic regression test:
+`SampleInput` is a type alias for `tuple[Path | str, Any]` — meaning a sample entry can reference either a file on disk (`locations.input_dir / "sample_input_part_1.txt"`) or an inline multi-line string directly in Python. Setting the expected value to `None` skips assertion while scaffolding; once you read the puzzle example, replacing `None` with the expected answer turns every subsequent run into an automatic regression test (see [Unit Testing](/python/unit_test) for how this pairs with `pytest` and `unittest`):
 
 ```python
 PART1_SAMPLES: list[ac.SampleInput] = [
