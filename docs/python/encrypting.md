@@ -2,7 +2,7 @@
 title: Encrypting Your Input
 description: How to keep Advent of Code puzzle inputs and private repository secrets secure and compliant using git-crypt, parallel .enc files, and git-crypt-helper.sh.
 main_img:
-  name: Jupyter Notebook
+  name: Encrypting Your Input
   link: /assets/images/encrypting.jpg
 tags: 
   - name: No Aggregating inputs
@@ -75,8 +75,7 @@ git-crypt export-key ../git-crypt-key # exports the symmetric key
 
 Now **store the symmetric key securely**! If you need to decrypt your repo on another machine, you'll need to supply this key. For example, you could store the key in a password manager.
 
-> [!CAUTION]
-> **Never run `git-crypt init` on a cloned repository that already contains encrypted files!**
+> **Caution — never run `git-crypt init` on a cloned repository that already contains encrypted files!**
 > Running `git-crypt init` generates a *brand new, incompatible key* that will break your local working copy and make it impossible to unlock existing encrypted files. When cloning an existing repository, always use `git-crypt unlock <path-to-key>` instead.
 
 ### Using Git-Crypt in Your Repo
@@ -192,6 +191,6 @@ In this scenario, you can fix your `.git/config` settings to invoke `git-crypt` 
 
 ```text
 [filter "git-crypt"]
-	smudge = \"git-crypt\" smudge
-	clean = \"git-crypt\" clean
+	smudge = "git-crypt" smudge
+	clean = "git-crypt" clean
 ```

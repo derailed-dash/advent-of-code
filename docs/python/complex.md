@@ -60,7 +60,7 @@ Well actually, for many practical applications of complex numbers in Python, you
 
 ### Complex numbers are _first class citizens_ in Python.
 
-You can define them just as easily as any other variable type. E.g. \
+You can define them just as easily as any other variable type. E.g.
 
 ```python
 my_complex_num = 5 + 3j
@@ -141,12 +141,11 @@ Just as a quick demo, here's a visualisation using complex numbers and Matplotli
 ```python
 from matplotlib import pyplot as plt
 
-def cw_rotate(z: complex, degrees: float) -> complex:
-    """ Returns a new point, after rotating the supplied point about the origin,
-    the specified number of degrees, clockwise. """
-    # Note that complex number phase is expressed as a CCW angle to the real axis.
-    # Thus, to rotate CW, we have to always take the supplied angle from 360.
-    return z * 1j**((360-degrees)/90)
+def cw_rotate(z: complex, degrees: int) -> complex:
+    """Return a new point rotated clockwise about the origin by a multiple of 90 degrees."""
+    # Complex multiplication by -1j rotates 90° clockwise in Cartesian coordinates.
+    # Using integer exponentiation (// 90) avoids float noise from 1j ** 3.0.
+    return z * (-1j) ** ((degrees // 90) % 4)
 
 points: list[complex] = [] # store our points
 

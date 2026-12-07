@@ -108,7 +108,7 @@ class Dog():
     """ A Dog class """
     
     def __init__(self, name: str) -> None:
-        """ How we create an instance of Dog. """s
+        """ How we create an instance of Dog. """
         self._name = name   # note how this is intended to be a private instance attribute
         
     # Use the @property decorator to provide a public interface to a method, that resembles an attribute.
@@ -126,7 +126,7 @@ class Dog():
         return f"Dog(name={self._name})"
     
     def __str__(self) -> str:
-        """ Friendly humand-readable representation of the instance """
+        """ Friendly human-readable representation of the instance """
         return f"Dog {self._name}"
 ```
 
@@ -239,8 +239,14 @@ class MyClass:
         return f"{self._name}: {self._age}"
         
     @property
-    def age(self):
+    def age(self) -> int:
         return self._age
+
+    @age.setter
+    def age(self, value: int) -> None:
+        if value < 0:
+            raise ValueError("Age cannot be negative")
+        self._age = value
     
 if __name__ == "__main__":
     bob = MyClass("Bob", 20)
@@ -314,7 +320,9 @@ class Point():
     def __hash__(self) -> int:
         return hash((self.x, self.y))
     
-    def __eq__(self, o: Point) -> bool:
+    def __eq__(self, o: object) -> bool:
+        if not isinstance(o, Point):
+            return NotImplemented
         return self.x == o.x and self.y == o.y
         
     def __repr__(self) -> str:
@@ -324,11 +332,11 @@ class Point():
         return f"({self._x}, {self._y})"
     
 # Now let's test our Point class...
-point_a = (5, 10)
+point_a = Point(5, 10)
 print(point_a)
-point_b = (6, 5)
+point_b = Point(6, 5)
 print(point_b)
-point_c = (5, 10)
+point_c = Point(5, 10)
 print(point_c)
 
 print(f"point_a == point_b? {point_a == point_b}")
@@ -466,7 +474,7 @@ class Shape(ABC):
     def calc_area(self):
         pass
 
-    def __str__():
+    def __str__(self) -> str:
         return "Shape"
 
 class Circle(Shape):
@@ -590,7 +598,7 @@ Object is the ultimate base class for all classes in Python.  Any class defined 
 
 ## Magic Methods
 
-These are a set of methods associated with any object, which can be overridden. The take the form `__method__()`. For example, we can see the magic methods for the `object` class by during `dir(object)`:
+These are a set of methods associated with any object, which can be overridden. They take the form `__method__()`. For example, we can see the magic methods for the `object` class by running `dir(object)`:
 
 ```python
 ['__class__',
@@ -715,18 +723,14 @@ class KeypadMapping():
         [None, "^", "A"],
          ["<", "v", ">"]]
        
-    def __init__(self, keypad: list[list[str]]):
+    def __init__(self, keypad: list[list[str | None]]):
         self._keypad = keypad
         self._width = len(keypad[0])
         self._height = len(keypad)
 
-
-        self._point_to_button: dict[Point, str] = {} {P(0,0): '7', P(1,0): '8',... }
-        self._button_to_point: dict[str, Point] = {} # {'7': P(0,0), '8': P(1,0), ..., }
+        self._point_to_button: dict[Point, str] = {}  # {P(0,0): '7', P(1,0): '8', ...}
+        self._button_to_point: dict[str, Point] = {}  # {'7': P(0,0), '8': P(1,0), ...}
         self._build_keypad_dict()
-        self._paths_for_pair = self._compute_paths_for_pair()
-        self._path_lengths_for_pair = {pair: len(paths[0]) for pair, paths in
-                                         self._paths_for_pair.items()}
    
     @classmethod
     def from_type(cls, keypad_type: str):
@@ -760,7 +764,7 @@ Cool things about a `dataclass`:
 
 - The `__init__()` method is created implicitly for us. All we need to do is define the variables that we want to be initialised when the object is created.
 - Defaults can be easily specified for our instance variables.
-- They can be _mutable_ or _immutable_. We define a `dataclass` as _immutable_ by simply adding `frozen=True`. If we then try to change an instance variable, a `TypeError` will be thrown.
+- They can be _mutable_ or _immutable_. We define a `dataclass` as _immutable_ by simply adding `frozen=True`. If we then try to change an instance variable, a `FrozenInstanceError` (a subclass of `AttributeError`) will be thrown.
 - Adding `slots=True` (Python 3.10+) eliminates the per-instance `__dict__`, reducing memory footprint significantly and speeding up attribute access. Pairing `@dataclass(frozen=True, slots=True)` is modern best practice for coordinates and puzzle state representations.
 - If we make `eq=True` (which is the _default_), then an implicit `__eq__()` method is created for us, which compares objects by generating a `tuple` from all its fields.  But we can even specify which fields to include in the comparison, and which to ignore!
 - If we make both `eq=True` and `frozen=True`, then an implicit `__hash__()` method is created for us.
@@ -772,18 +776,18 @@ Now I'll recreate the above `Point` class, and call it in _exactly the same way_
 ```python
 from dataclasses import dataclass
 
-@dataclass
-class Point():
+@dataclass(frozen=True)
+class Point:
     """ Point class, which stores x and y """
     x: int
     y: int
 
 # Now let's test our Point class...
-point_a = (5, 10)
+point_a = Point(5, 10)
 print(point_a)
-point_b = (6, 5)
+point_b = Point(6, 5)
 print(point_b)
-point_c = (5, 10)
+point_c = Point(5, 10)
 print(point_c)
 
 print(f"point_a == point_b? {point_a == point_b}")

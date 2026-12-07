@@ -2,7 +2,7 @@
 title: Timing and Progress
 description: Benchmarking execution time in Python with time.perf_counter, the ac.timer context manager, automated Template v3 profiling, and tqdm progress bars.
 main_img:
-  name: Argand Plot
+  name: Timing and Progress
   link: /assets/images/progress.jpg
 tags: 
   - name: Time
@@ -89,14 +89,13 @@ Even better: in modern [Template v3](/python/my-aoc-template3) solutions, you do
 When you execute a puzzle with `uv run aoc run <target>`:
 
 ```bash
-uv run aoc run 2025d01
+uv run aoc run 2026d01
 ```
 
-The shared test runner (`src/aoc_common/runner.py`) uses `perf_counter` under the hood to profile:
+The shared test runner (`src/aoc_common/runner.py`) uses `perf_counter` under the hood to time each part cleanly (parsing runs beforehand into fresh copies so mutations cannot leak):
 
-1. Input parsing duration (`parse_input`).
-2. Part 1 execution time (`part1`).
-3. Part 2 execution time (`part2`).
+1. Part 1 execution time (`part1`).
+2. Part 2 execution time (`part2`).
 
 It formats the elapsed duration dynamically with `ac.format_duration` (rendering microseconds, milliseconds, or seconds appropriately) and displays the results in a clean Rich summary table with colourised status markers.
 

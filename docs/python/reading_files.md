@@ -18,7 +18,7 @@ Generally, each AoC day works with two types of data:
 
 In older AoC years, participants had to manually create empty text files and copy-paste values from the browser. In our modern repository workflow, this is automated:
 
-- `uv run aoc fetch <target> --write-sample` fetches the problem description in memory, saves the top-ranked example into `input/sample_input_part_1.txt`, and caches `input/input.txt` lazily.
+- `uv run aoc fetch <target> --write-sample` fetches the problem description in memory, saves the top-ranked example into `input/sample_input_part_1.txt`, and downloads `input/input.txt` immediately if it is not already cached (whereas `uv run aoc run` fetches `input/input.txt` lazily on demand).
 - We deliberately avoid committing empty `input.txt` placeholder files to version control.
 
 ## Reading The Data

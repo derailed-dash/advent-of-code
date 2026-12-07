@@ -39,14 +39,14 @@ tags:
 
 ## Overview
 
-Images can be described as a two dimensional grid of pixels, where each pixel has a particular colour.  For grayscale images, the pixels simply require intensity.  Consequently, a grayscale image can be represented as a two dimensional ndarray, with shape (x, y).
-Whereas a colour image is typically represented as a two dimensional grid of pixels, plus three channels for each of R, G, B.  Consequently, an RGB image can be represented as an ndarray with shape (x, y, 3).
+Images can be described as a two dimensional grid of pixels, where each pixel has a particular colour. For grayscale images, the pixels simply require intensity, so a grayscale image can be represented as a 2D `ndarray` with shape `(height, width)` (i.e. `(y, x)`).
+Whereas a colour image is typically represented as a 2D grid of pixels plus three channels for each of R, G, B — an `ndarray` with shape `(height, width, 3)` (i.e. `(y, x, 3)`).
 
 There are a few ways to work with images in Python. These include:
 
 - **NumPy / Matplotlib**
-  - Images are represented as ndarray objects: [x-size, y-size, colour channels]
-  - When Matplotlib is working with images, the underlying format is the NumPy ndarray.
+  - Images are represented as `ndarray` objects with shape `(height, width, colour channels)` (row-major: `y` first, then `x`).
+  - When Matplotlib is working with images, the underlying format is the NumPy `ndarray`.
 - **Pillow**
   - Extensive image format support and general image processing.
   - Capabilities include image processing, thumbnail creation, conversion between formats, point operations, animations, and image transformation.
@@ -69,7 +69,7 @@ First, some basic imports and prep...
 ```python
 from io import BytesIO
 from pathlib import Path
-import imageio as iio
+import imageio.v3 as iio
 from PIL import Image
 from matplotlib import pyplot as plt, image as plt_img
 import numpy as np
@@ -206,9 +206,9 @@ pil_img.show()
 
 ```python
 print("And reading the BytesIO back in using Pillow, and convert to Matplotlib...")
-pil_img = Image.open(frame) # Pillow open seeks for us
-plt_img = np.asarray(pil_image)
-plt.imshow(plt_img)
+pil_img = Image.open(frame)  # Pillow open seeks for us
+img_array = np.asarray(pil_img)
+plt.imshow(img_array)
 plt.show()
 ```
 
@@ -226,7 +226,7 @@ iio_img = iio.imread(frame)
 ```python
 # And saving ImageIO to file
 print("From ImageIO to file...")
-iio.imsave(OUTPUT_DIR / "iio_file.png", iio_img)
+iio.imwrite(OUTPUT_DIR / "iio_file.png", iio_img)
 
 # Let's read it back, to prove...
 print("And from file to Pillow to show...")
@@ -293,7 +293,8 @@ Taken from [2021 Day 11 - Flashing Octopi](/2021/11):
         font = ImageFont.truetype('arial.ttf', 24)
         text = str(self._generation)
         rgba = (140, 200, 250, 255) # light blue
-        textwidth, textheight = image_draw.textsize(text, font)
+        left, top, right, bottom = image_draw.textbbox((0, 0), text, font=font)
+        textwidth, textheight = right - left, bottom - top
         im_width, im_height = scaled_image.size
         margin = 10     # margin we want round the text to the edge
         x_locn = im_width - textwidth - margin
@@ -337,8 +338,8 @@ Taken from [2021 Day 20 - Trench Map Enhancement](/2021/20):
         image = Image.new(mode='RGB', size=(width, height))
         image_data = []
         
-        for y in range(width):
-            for x in range(height):
+        for y in range(height):
+            for x in range(width):
                 x_val = x + self._min_x
                 y_val = y + self._min_y
                 point = Point(x_val, y_val)

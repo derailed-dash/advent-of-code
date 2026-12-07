@@ -2,7 +2,7 @@
 title: Recursion
 description: A guide to recursion in Python, covering base cases, call winding, depth-first traversal, RecursionTracer, and functools.cache memoisation.
 main_img:
-  name: Argand Plot
+  name: Recursion
   link: /assets/images/recursion.gif
 tags: 
   - name: Recursion (Wikipedia)
@@ -158,7 +158,10 @@ Note how each `return` is the product of `n` and the previous return value.
 ## Aside: Let's Build a RecursionTracer Class!
 
 ```python
-class RecursionTracer():
+from collections.abc import Callable
+
+
+class RecursionTracer:
     """ 
     A decorator class to trace the execution flow of recursive functions.
 
@@ -190,10 +193,12 @@ class RecursionTracer():
             print(f'{RecursionTracer.FILL * (self._recursion_depth - 1)}' +
                   f'|-- {self._func_name}({", ".join(map(str, args))})')
 
-        # Recurse
+        # Recurse (try/finally guarantees depth resets even if func raises)
         self._recursion_depth += 1
-        res = self._func(*args, **kwargs)      
-        self._recursion_depth -= 1
+        try:
+            res = self._func(*args, **kwargs)
+        finally:
+            self._recursion_depth -= 1
         
         # Print return value
         print(f'{RecursionTracer.FILL * self._recursion_depth}\\--> {res}')
@@ -439,7 +444,7 @@ So let's compare the number of calls with caching compared to without:
 | 2 | 3 | 3 |
 | 3 | 5 | 4 |
 | 4 | 9 | 5 |
-| 5 | 15 | 7 |
+| 5 | 15 | 6 |
 | 10 | 177 | 11 |
 | 20 | 21891 | 21 |
 | 30 | 2692537 | 31 |
@@ -514,9 +519,9 @@ A tree is an acyclic graph - i.e. one in which no loops are created - where ther
 - The top node of the tree is called the _root_.
 - Nodes with no child nodes are called _leaf nodes_.
 
-Note: a _binary tree_ is a tree in which any node can have no more two children. I.e. 0, 1 or 2 children for any given node.
+Note: a _binary tree_ is a tree in which any node can have no more than two children. I.e. 0, 1 or 2 children for any given node.
 
-See [here](https://aoc.just2good.co.uk/python/graph).
+See [Graphs and Graph Theory](/python/graph).
 
 Traversing trees can be done recursively because any subtree in a tree is itself just another tree. A subtree could be just a leaf node.
 

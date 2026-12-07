@@ -2,7 +2,7 @@
 title: Map, Filter, and Reduce
 description: Functional programming patterns in Python using map, filter, and functools.reduce for sequence transformations in Advent of Code.
 main_img:
-  name: perms-and-combos
+  name: Map, Filter, and Reduce
   link: /assets/images/map_filter_reduce.jpg
 tags: 
   - name: Lambda Functions

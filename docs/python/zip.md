@@ -26,7 +26,7 @@ tags:
 
 The `zip()` function is very cool! 
 
-**In short, it combines n iterables of length x, to create a single new iterable of length n, with each element being a tuple of n items.**
+**In short, it combines `n` iterables of length `x` to create a single lazy iterator of length `x` (stopping at the shortest input), where each element is a tuple of `n` items.**
 
 What does _THAT_ mean?
 
@@ -49,7 +49,7 @@ The output:
 ('Your favourite colour?', 'Blue. No... Red!')
 ```
 
-So here, we started with 2 lists that both had 3 elements.  By zipping them together, we ended up with one list made up of tuples, with each tuple being made up of 2 elements.
+So here, we started with 2 lists that both had 3 elements. By zipping them together, we get a lazy `zip` iterator yielding 3 tuples, each containing 2 elements (wrap it in `list(...)` if you need to reuse it more than once).
 
 ## Iterating Over Two Iterables at Once
 
@@ -172,7 +172,7 @@ all_y: (4, 3, 4, 5)
 
 And the rendered plot:
 
-<img src="{{'/assets/images/plot_from_zip.png' | relative_url }}" alt="Argand Plot" style="width:480px;" />
+<img src="{{'/assets/images/plot_from_zip.png' | relative_url }}" alt="Line plot generated from zipped coordinates" style="width:480px;" />
 
 ## Making a Mapping Dictionary
 

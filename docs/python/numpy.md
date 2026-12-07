@@ -192,7 +192,7 @@ Data:
 
 ```python
 # Initialise 2x3x4 3D array to False
-my_array = np.full((2,3,4), fill_value=False, dtype=np.bool8)
+my_array = np.full((2, 3, 4), fill_value=False, dtype=bool)
 ```
 
 ```text
@@ -389,7 +389,7 @@ Type: int16
 Data:
 [[10 11 12 13 14]
  [15 16 17 18 19]]
- ```
+```
 
 ### Flattening
 
@@ -435,7 +435,7 @@ Transposed:
 [[2 5]
  [3 6]
  [4 7]]
- ```
+```
 
 ## Basic Mathematical Operations
 
@@ -555,7 +555,7 @@ Counts: [2 1 1 2 1 3]
 
 ### Indexing and Slicing with One Dimension
 
-Slicing returns a new array.
+Basic slicing returns a **view** on the original array (not a separate copy — see [Views and Copies](#views-and-copies) below).
 
 ```python
 one = np.arange(10)
@@ -621,7 +621,7 @@ print(f"three[{index_array}]: {three[index_array]}")
 
 ```text
 [ 1  2  5 10 17 26 37 50 65 82]
-three[[2, 4, 6]]: [ 5 17 37]
+three[[1, 3, 5]]: [ 2 10 26]
 ```
 
 We can actually use an index array with a different shape to the array we're indexing. The resulting array will have the same shape as the index array. For example, here we use an index array to retrieve the first, last, second, and penultimate elements from an array, and return them in a 2x2 grid:
@@ -690,7 +690,7 @@ Updating corner elements...
 [['corner' 'tm' 'corner']
  ['ml' 'mm' 'mr']
  ['corner' 'bm' 'corner']]
- ```
+```
 
 ## Iterating
 
@@ -962,9 +962,9 @@ Rolling the whole array by col axis:
 
 ## Views and Copies
 
-We create a view using the `view()` method.  Views provide a view on the underlying data.  A view is useful if we want to maninpulate metadata of the array, such as the shape.  For example, imagine we want to transpose the array for some analysis, but we don't want to actually modify the data.  Views are a great way to do this efficiently.  In fact, reshaping will typically return a view, not a copy.
+We create a view using the `view()` method. Views provide a view on the underlying data without copying it. A view is useful if we want to manipulate metadata of the array, such as the shape — for example, transposing or reshaping for analysis without modifying the underlying buffer. Basic slicing and reshaping typically return a view, not a copy.
 
-Conversely, the `copy()` method creates a shallow copy of the original data.  If you want a deep copy, use `deepcopy.copy(array)`.
+Conversely, `array.copy()` creates an independent copy of the underlying data buffer (sufficient for all numeric and string arrays). If your array holds mutable Python objects (`dtype=object`) and you need a recursive deep copy, use `copy.deepcopy(array)` from the standard library `copy` module.
 
 ## Examples
 
@@ -1171,7 +1171,7 @@ def main():
     print(f"Part 1, lights on: {lights.sum()}")
 
     # Part 2
-    lights = np.zeros((width, height), dtype=np.int8)   # Initialise with 0
+    lights = np.zeros((width, height), dtype=np.int32)   # Initialise with 0
     process_variable_brightness_instructions(data, lights)
     print(f"Part 2, brightness: {lights.sum()}")
     

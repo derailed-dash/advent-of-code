@@ -381,7 +381,7 @@ if __name__ == "__main__":
     main()
 ```
 
-The above program cannot be terminated.  Pressing Ctrl-C does nothing, because the resulting `KeyboardException` is caught by our empty `except` block, and then the code simply continues with the infinite `while` loop.
+The above program cannot be terminated. Pressing Ctrl-C does nothing, because the resulting `KeyboardInterrupt` is caught by our empty `except` block, and then the code simply continues with the infinite `while` loop.
 
 My advice:
 
@@ -392,7 +392,7 @@ My advice:
   - `IndexError` - for when the code attempts to reference an object using an index that is out of range
   - `KeyError` - when we try to reference a key that doesn't exist (e.g. in a dict lookup)
   - `StopIteration` - for when there are no more values to iterate over
-- You can always follow your _specific_ exceptions with a more generic `catch Exception`.
+- You can always follow your _specific_ exceptions with a more generic `except Exception:`.
 
 ### Some Common Exception Types
 
@@ -812,7 +812,7 @@ InclinationError: InclinationError: Slope cannot be vertical. Args were: (0, 5)
 
 The `traceback` shows us that the original exception was a `ZeroDivisionError`, which was caught and then resulted in an `InclinationError`. 
 
-An interesting point to note is that the original exception was available as the _cause_ of the handled exception. This is possible because Python automatically links the _causing_ exception to the _caused_ exception, through a process called _implicit chaining_.  You can always refer to the _cause_ Exception explicitly, by using the `__context__` attribute of the handled exception. So, for example, if we wanted to know the original exception, but we didn't want to print the full stack trace, we could change our final `try-except` block to look like this:
+An interesting point to note is that the original exception was preserved as the _direct cause_ of the handled exception. Because we used `raise ... from e`, Python links them via **explicit exception chaining** and stores the original error on the `__cause__` attribute (whereas raising a new exception *without* `from e` uses implicit chaining and stores it on `__context__`). If we want to inspect the original error without printing the full stack trace, we can read `err.__cause__`:
 
 ```python
 def test():
@@ -821,7 +821,7 @@ def test():
         print("Inclination: ", inclination(0, 5))
     except InclinationError as err:
         print(err)
-        print("The cause was:", err.__context__) 
+        print("The cause was:", err.__cause__)
 ```
 
 And now the output of running our program looks like this:
@@ -839,6 +839,10 @@ Sometimes we want to exit an outer loop based on something happening in an inner
 Fear not, for here I describe a way to break out of an outer loop using exceptions!
 
 ```python
+class FoundMatch(Exception):
+    """Custom signal exception for breaking out of nested loops."""
+
+
 good_things = []
 
 for thing in things:
@@ -846,13 +850,13 @@ for thing in things:
         for subthing in thing:
             if is_good(subthing):
                 good_things.append(thing)
-                raise StopIteration()
-    except StopIteration:
+                raise FoundMatch()
+    except FoundMatch:
         # Continue the outer loop
         continue
 ```
 
-In our snippet, when a particular condition is met, we raise a `StopIteration()` exception to cause the outer loop to continue to `continue`. Alternatively, we could use this approach to `break` the outer loop.
+In our snippet, we define a tiny custom exception (`FoundMatch`) to break out of the inner loop and continue the outer loop — avoid raising built-in `StopIteration` for control flow, as it collides with Python's iterator protocol (PEP 479). (And if your nested loop lives inside a helper function, a plain `return` is often even cleaner!)
 
 ### Write Exceptions as JSON
 

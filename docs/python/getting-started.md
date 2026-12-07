@@ -172,8 +172,7 @@ In this repository, **[`uv`](https://docs.astral.sh/uv/){:target="_blank"}** com
 uv sync --dev --extra jupyter --extra legacy   # or simply: make install
 ```
 
-> [!NOTE]
-> `make install` installs core dependencies, dev tools, JupyterLab, and `legacy` extras (`dazbo-commons` and `colorama`) so that historical solutions from 2015–2024 remain runnable locally alongside modern Template v3 code.
+> **Note:** `make install` installs core dependencies, dev tools, JupyterLab, and `legacy` extras (`dazbo-commons` and `colorama`) so that historical solutions from 2015–2024 remain runnable locally alongside modern Template v3 code.
 
 Once installed, commands prefixed with `uv run` execute inside `.venv/` automatically — without needing manual activation scripts (`source .venv/bin/activate`):
 
@@ -200,8 +199,8 @@ uv run aoc list 2025
 uv run aoc fetch 2025 1 --write-sample
 
 # 3. Run solutions against sample assertions or real inputs:
-uv run aoc run 2025d01 -s           # Validate sample assertions with debug logging
-uv run aoc run 2025 1               # Run against real input.txt
+uv run aoc run 2026d01 -s           # Validate sample assertions with debug logging
+uv run aoc run 2026 1               # Run against real input.txt
 
 # 4. Scaffold an entire new Advent of Code year using Template v3:
 uv run aoc new-year 2026            # Defaults to 12 days for 2025+

@@ -79,18 +79,14 @@ Points_set: {Point(x=5, y=10), Point(x=20, y=30), Point(x=6, y=5)}
 
 Mathematical _set algebra_ is easily achieved using Python sets. For example, we can use set algebra to determine when one `set` _contains_ another `set`, any _intersection_ of sets, any _difference_ between sets, and any _union_ that is created by combining sets. If you're unfamiliar with _set theory_, but you understand **Venn diagrams**, then guess what... You pretty much understand _set theory!_
 
-<table class="dazbo-table" style="background: white; width: 440px">
-    <tr>
-      <th>Set Relationship</th>
-      <th>Looks like</th>
-    </tr>
-    <tr><td>Union (|)</td><td><img src="{{'/assets/images/set_union.png' | relative_url }}" alt="Set union" style="width:100px;"/></td></tr>
-    <tr><td>Intersection (&amp;)</td><td><img src="{{'/assets/images/set_intersection.png' | relative_url }}" alt="Set intersection" style="width:100px;"/></td></tr>
-    <tr><td>Difference (-)</td><td><img src="{{'/assets/images/set_difference.png' | relative_url }}" alt="Set difference" style="width:100px;"/></td></tr>
-    <tr><td>Symmetric Difference (^)</td><td><img src="{{'/assets/images/symmetric_diff.png' | relative_url }}" alt="Symmetric difference" style="width:100px;"/></td></tr>
-    <tr><td>Superset/Contains (&gt;)</td><td><img src="{{'/assets/images/set_superset.png' | relative_url }}" alt="Set superset" style="width:100px;"/></td></tr> 
-    <tr><td>Subset (&lt;)</td><td>Proper subset of another set: <code>A &lt; B</code> (or <code>A &lt;= B</code>)</td></tr>    
-</table>
+| Set Relationship | Looks like |
+| :--- | :--- |
+| Union (`|`) | ![Set union](/assets/images/set_union.png) |
+| Intersection (`&`) | ![Set intersection](/assets/images/set_intersection.png) |
+| Difference (`-`) | ![Set difference](/assets/images/set_difference.png) |
+| Symmetric Difference (`^`) | ![Symmetric difference](/assets/images/symmetric_diff.png) |
+| Superset / Contains (`>=` or proper `>`) | ![Set superset](/assets/images/set_superset.png) |
+| Subset (`<=` or proper `<`) | Proper subset of another set: `A < B` (or `A <= B`) |
 
 ## Examples
 

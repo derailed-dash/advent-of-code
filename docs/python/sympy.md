@@ -64,13 +64,13 @@ import sympy
 from sympy import latex
 from IPython.display import display, Markdown
 
-sympy.init_session() # set up default behaviour and printing - not essential
+sympy.init_printing()  # set up pretty printing (optional)
 
-a, b, x, y = sympy.symbols("a b x y") # define symbols (variables)
-a = (x + 1)**2 # set a to be an expression
-b = x**2 + 2*x + 1 # set b to be an equivalent expression
-display(Markdown(f"$a = {latex(a)}$")) # pretty-print a
-print(f"{latex('a = ')}{latex(a)}") # If we just want the raw latex
+x = sympy.symbols("x")  # define a symbolic variable
+a = (x + 1)**2  # set a to be an expression
+b = x**2 + 2*x + 1  # set b to be an equivalent expression
+display(Markdown(f"$a = {latex(a)}$"))  # pretty-print a
+print(f"a = {latex(a)}")  # If we just want the raw LaTeX
 
 display(Markdown(f"$b = {latex(b)}$")) # pretty-print b
 
@@ -188,17 +188,17 @@ h^2 - th + d = 0
 $$
 
 ```python
-def solve_part2_sympy_quadratic(data):
+def solve_part2_sympy_quadratic(data: list[str]) -> list[float]:
     """ h^2 - th + d = 0 """
     race_duration = int("".join(x for x in data[0].split(":")[1].split()))
     distance = int("".join(x for x in data[1].split(":")[1].split()))
-    logger.debug(f"{race_duration=}, {distance=}")  
 
     # solve using quadratic with SymPy       
     h = sympy.symbols("h", real=True)
     equation = sympy.Eq(h**2 - race_duration*h + distance, 0)
     solutions = sympy.solve(equation, h, dict=True)
-    answers = [solution[h].evalf() for solution in solutions] # there should be two
+    answers = [float(solution[h].evalf()) for solution in solutions]  # there should be two
+    return answers
 ```
 
 ### Trajectory Intersection

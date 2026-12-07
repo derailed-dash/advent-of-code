@@ -151,7 +151,7 @@ E.g.
 nx.draw(graph, with_labels=True, node_color='blue')
 ```
 
-Note that NetworkX must decide where to position each node on the drawing canvas.  This is done by supplying a _layout_ to NetworkX. If you don't supply one, NetworkX uses 'spiral' by default.
+Note that NetworkX must decide where to position each node on the drawing canvas. This is done by supplying a _layout_ to NetworkX. If you don't supply one, NetworkX uses `spring_layout` by default.
 
 There are two ways you can supply a layout.
 
@@ -185,7 +185,7 @@ def draw_graph(graph):
 Or equivalent:
 
 ```python
-def draw_graph(graph, searching_for, ancestors):
+def draw_graph(graph):
     pos = nx.spring_layout(graph)
     nx.draw(graph, pos=pos, edge_color="grey", width=1, with_labels=True)
     ax = plt.gca()
@@ -248,16 +248,17 @@ The graphs above are quite boring. So let's look at how we can make them more in
 ### Colouring Nodes Based on Attributes
 
 Here we examine each node in the supplied graph, and then colour the nodes based on specific attributes.
-- The the node is one of START or END, we colour it in green.
+- If the node is one of START or END, we colour it in green.
 - If the node is one of a list of nodes called `special_nodes`, then we colour it blue.
 - Otherwise, we colour it red.
 
 This works by creating a list of `colours`, which has the same number of elements as `graph.nodes`, and is in the same order as the nodes. We must pass this list to our `draw()` method.
 
 ```python
+from pathlib import Path
+
 def render(graph, START, END, special_nodes, file):
-    _ = plt.subplot(121)  # throwaway variable
-    pos = nx.spring_layout(self._graph)
+    pos = nx.spring_layout(graph)
     
     # set colours for each node in the array, in the same order as the nodes
     colours = []
@@ -272,8 +273,7 @@ def render(graph, START, END, special_nodes, file):
     nx.draw(graph, pos=pos, node_color=colours, with_labels=True)
     
     dir_path = Path(file).parent
-    if not Path.exists(dir_path): # Create output folder if it doesn't exist
-        Path.mkdir(dir_path)
+    dir_path.mkdir(parents=True, exist_ok=True)  # Create output folder if it doesn't exist
     plt.savefig(file)   # save the visualisation as a file
 ```
 
@@ -323,10 +323,10 @@ def draw_graph(graph, route):
                            edge_color="green", width=0.5)
     
     # Draw all the edge labels - i.e. the distances
-    nx.draw_networkx_edge_labels(graph, pos, nx.get_edge_attributes(graph, DISTANCE))
+    nx.draw_networkx_edge_labels(graph, pos, nx.get_edge_attributes(graph, "distance"))
     
     # Draw the edges that make up this particular route
-    route_edges = list(nx.utils.pairwise(route))
+    route_edges = list(itertools.pairwise(route))
     nx.draw_networkx_edges(graph, pos, edgelist=route_edges,
                            edge_color="red", width=3, arrows=True)
     

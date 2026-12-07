@@ -30,7 +30,7 @@ tags:
 Over several years of Advent of Code, my starter template went through three generations:
 
 1. **[Template v1 (2021)](/python/my-aoc-template)**: Plain `logging.basicConfig`, `# INPUT_FILE = ...` comment toggling between sample and real data, and manual `time.perf_counter()` calls around a single monolithic `main()`.
-2. **Template v2 (2023)**: Extracted shared path, HTTP download, and geometry helpers into [`aoc_common`](/python/reusable_code), adding `Locations`, automatic `write_puzzle_input_file(...)`, and `colorama`-coloured logging (`ColouredFormatter`) — though it still executed downloads eagerly at import time and relied on commenting lines in `main()` to switch inputs.
+2. **Template v2 (2023)**: Extracted shared path, HTTP download, and geometry helpers into an external `dazbo_commons` package (later replaced by in-repo [`aoc_common`](/python/reusable_code)), adding `Locations`, automatic `write_puzzle_input_file(...)`, and `colorama`-coloured logging (`ColouredFormatter`) — though it still executed downloads eagerly at import time and relied on commenting lines in `main()` to switch inputs.
 3. **Template v3 (2026 — Current)**: Separates pure puzzle logic (`parse_input`, `part1`, `part2`) from I/O and CLI orchestration via `ac.run_puzzle()`, replaces comment-toggling with declarative `SampleInput` verification, swaps `colorama` for `Rich`, and integrates directly with `uv run aoc`.
 
 | Capability | Template v1 (2021) | Template v2 (2023) | Template v3 (2026) | Why Version 3 Is Better |
@@ -76,8 +76,6 @@ Part 1:
 
 Part 2:
 """
-
-from __future__ import annotations
 
 import logging
 from collections.abc import Sequence

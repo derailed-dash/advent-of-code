@@ -436,10 +436,10 @@ def vis_state(black_tiles, all_tiles, iteration):
     output_dir = Path(OUTPUT_DIR)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # save the plot as a frame
+    # save the plot as a frame and close the figure to avoid leaking memory
     filename = output_dir / f"tiles_anim_{iteration}.png"
     plt.savefig(filename)
-    # plt.show()
+    plt.close(fig)
     anim_frame_files.append(filename)
 ```
 
@@ -750,12 +750,12 @@ def plot(grid, start, visited: set):
     colors = ['black', 'red', 'blue', 'yellow']
     patches = [mpatches.Patch(color=colors[i], label=labels[i]) for i in range(len(colors))]
 
-    plt.imshow(numeric_grid, cmap=cmap)
+    plt.imshow(numeric_grid, cmap=cmap, vmin=0, vmax=3)
     plt.legend(handles=patches, bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0.)
     plt.show()
 ```
 
-![2023 Day 21 Part 1 Sample](https://aoc.just2good.co.uk/assets/images/2023d21_pt1_sample_plot.png)
+![2023 Day 21 Part 1 Sample](/assets/images/2023d21_pt1_sample_plot.png)
 
 ### Plotting and Filling a Polygon
 
@@ -783,7 +783,7 @@ def plot_path(perimeter: list[tuple[int, int]]) -> None:
     plt.show()
 ```
 
-![Dig plan - Part 2](https://aoc.just2good.co.uk/assets/images/lava_lagoon_real_pt2.png)
+![Dig plan - Part 2](/assets/images/lava_lagoon_real_pt2.png)
 
 ### Plotting a Perimeter and Marking Contained Points
 
@@ -816,7 +816,7 @@ def plot_path(path: list[tuple[int, int]], inside: set[tuple[int, int]] | None =
     plt.show()
 ```
 
-![Sample data lava lagoon](https://aoc.just2good.co.uk/assets/images/lava_lagoon_sample.png)
+![Sample data lava lagoon](/assets/images/lava_lagoon_sample.png)
 
 ### Creating Squares Around Points
 
@@ -866,7 +866,7 @@ def plot_path(path: list[tuple[int, int]], inside: set[tuple[int, int]] | None =
     plt.show()
 ```
 
-![Dig plan](https://aoc.just2good.co.uk/assets/images/lava_lagoon_1-by-1_squares.png)
+![Dig plan](/assets/images/lava_lagoon_1-by-1_squares.png)
 
 ## Animating with Matplotlib
 
@@ -935,15 +935,15 @@ class VisGuardMap(GuardMap):
         fig, axes, mkr_size, visited_scatter = self._plot_info
 
         # Creating the animation   
-        logger.debug(f"Creating the animation. We have {len(self._visited_map)} frames to render.")
+        logger.debug(f"Creating the animation. We have {len(self._visited)} frames to render.")
         anim = FuncAnimation(fig, 
                              self.animate_step,
                              frames=len(self._visited), 
                              interval=1000/fps, blit=True)
 
         # Save the animation
-        output_folder.mkdir(exist_ok=True)
-        output_path = Path(locations.output_dir, file_name)
+        output_folder.mkdir(parents=True, exist_ok=True)
+        output_path = output_folder / file_name
         anim.save(output_path, writer='ffmpeg')
         
         # Close the figure to prevent inline display in Jupyter Notebook

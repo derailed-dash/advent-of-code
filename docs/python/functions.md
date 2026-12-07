@@ -2,7 +2,7 @@
 title: Functions
 description: "Defining reusable functions, modern Python 3.13+ type hinting, tuple unpacking, in-place swapping, and lambda expressions in Advent of Code."
 main_img:
-  name: regex
+  name: Functions
   link: /assets/images/functions.png
 tags: 
   - name: Functions
@@ -124,7 +124,7 @@ a, b = b, a + b
 
 A lambda function is a small _anonymous_ function that contains only a single expression. When we say _"anonymous"_, we mean that the function is not explicitly defined using `def`. Instead, it is simply defined as an expression, at the point it is required.
 
-A lambda function can have zero, one or many arguments. But it can only perform a single statement, and this statement must be an expression that evaluates to a result.
+A lambda function can have zero, one, or many arguments, and contains a single expression that evaluates to a result (no multi-line statements).
 
 Clear as mud?
 

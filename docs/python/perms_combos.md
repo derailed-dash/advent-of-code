@@ -31,21 +31,16 @@ mathjax: true
 
 ## Overview of Permutations and Combinations
 
-<table class="dazbo-table" style="width: 800px">
-    <tr>
-      <th style="width:200px"></th>
-      <th style="width:320px">Permutations</th>
-      <th style="width:280px">Combinations</th>
-    </tr>
-    <tr><td style="font-style: italic">What is it?</td><td>The number of ways to arrange items</td><td>The number of ways to choose items</td></tr>
-    <tr><td style="font-style: italic">Ordering</td><td>Important</td><td>Irrelevant</td></tr>
-    <tr><td style="font-style: italic">r items from n items</td><td>\(^nP_r = \frac{n!}{(n-r)!}\)</td><td>\(^nC_r = \frac{n!}{r!(n-r)!}\)</td></tr>
-    <tr style="background: #ddffdd;"><td style="font-style: italic">All 4 items from digits 1,2,3,4</td><td>\(^{4}P_4 = \frac{4!}{(4-4)!} = 4! = 24\)</td><td>\(^{4}C_4 = \frac{4!}{4!.(4-4)!} = 1\)</td></tr>
-    <tr style="background: #ddffdd;"><td style="font-style: italic">All 4 items from digits 1,2,3,4</td><td>1234, 1243, 1324, 1342, 1423, 1432, 2134, 2143, 2314, 2341, 2413, 2431, 3124, 3142, 3214, 3241, 3412, 3421, 4123, 4132, 4213, 4231, 4312, 4321</td><td>1234</td></tr>
-    <tr style="background: #dddddd;"><td style="font-style: italic">3 items from digits 1,2,3,4</td><td>\(^{4}P_3 = \frac{4!}{(4-3)!} = 24\)</td><td>\(^{4}C_3 = \frac{4!}{3!.(4-3)!} = 4\)</td></tr>
-    <tr style="background: #dddddd;"><td style="font-style: italic">3 items from digits 1,2,3,4</td><td>123, 124, 132, 134, 142, 143, 213, 214, 231, 234, 241, 243, 312, 314, 321, 324, 341, 342, 412, 413, 421, 423, 431, 432</td><td>123, 124, 134, 234</td></tr>
-    <tr style="background: #fff2e6"><td style="font-style: italic">4 items from digits 0-9</td><td>\(^{10}P_4 = \frac{10!}{(10-4)!} = 5040\)</td><td>\(^{10}C_4 = \frac{10!}{4!.(10-4)!} = 210\)</td></tr>
-</table>
+| | Permutations | Combinations |
+| :--- | :--- | :--- |
+| *What is it?* | The number of ways to arrange items | The number of ways to choose items |
+| *Ordering* | Important | Irrelevant |
+| *r items from n items* | \\(^nP_r = \frac{n!}{(n-r)!}\\) | \\(^nC_r = \frac{n!}{r!(n-r)!}\\) |
+| *All 4 items from digits 1,2,3,4* | \\(^{4}P_4 = \frac{4!}{(4-4)!} = 4! = 24\\) | \\(^{4}C_4 = \frac{4!}{4!\,(4-4)!} = 1\\) |
+| *All 4 items (outcomes)* | `1234, 1243, 1324, 1342, 1423, 1432, 2134, 2143, 2314, 2341, 2413, 2431, 3124, 3142, 3214, 3241, 3412, 3421, 4123, 4132, 4213, 4231, 4312, 4321` | `1234` |
+| *3 items from digits 1,2,3,4* | \\(^{4}P_3 = \frac{4!}{(4-3)!} = 24\\) | \\(^{4}C_3 = \frac{4!}{3!\,(4-3)!} = 4\\) |
+| *3 items (outcomes)* | `123, 124, 132, 134, 142, 143, 213, 214, 231, 234, 241, 243, 312, 314, 321, 324, 341, 342, 412, 413, 421, 423, 431, 432` | `123, 124, 134, 234` |
+| *4 items from digits 0–9* | \\(^{10}P_4 = \frac{10!}{(10-4)!} = 5040\\) | \\(^{10}C_4 = \frac{10!}{4!\,(10-4)!} = 210\\) |
 
 - **Permutations** 
   - A unique arrangement of a group of things.
@@ -73,7 +68,7 @@ def convert_to_num(num_seq) -> str:
     """ Take a sequence of digits, and convert to a single str """
     return "".join(num_seq)
 
-items = list(str(val) for val in range(1,4+1)) # [1, 2, 3, 4]
+items = [str(val) for val in range(1, 5)]  # ['1', '2', '3', '4']
 SELECTION_SZ = 3
 print(f"items = {items}")
 
@@ -127,7 +122,7 @@ Count of combos with size 3: 4
 
 PRODUCT
 Count of product with size 4 and repeats=3: 64
-111,112,113,114,121,122,123,124,131,132,133,134,141,142,143,144,211,212,213,214,221,222,223,224,231,232,233,234,241,242,243,244,311,312,313,314,321,322,323,324,331,332,333,334,341,342,343,344,411,412,413,414,421,422,423,424,431,432,433,434,441,442,443,4444
+111,112,113,114,121,122,123,124,131,132,133,134,141,142,143,144,211,212,213,214,221,222,223,224,231,232,233,234,241,242,243,244,311,312,313,314,321,322,323,324,331,332,333,334,341,342,343,344,411,412,413,414,421,422,423,424,431,432,433,434,441,442,443,444
 ```
 
 ## Rolling Dice Examples
@@ -149,7 +144,7 @@ print(f"{cp}\nProduct count={len(cp)}")
 # All unique permutations (order matters)
 perms = list(permutations(die, 2))
 print("\nPERMUTATIONS")
-print("All unique combinations from two dice. A given number will not be repeated:")
+print("All unique permutations from two dice. A given number will not be repeated:")
 print(f"{perms}\nCount of perms={len(perms)}")
  
 # All unique combinations, disallowing the same number twice.  I.e. disallowing re-placement.
@@ -176,7 +171,7 @@ All possible ways of throwing two dice:
 Product count=36
 
 PERMUTATIONS
-All unique combinations from two dice. A given number will not be repeated:
+All unique permutations from two dice. A given number will not be repeated:
 [(1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (2, 1), (2, 3), (2, 4), (2, 5), (2, 6), (3, 1), (3, 2), (3, 4), (3, 5), (3, 6), (4, 1), (4, 2), (4, 3), (4, 5), (4, 6), (5, 1), (5, 2), (5, 3), (5, 4), (5, 6), (6, 1), (6, 2), (6, 3), (6, 4), (6, 5)]
 Count of perms=30
 
@@ -198,7 +193,7 @@ Count of combos=21
   - It is possible to determine _permutations with repeats_.  This is in fact equivalent to the _cartesian product_.
 - If we ignore order, then `(1,2)` and `(2,1)` are the same. We use `itertools.combinations(die, n)` to determine all these combinations.
   - By default, repeating numbers are excluded. E.g. `(1,1)`, `(2,2)`, etc.
-  - We can allow repeated numbers by using the method `combinations_with_replacement(die, 2)`. This this method gives more combinations.
+  - We can allow repeated numbers by using the method `combinations_with_replacement(die, 2)`. This method gives more combinations.
 
 ## Chain
 

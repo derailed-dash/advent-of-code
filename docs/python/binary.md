@@ -126,7 +126,7 @@ Output:
 ```python
 BIN_VAL_AS_STR = "0b0110"
 bin_val_as_dec = int(BIN_VAL_AS_STR, 2)
-print(f"bin_val as str: {BIN_VAL_AS_STR}'; as decimal: {bin_val_as_dec}")
+print(f"bin_val as str: {BIN_VAL_AS_STR}; as decimal: {bin_val_as_dec}")
 
 bin_digit_len = len(str(BIN_VAL_AS_STR)[2:])
 print(f"\nbin digits length: {bin_digit_len}")
@@ -166,7 +166,7 @@ print(f"Positive complement of {BIN_VAL_AS_STR} as dec: {complement_positive}")
 Output:
 
 ```text
-bin_val as str: 0b0110'; as decimal: 6
+bin_val as str: 0b0110; as decimal: 6
 
 bin digits length: 4
 Format specifier: #06b
@@ -182,7 +182,7 @@ Positive complement of 0b0110 as bin: 0b1001
 Positive complement of 0b0110 as dec: 9
 ```
 
-The complement operation is worth noting. When we take the complement of 6, we end up with -7. This is because negative numbers — in Python — are represented by setting the most significant (leftmost) bit to 1. Thus, if we have a binary number that has a leading 0 and complement it, we will always end up with a negative number. But often that's not what we want. A neat trick is to perform a bitwise `&` with the complement of a binary number, using a mask that is set to all 1s. If we do this, then we will successfully invert all the bits, but in the form of a positive number.
+The complement operation is worth noting. When we take the bitwise complement of `6` (`~6`), we end up with `-7`. Because Python integers have arbitrary precision (effectively infinite sign-extension in two's complement), flipping *every* bit of any non-negative integer `x` always produces `-(x + 1)` — even if there is no leading zero (`~0b1111 == -16`). When we want an unsigned fixed-width bit flip instead, we mask the result with bitwise `&` against an all-ones mask of the desired width (`(1 << width) - 1`, or `0b1111` for 4 bits). That clamps the inverted bits back to a positive integer!
 
 ## Arbitrary Bases with `aoc_common`
 
