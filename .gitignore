@@ -59,3 +59,4 @@ gha-creds-*.json
 /.agents/skills/aoc-problem-summary/SKILL.md
 /.agents/skills/aoc-solution-support/SKILL.md
 /.agents/skills/aoc-visualisation-studio/SKILL.md
+/.agents/skills/aoc-megathread-post/SKILL.md
