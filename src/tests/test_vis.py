@@ -1,5 +1,6 @@
 """Offline unit tests for :mod:`aoc_common.vis`."""
 
+import shutil
 from pathlib import Path
 
 import matplotlib
@@ -91,6 +92,21 @@ def test_frame_recorder_saves_gif_and_webp(tmp_path: Path) -> None:
     with Image.open(webp_path) as webp_img:
         assert getattr(webp_img, "n_frames", 1) == 3
         assert webp_img.width == 80
+
+
+def test_frame_recorder_saves_mp4_when_ffmpeg_available(tmp_path: Path) -> None:
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg not available")
+
+    recorder = vis.FrameRecorder()
+    for step in range(3):
+        grid = np.zeros((5, 7), dtype=np.int32)  # Odd dimensions test even-crop for H.264
+        grid[2, step] = 1
+        recorder.add_grid(grid, ["#0F172A", "gold"], scale=10)
+
+    mp4_path = recorder.save_mp4(tmp_path / "out" / "anim.mp4", fps=10, show_progress=True)
+    assert mp4_path.exists()
+    assert mp4_path.stat().st_size > 0
 
 
 def test_frame_recorder_empty_raises(tmp_path: Path) -> None:

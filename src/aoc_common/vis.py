@@ -15,6 +15,8 @@ Typical usage::
     recorder.save_webp("output/sim.webp", fps=10)
 """
 
+import shutil
+import subprocess
 from collections.abc import Mapping, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
@@ -270,16 +272,16 @@ class FrameRecorder:
         *,
         fps: int = 24,
         max_width: int | None = 800,
+        crf: int = 20,
         show_progress: bool = False,
     ) -> Path:
-        """Save frames as an H.264 MP4 video via ``imageio.v3`` (requires ``ffmpeg``).
+        """Save frames as an H.264 MP4 video using system ``ffmpeg`` (with ``imageio`` fallback).
 
         Best for long (> 100 frames) or high-colour 3D animations.
         Set ``show_progress=True`` to display a Rich stderr spinner while encoding.
         """
         if fps <= 0:
             raise ValueError(f"fps must be > 0, got {fps}")
-        import imageio.v3 as iio
 
         out = Path(path)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -287,13 +289,50 @@ class FrameRecorder:
         frames = self._prepared_frames(max_width)
         with _save_status(f"Encoding {len(frames)} frames -> {out.name}...", enabled=show_progress):
             # H.264 yuv420p requires even width and height
-            even_frames: list[np.ndarray] = []
+            even_frames: list[Image.Image] = []
             for frame in frames:
-                w = frame.width - (frame.width % 2)
-                h = frame.height - (frame.height % 2)
-                if w != frame.width or h != frame.height:
-                    frame = frame.crop((0, 0, w, h))
-                even_frames.append(np.asarray(frame, dtype=np.uint8))
+                rgb = frame.convert("RGB")
+                w = rgb.width - (rgb.width % 2)
+                h = rgb.height - (rgb.height % 2)
+                if w != rgb.width or h != rgb.height:
+                    rgb = rgb.crop((0, 0, w, h))
+                even_frames.append(rgb)
 
-            iio.imwrite(out, even_frames, fps=fps)
+            ffmpeg_bin = shutil.which("ffmpeg")
+            if ffmpeg_bin:
+                width, height = even_frames[0].size
+                raw_bytes = b"".join(f.tobytes() for f in even_frames)
+                subprocess.run(
+                    [
+                        ffmpeg_bin,
+                        "-y",
+                        "-f",
+                        "rawvideo",
+                        "-vcodec",
+                        "rawvideo",
+                        "-s",
+                        f"{width}x{height}",
+                        "-pix_fmt",
+                        "rgb24",
+                        "-r",
+                        str(fps),
+                        "-i",
+                        "-",
+                        "-c:v",
+                        "libx264",
+                        "-pix_fmt",
+                        "yuv420p",
+                        "-crf",
+                        str(crf),
+                        str(out),
+                    ],
+                    input=raw_bytes,
+                    check=True,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            else:
+                import imageio.v3 as iio
+
+                iio.imwrite(out, [np.asarray(f, dtype=np.uint8) for f in even_frames], fps=fps)
         return out
