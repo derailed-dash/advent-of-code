@@ -79,7 +79,7 @@ def test_frame_recorder_saves_gif_and_webp(tmp_path: Path) -> None:
     assert len(recorder) == 3
 
     gif_path = recorder.save_gif(tmp_path / "out" / "anim.gif", fps=8, max_width=80)
-    webp_path = recorder.save_webp(tmp_path / "out" / "anim.webp", fps=8, max_width=80)
+    webp_path = recorder.save_webp(tmp_path / "out" / "anim.webp", fps=8, max_width=80, show_progress=True)
 
     assert gif_path.exists() and gif_path.stat().st_size > 0
     assert webp_path.exists() and webp_path.stat().st_size > 0

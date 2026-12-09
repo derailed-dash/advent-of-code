@@ -36,13 +36,17 @@ tags:
   - [Changing Dimensions](#changing-dimensions)
   - [Flattening](#flattening)
   - [Transposing](#transposing)
+  - [Rotating and Flipping](#rotating-and-flipping)
+  - [Padding Grids (`np.pad`)](#padding-grids-np_pad)
 - [Basic Mathematical Operations](#basic-mathematical-operations)
   - [On One Array](#on-one-array)
-  - [Between Two Arrays](#between-two-arrays)
+  - [Between Two Arrays (and Broadcasting)](#between-two-arrays-and-broadcasting)
 - [Unary Operations (Including Statistical)](#unary-operations-including-statistical)
 - [Indexing and Slicing](#indexing-and-slicing)
   - [Indexing and Slicing with One Dimension](#indexing-and-slicing-with-one-dimension)
   - [Indexing and Slicing with Multiple Dimensions](#indexing-and-slicing-with-multiple-dimensions)
+  - [Why NumPy Uses `(row, col)` — i.e. `(y, x)`](#why-numpy-uses-row-col--ie-y-x)
+  - [Boolean Masks, Filtering, and `np.argwhere`](#boolean-masks-filtering-and-npargwhere)
   - [Using Index Arrays](#using-index-arrays)
 - [Iterating](#iterating)
 - [Rolling](#rolling)
@@ -259,8 +263,11 @@ It's important to note that when using `linspace()`, the second parameter is _in
 
 ### With Random Numbers
 
+In modern NumPy, create a random number generator via `np.random.default_rng()` (which replaces the older global `np.random.rand` functions and supports reproducible seeds like `default_rng(42)`):
+
 ```python
-my_array = np.random.rand(2,4)
+rng = np.random.default_rng(42)
+my_array = rng.random((2, 4))  # Uniform floats in [0.0, 1.0)
 ```
 
 ```text
@@ -421,6 +428,8 @@ Data:
 
 ### Transposing
 
+Transposing (`my_array.T`) swaps rows and columns — turning a `(2, 3)` array into a `(3, 2)` array. It returns a zero-copy **view** on the underlying data:
+
 ```python
 my_array = np.asarray([[2,3,4],
                       [5,6,7]])
@@ -435,6 +444,31 @@ Transposed:
 [[2 5]
  [3 6]
  [4 7]]
+```
+
+### Rotating and Flipping
+
+NumPy gives you built-in 2D grid orientation helpers:
+- `np.rot90(arr, k=1)` rotates `90°` **counter-clockwise** `k` times (`k=-1` rotates `90°` clockwise).
+- `np.fliplr(arr)` mirrors left-to-right (reverses columns); `np.flipud(arr)` mirrors upside-down (reverses rows).
+
+Together, `np.fliplr` + 4 calls to `np.rot90` generate all 8 symmetries of a square grid — see [2D Rotations, Reflections, and Translations](/python/grid_transforms) for full NumPy and pure-Python examples.
+
+### Padding Grids (`np.pad`)
+
+In AoC 2D grid puzzles and cellular automata, checking orthogonal neighbours near the edges normally requires repetitive bounds checks (`0 <= x < w`). `np.pad()` wraps a constant border around the entire grid in one line so every interior cell is guaranteed to have all its neighbours in bounds:
+
+```python
+grid = np.array([[1, 2], [3, 4]])
+padded = np.pad(grid, pad_width=1, mode="constant", constant_values=0)
+print(padded)
+```
+
+```text
+[[0 0 0 0]
+ [0 1 2 0]
+ [0 3 4 0]
+ [0 0 0 0]]
 ```
 
 ## Basic Mathematical Operations
@@ -467,9 +501,11 @@ times_two:
  [40 50 60 60 60]]
 ```
 
-### Between Two Arrays
+### Between Two Arrays (and Broadcasting)
 
-We can perform basic arithmetic between two arrays of the same shape. The mathematical operations are performed between elements in the identical positions of the two arrays.
+We can perform basic arithmetic between two arrays of the same shape — operations apply element-by-element at matching positions.
+
+Even better, NumPy supports **broadcasting**: if one array is smaller (for example, a 1D row vector of length `2` added to a `2 × 2` array), NumPy automatically stretches the smaller array across the matching dimension without copying memory (e.g. `two + np.array([1, 2])` adds `1` to column 0 and `2` to column 1 across every row).
 
 ```python
 one = np.asarray([[1, 2],
@@ -505,6 +541,13 @@ two/one:
 ```
 
 ## Unary Operations (Including Statistical)
+
+Reduction methods like `.sum()`, `.min()`, `.max()`, and `.mean()` aggregate across the whole array by default — or **collapse along a single axis** when you pass `axis=`:
+
+- **`axis=0`** collapses **down the rows** (`y`), producing one result **per column**.
+- **`axis=1`** collapses **across the columns** (`x`), producing one result **per row**.
+
+*(Memory trick: whichever axis number you pass is the dimension that **disappears** from the output shape!)*
 
 ```python
 my_array = np.asarray([[5, 10, 15, 20, 5],
@@ -606,11 +649,100 @@ Accessing a 2D grid with [1:, 2:4]:
  [ 9  6]]
 ```
 
+### Why NumPy Uses `(row, col)` — i.e. `(y, x)`
+
+One of the most common sources of confusion when switching between Advent of Code `Point(x, y)` objects and 2D NumPy arrays is **why NumPy always puts `y` before `x`**.
+
+Think of a 2D NumPy array as a **list of rows** (outer dimension first, inner dimension second):
+- **Axis `0` (first index)** picks the **row** — which moves **vertically down the screen (`y`)**.
+- **Axis `1` (second index)** picks the **column** within that row — which moves **horizontally across the screen (`x`)**.
+
+| Concept | Cartesian / `ac.Point` | 2D NumPy `ndarray` |
+| :--- | :--- | :--- |
+| **Order** | `(x, y)` — horizontal first, vertical second | `(y, x)` — **row** first, **column** second |
+| **Dimensions** | `(width, height)` | `arr.shape == (height, width)` |
+| **Lookup** | `grid[Point(x, y)]` | `arr[y, x]` (equivalent to `arr[y][x]`) |
+| **Search results (`argwhere`)** | `Point(x, y)` | `[[y, x], ...]` |
+
+So whenever you pull `(y, x)` out of a NumPy function like `np.argwhere`, unpack it as `y, x = ...` first and then swap to `ac.Point(int(x), int(y))`!
+
+![NumPy axis=0 (row/y) vs axis=1 (col/x) and 2D slice two[1:, 2:4]](/assets/images/python-numpy-axes-and-slicing.png){:.no-mat}
+
+### Boolean Masks, Filtering, and `np.argwhere`
+
+Before using `np.argwhere`, it helps to understand **boolean masks** — one of NumPy's superpowers.
+
+When you compare an entire NumPy array to a value (e.g. `arr == 6`), NumPy doesn't return a single `True` or `False` — it returns a **boolean mask array of the exact same shape**, with `True` wherever the condition holds and `False` everywhere else:
+
+```python
+import numpy as np
+
+grid = np.array([
+    [4, 9, 2],
+    [1, 6, 5],
+    [3, 8, 7],
+])
+
+mask = (grid == 6)
+print(mask)
+```
+
+```text
+[[False False False]
+ [False  True False]
+ [False False False]]
+```
+
+#### Filtering & Conditional Updates with Masks (`arr[mask]`, `np.where`, `np.clip`)
+
+Once you have a boolean mask, you can filter values, update matching cells in place, or run a vectorised `if/else` across the whole array with zero Python loops:
+
+```python
+# Extract all even numbers into a 1D array
+evens = grid[grid % 2 == 0]                # [4, 2, 6, 8]
+
+# Update matching cells in place (e.g. clamp negatives to 0)
+clamped = grid.copy()
+clamped[clamped < 5] = 0                   # Replace values < 5 with 0
+# Or even cleaner for min/max clamping:
+clamped = np.clip(grid, 3, 7)              # Clamp every cell into [3, 7]
+
+# Vectorised if/else: np.where(condition, value_if_true, value_if_false)
+labels = np.where(grid % 2 == 0, "even", "odd")
+```
+
+#### Finding Coordinates with `np.argwhere`
+
+Now **`np.argwhere(condition)`** takes any boolean mask (or array) and returns a **2D array of `[row, col]` (i.e. `[y, x]`) coordinates** for every `True` (non-zero) entry:
+
+```python
+# Every match is returned as a [y, x] row inside a 2D array of shape (num_matches, 2)
+matches = np.argwhere(grid == 6)
+print(matches)           # [[1 1]]
+
+# When you know there is a unique match, index [0] to unpack y and x:
+y, x = np.argwhere(grid == 6)[0]
+print(f"x={int(x)}, y={int(y)}")  # x=1, y=1
+
+# Multiple matches work the same way:
+even_coords = np.argwhere(grid % 2 == 0)
+print(even_coords)       # [[0 0], [0 2], [1 1], [2 1]]
+```
+
+![Pipeline showing numeric grid -> boolean mask (grid % 2 == 0) -> np.argwhere [y, x] coordinate array](/assets/images/python-numpy-boolean-mask-argwhere.png){:.no-mat}
+
+**Three quick gotchas to remember:**
+1. **Always index `[0]` for a single match:** `np.argwhere(grid == 6)` has shape `(1, 2)` (`[[1, 1]]`), so `y, x = np.argwhere(grid == 6)` raises `ValueError: not enough values to unpack (expected 2, got 1)` — add `[0]`!
+2. **Indices come back as `np.int64`:** wrap with `int(x), int(y)` if you're placing them into a dataclass like `ac.Point` or serialising to JSON.
+3. **`np.argwhere` vs `np.nonzero` / `np.where`:** `np.argwhere(cond)` returns a list of `[y, x]` pairs (ideal for iterating or unpacking a single point), whereas `ys, xs = np.nonzero(cond)` (or `np.where(cond)`) returns two separate 1D coordinate arrays (ideal for vectorised indexing or passing directly to `ax.scatter(xs, ys)`).
+
+*(See [2026 Day 6: Obscured Airfield](/2026/6) and [2D Rotations, Reflections & Translations](/python/grid_transforms) for a full AoC example pairing `np.argwhere` with `np.rot90` and `np.fliplr`.)*
+
 ### Using Index Arrays
 
-As we've seen, we can index an n-dimensional array like this: `my_array[x, y, z]`.
+As we've seen, we can index an n-dimensional array like this: `my_array[i, j, k]`.
 
-However, if we pass in an array of indices we can retrieve arbitrary elements from each dimension.  For example, with a one dimensional array, we can pass in an index array [x, y, z], like this: `my_array[[x, y, z]]`:
+However, if we pass in an array of indices we can retrieve arbitrary elements from each dimension. For example, with a one-dimensional array, we can pass in an index array `[i, j, k]`, like this: `my_array[[i, j, k]]`:
 
 ```python
 three = (np.arange(10)**2)+1  # square numbers plus 1
@@ -791,7 +923,7 @@ print("\nFlattening row-wise and iterating over all:")
 for item in two.flatten():
     print(item)
     
-print("Or iterating over all, without creating a flatted array first:")
+print("Or iterating over all, without creating a flattened array first:")
 for item in np.nditer(two):
     print(item)
 
@@ -799,7 +931,7 @@ print("\nFlattening column-wise and iterating over all:")
 for item in two.flatten(order="F"):
     print(item)
     
-print("Or iterating over all, without creating a flatted array first:")
+print("Or iterating over all, without creating a flattened array first:")
 for item in np.nditer(two, order="F"):
     print(item)
 ```
@@ -908,7 +1040,9 @@ Or iterating over all, without creating a flatted array first:
 
 ## Rolling
 
-The `roll()` method allows us to move elements off the end of the array, and insert them at the beginning.  We can roll an arbitrary number of items. 
+The `roll()` method allows us to move elements off the end of the array, and insert them at the beginning.  We can roll an arbitrary number of items.
+
+![Animated np.roll showing circular shifts along axis=1 (right-to-left) and axis=0 (bottom-to-top)](/assets/images/python-numpy-roll.webp){:style="width:520px"}
 
 ```python
 import numpy as np
@@ -970,14 +1104,14 @@ Conversely, `array.copy()` creates an independent copy of the underlying data bu
 
 ### Finding the Difference Between Elements
 
-This example creates a one dimensional array of integers. We then use slicing to create show two new arrays:
+This example creates a one-dimensional array of integers. We then use slicing to create two new arrays:
 
 1. An array starting from the second item, to the end.
 1. An array starting from the first item, to the penultimate.
 
 Thus, each item in the first array is n+1, relative to n in the second array.
 
-We can thus determine the differences between each n and n+1, by subtracing the second array from the first.
+We can thus determine the differences between each n and n+1, by subtracting the second array from the first.
 
 ```python
 my_array = np.asarray([1,2,4,7,11,16])

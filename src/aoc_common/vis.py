@@ -16,6 +16,7 @@ Typical usage::
 """
 
 from collections.abc import Mapping, Sequence
+from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -31,6 +32,15 @@ if TYPE_CHECKING:
 RGB = tuple[int, int, int]
 Colour = RGB | str
 DEFAULT_BG: RGB = (15, 23, 42)  # Midnight slate fallback
+
+
+def _save_status(message: str, *, enabled: bool) -> AbstractContextManager[Any]:
+    """Return a Rich stderr spinner context when ``enabled`` is True, else a no-op context."""
+    if not enabled:
+        return nullcontext()
+    from rich.console import Console
+
+    return Console(stderr=True).status(message)
 
 
 def _to_rgb(colour: Colour) -> RGB:
@@ -192,10 +202,12 @@ class FrameRecorder:
         loop: int = 0,
         colors: int = 64,
         max_width: int | None = 800,
+        show_progress: bool = False,
     ) -> Path:
         """Save frames as a palette-optimised animated GIF.
 
         Best for short, low-colour diagrams and pixel-grid animations (<= 60 frames).
+        Set ``show_progress=True`` to display a Rich stderr spinner while encoding.
         """
         if fps <= 0:
             raise ValueError(f"fps must be > 0, got {fps}")
@@ -203,16 +215,17 @@ class FrameRecorder:
         out.parent.mkdir(parents=True, exist_ok=True)
 
         frames = self._prepared_frames(max_width)
-        pal_frames = [frame.convert("P", palette=Image.Palette.ADAPTIVE, colors=colors) for frame in frames]
         duration_ms = max(20, round(1000 / fps))
-        pal_frames[0].save(
-            out,
-            save_all=True,
-            append_images=pal_frames[1:],
-            duration=duration_ms,
-            loop=loop,
-            optimize=True,
-        )
+        with _save_status(f"Encoding {len(frames)} frames -> {out.name}...", enabled=show_progress):
+            pal_frames = [frame.convert("P", palette=Image.Palette.ADAPTIVE, colors=colors) for frame in frames]
+            pal_frames[0].save(
+                out,
+                save_all=True,
+                append_images=pal_frames[1:],
+                duration=duration_ms,
+                loop=loop,
+                optimize=True,
+            )
         return out
 
     def save_webp(
@@ -224,8 +237,12 @@ class FrameRecorder:
         quality: int = 80,
         lossless: bool = False,
         max_width: int | None = 800,
+        show_progress: bool = False,
     ) -> Path:
-        """Save frames as an animated WebP (full 24-bit colour, typically 5-10x smaller than GIF)."""
+        """Save frames as an animated WebP (full 24-bit colour, typically 5-10x smaller than GIF).
+
+        Set ``show_progress=True`` to display a Rich stderr spinner while encoding.
+        """
         if fps <= 0:
             raise ValueError(f"fps must be > 0, got {fps}")
         out = Path(path)
@@ -233,17 +250,18 @@ class FrameRecorder:
 
         frames = self._prepared_frames(max_width)
         duration_ms = max(20, round(1000 / fps))
-        frames[0].save(
-            out,
-            format="WEBP",
-            save_all=True,
-            append_images=frames[1:],
-            duration=duration_ms,
-            loop=loop,
-            quality=quality,
-            lossless=lossless,
-            method=6,
-        )
+        with _save_status(f"Encoding {len(frames)} frames -> {out.name}...", enabled=show_progress):
+            frames[0].save(
+                out,
+                format="WEBP",
+                save_all=True,
+                append_images=frames[1:],
+                duration=duration_ms,
+                loop=loop,
+                quality=quality,
+                lossless=lossless,
+                method=6,
+            )
         return out
 
     def save_mp4(
@@ -252,10 +270,12 @@ class FrameRecorder:
         *,
         fps: int = 24,
         max_width: int | None = 800,
+        show_progress: bool = False,
     ) -> Path:
         """Save frames as an H.264 MP4 video via ``imageio.v3`` (requires ``ffmpeg``).
 
         Best for long (> 100 frames) or high-colour 3D animations.
+        Set ``show_progress=True`` to display a Rich stderr spinner while encoding.
         """
         if fps <= 0:
             raise ValueError(f"fps must be > 0, got {fps}")
@@ -265,14 +285,15 @@ class FrameRecorder:
         out.parent.mkdir(parents=True, exist_ok=True)
 
         frames = self._prepared_frames(max_width)
-        # H.264 yuv420p requires even width and height
-        even_frames: list[np.ndarray] = []
-        for frame in frames:
-            w = frame.width - (frame.width % 2)
-            h = frame.height - (frame.height % 2)
-            if w != frame.width or h != frame.height:
-                frame = frame.crop((0, 0, w, h))
-            even_frames.append(np.asarray(frame, dtype=np.uint8))
+        with _save_status(f"Encoding {len(frames)} frames -> {out.name}...", enabled=show_progress):
+            # H.264 yuv420p requires even width and height
+            even_frames: list[np.ndarray] = []
+            for frame in frames:
+                w = frame.width - (frame.width % 2)
+                h = frame.height - (frame.height % 2)
+                if w != frame.width or h != frame.height:
+                    frame = frame.crop((0, 0, w, h))
+                even_frames.append(np.asarray(frame, dtype=np.uint8))
 
-        iio.imwrite(out, even_frames, fps=fps)
+            iio.imwrite(out, even_frames, fps=fps)
         return out

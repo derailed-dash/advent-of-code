@@ -15,9 +15,11 @@ Part 1:
     optional ``aoc_common.vis.FrameRecorder`` animation (``VISUALISE = True``).
 
 Part 2:
-    (In progress) Reconstruct the 2D grid via :func:`unfold_grid`, align it to
-    the three anchor light coordinates using rotation/reflection and
-    translation, and locate the coordinates of light ``2026``.
+    Reconstruct the 2D grid via :func:`unfold_grid`, test all 8 orthogonal
+    orientations (``np.fliplr`` + ``np.rot90``) to match the relative vectors
+    between anchor lights ``1``, ``2``, and ``3``, compute the airfield
+    translation shift, and return the ``x,y`` coordinates of the target light
+    (``2026`` on real input; ``7`` on the ``3 x 3`` sample).
 """
 
 import logging
@@ -28,6 +30,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from rich.progress import track
 
 import aoc_common.aoc_commons as ac  # General AoC utils
 import aoc_common.vis as vis
@@ -35,7 +38,7 @@ import aoc_common.vis as vis
 # Set these to the current puzzle (updated automatically by scripts/create_year.sh and `aoc new-year`)
 YEAR: int = 2026
 DAY: int = 6
-VISUALISE: bool = True  # Set True to export the Part 1 onion-peeling WebP to output/
+VISUALISE: bool = False  # Set True to export the Part 1 onion-peeling WebP to output/
 
 locations = ac.get_aoc_locations(YEAR, DAY, __file__)
 logger = logging.getLogger(locations.script_name)
@@ -50,8 +53,15 @@ PART1_SAMPLES: list[ac.SampleInput] = [
     (locations.input_dir / "sample_input_part_1.txt", 6),
 ]
 PART2_SAMPLES: list[ac.SampleInput] = [
-    (locations.input_dir / "sample_input_part_1.txt", None),  # or sample_input_part_2.txt if Part 2 differs
+    (locations.input_dir / "sample_input_part_1.txt", "12,22"),
 ]
+
+# Part 2 anchor coordinates (light_id -> target Point) and target light ID
+SAMPLE_ANCHORS: dict[int, ac.Point] = {1: ac.Point(11, 20), 2: ac.Point(10, 22), 3: ac.Point(12, 20)}
+SAMPLE_TARGET_ID: int = 7
+
+REAL_ANCHORS: dict[int, ac.Point] = {1: ac.Point(47, 30), 2: ac.Point(29, 59), 3: ac.Point(56, 35)}
+REAL_TARGET_ID: int = 2026
 
 
 def parse_input(raw: str) -> defaultdict[int, set[int]]:
@@ -157,7 +167,11 @@ def peel_rings(data: defaultdict[int, set[int]]) -> list[set[int]]:
     return rings
 
 
-def visualise_part1(data: defaultdict[int, set[int]], output_path: Path, rings: list) -> Path:
+def visualise_part1(
+    data: defaultdict[int, set[int]],
+    output_path: Path,
+    rings: list[set[int]] | None = None,
+) -> Path:
     """Animate Part 1's concentric onion-peeling rings converging on the centre light.
 
     Unfolds the graph with :func:`unfold_grid`, colours each peeled ring from
@@ -165,36 +179,47 @@ def visualise_part1(data: defaultdict[int, set[int]], output_path: Path, rings: 
     light in gold, and exports a crisp animated WebP via
     :class:`aoc_common.vis.FrameRecorder`.
     """
-    grid_ids = unfold_grid(data)
-    rings = rings if rings is not None else peel_rings(data) 
+    grid_ids = unfold_grid(data)  # Get the 2D grid of light IDs
+    rings = rings if rings is not None else peel_rings(data)
     size = len(grid_ids)
+
+    # Create a dict of light IDs mapped to coords
     pos_by_id = {light: (x, y) for y, row in enumerate(grid_ids) for x, light in enumerate(row)}
 
-    # Palette: 0 = unpeeled dark slate, 1..k-1 = plasma gradient, k = bright gold centre
-    cmap = plt.get_cmap("plasma")
-    num_rings = len(rings)
-    palette: list[tuple[int, int, int]] = [(15, 23, 42)]
-    for i in range(max(1, num_rings - 1)):
-        r, g, b, _ = cmap(0.15 + 0.72 * (i / max(1, num_rings - 2)))
-        palette.append((int(r * 255), int(g * 255), int(b * 255)))
-    palette.append((250, 204, 21))  # Gold highlight for the single middle light
+    # Use Matplotlib's colormap ("cmap") registry as a convenient gradient
+    # cmap is a function mapping a float in 0.0..1.0 to an (r, g, b, alpha) colour in 0.0..1.0
+    cmap = plt.get_cmap("plasma") # uniform purple -> magenta -> orange -> yellow gradient
+    # Sample evenly across 0.15..0.87 (skipping near-black start and saving bright yellow for the centre)
+    ring_colours: list[vis.RGB] = [
+        (int(r * 255), int(g * 255), int(b * 255))
+        for r, g, b, _ in (cmap(float(t)) for t in np.linspace(0.15, 0.87, max(1, len(rings) - 1)))
+    ]
+    # Lookup table: 0 = unpeeled dark slate, 1..k-1 = ring gradient, k = gold middle light
+    palette: list[vis.Colour] = ["#0F172A", *ring_colours, "gold"]
 
+    # 2D integer canvas matching the grid: every cell starts at 0 (unpeeled dark slate)
     canvas = np.zeros((size, size), dtype=np.int32)
-    scale = max(6, 420 // size)  # Target ~420 px wide with crisp NEAREST pixel scaling
+    # Pick an integer pixel size per light targeting ~420 px overall 
+    scale = max(6, 420 // size) # 6 px minimum floor so cells stay visible)
+
+    # FrameRecorder buffers PIL frames in memory and encodes them straight to animated WebP/GIF/MP4
     recorder = vis.FrameRecorder()
+    # Frame 0: blank dark-slate canvas before any rings have peeled
     recorder.add_grid(canvas, palette, scale=scale)
 
-    for idx, ring in enumerate(rings, start=1):
+    # Paint each peeled ring (index 1 = outer rim .. index len(rings) = gold centre) and snapshot a frame
+    for idx, ring in enumerate(track(rings, description="Rendering rings..."), start=1):
         for light in ring:
             x, y = pos_by_id[light]
-            canvas[y, x] = idx
+            canvas[y, x] = idx  # NumPy indexes rows first: [y, x]
         recorder.add_grid(canvas, palette, scale=scale)
 
-    # Hold the final frame briefly so the gold centre light stands out before looping
+    # Repeat the final frame 10 times (~1.25 s at 8 fps) so the gold centre stands out before looping
     for _ in range(10):
         recorder.add_grid(canvas, palette, scale=scale)
 
-    saved = recorder.save_webp(output_path, fps=8, quality=85)
+    # Encode all buffered frames into a compact looping animated WebP (no ffmpeg needed)
+    saved = recorder.save_webp(output_path, fps=8, quality=85, show_progress=True)
     logger.info("Saved Part 1 onion-peeling animation -> %s (%d frames)", saved, len(recorder))
     return saved
 
@@ -211,9 +236,54 @@ def part1(data: defaultdict[int, set[int]]) -> int | str | None:
     return middle
 
 
+def find_point_for_light(grid_arr: np.ndarray, light_id: int) -> ac.Point:
+    y, x = np.argwhere(grid_arr == light_id)[0]
+    return ac.Point(int(x), int(y))
+
 def part2(data: defaultdict[int, set[int]]) -> int | str | None:
-    """Solve Part 2 and return the answer (or ``None`` while unimplemented)."""
-    return None
+    """Solve Part 2: orient and translate the unfolded grid to return ``x,y`` for the target light.
+
+    Tries all 8 symmetries (original and horizontal mirror, each
+    rotated 0/90/180/270 degrees) until the vectors from anchor light ``1`` to
+    lights ``2`` and ``3`` match the airfield anchor coordinates, then shifts
+    the target light's local position into airfield coordinates.
+    """
+
+    # Each anchor is a dict of [id, Point]
+    if REAL_TARGET_ID in data:
+        anchors, target_id = REAL_ANCHORS, REAL_TARGET_ID
+    else:
+        anchors, target_id = SAMPLE_ANCHORS, SAMPLE_TARGET_ID
+
+    # Get the vectors to get from anchor 1 to the other two anchors
+    delta_1_to_2 = anchors[2] - anchors[1]
+    delta_1_to_3 = anchors[3] - anchors[1]
+
+    grid = unfold_grid(data) # 2d grid of IDs
+
+    # Convert to NumPy array since it has functions for flipping and rotation
+    arr = np.array(grid)
+    for base in (arr, np.fliplr(arr)): # original and mirror
+        for k in range(4): # 4 rotations per flip
+            arr_config = np.rot90(base, k)
+
+            # locate where these anchor IDs live in our config
+            points_for_ids: dict[int, ac.Point] = {} 
+            for light_id in anchors:
+                points_for_ids[light_id] = find_point_for_light(arr_config, light_id)
+
+            # Check if the vectors between these points match the vectors of our anchors
+            if ((points_for_ids[2] - points_for_ids[1] == delta_1_to_2) and
+                    (points_for_ids[3] - points_for_ids[1] == delta_1_to_3)):
+
+                # If they do, then find the delta between our ID 1 and anchor ID 1
+                shift = anchors[1] - points_for_ids[1]
+
+                # And add this delta to the location of the target ID
+                target_locn = find_point_for_light(arr_config, target_id) + shift
+                return f"{target_locn.x},{target_locn.y}"
+
+    raise ValueError("No orientation matched the anchor coordinates.")
 
 
 def main(argv: Sequence[str] | None = None) -> int:

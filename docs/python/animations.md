@@ -22,6 +22,7 @@ tags:
 - [Fast Grid & Figure Animations with `aoc_common.vis.FrameRecorder`](#fast-grid--figure-animations-with-aoc_commonvisframerecorder)
   - [Example 1: 2D BFS Flood-Fill Grid Animation (No Matplotlib Needed)](#example-1-2d-bfs-flood-fill-grid-animation-no-matplotlib-needed)
   - [Example 2: Capturing Matplotlib Figures into `FrameRecorder`](#example-2-capturing-matplotlib-figures-into-framerecorder)
+  - [Example 3: Colour-Mapped Ring Animation (`cmap` LUT + `show_progress=True`)](#example-3-colour-mapped-ring-animation-cmap-lut--show_progresstrue)
 - [Legacy vs Modern AoC Animation Case Studies](#legacy-vs-modern-aoc-animation-case-studies)
   - [2D Hexagons Animation (Legacy Per-Frame PNGs vs `FrameRecorder`)](#2d-hexagons-animation-legacy-per-frame-pngs-vs-framerecorder)
   - [2D Migration Animation (Legacy Scatter/`BytesIO` vs `add_grid`)](#2d-migration-animation-legacy-scatterbytesio-vs-add_grid)
@@ -113,6 +114,56 @@ recorder.save_webp("output/sim.webp", fps=10, quality=80)
 For a real AoC example of this grid-simulation animation pattern, see [2025 Day 4](/2025/4):
 
 ![Day 4 GIF]({{'/assets/media/2025_d04_vis.gif' | relative_url }})
+
+### Example 3: Colour-Mapped Ring Animation (`cmap` LUT + `show_progress=True`)
+
+Taken from [2026 Day 6: Obscured Airfield](/2026/6) ([`d06.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2026/d06/d06.py){:target="_blank"}), this reference pattern shows how to render a smooth multi-step gradient on a discrete grid **without** creating a Matplotlib figure:
+
+- We borrow `plt.get_cmap("plasma")` + `np.linspace(...)` purely to generate a smooth list of RGB colours for our lookup table (`palette`), mixing hex strings (`"#0F172A"`), RGB tuples, and CSS3 names (`"gold"`).
+- `vis.FrameRecorder.add_grid()` paints the integer `canvas` directly via NumPy + Pillow (~50× faster than Matplotlib figure rendering).
+- Passing `show_progress=True` displays a Rich stderr spinner while encoding the WebP (silent by default so unit tests and `--json` runs stay clean).
+
+```python
+from pathlib import Path
+import matplotlib.pyplot as plt
+import numpy as np
+from rich.progress import track
+import aoc_common.vis as vis
+
+
+def visualise_rings(grid_ids: list[list[int]], rings: list[set[int]], output_path: Path) -> Path:
+    size = len(grid_ids)
+    pos_by_id = {light: (x, y) for y, row in enumerate(grid_ids) for x, light in enumerate(row)}
+
+    # Borrow Matplotlib's colormap registry purely as a gradient generator (no figure created)
+    cmap = plt.get_cmap("plasma")
+    ring_colours: list[vis.RGB] = [
+        (int(r * 255), int(g * 255), int(b * 255))
+        for r, g, b, _ in (cmap(float(t)) for t in np.linspace(0.15, 0.87, max(1, len(rings) - 1)))
+    ]
+    # LUT: 0 = unpeeled dark slate, 1..k-1 = ring gradient, k = gold middle light
+    palette: list[vis.Colour] = ["#0F172A", *ring_colours, "gold"]
+
+    canvas = np.zeros((size, size), dtype=np.int32)
+    scale = max(6, 420 // size)  # Target ~420 px wide with a 6 px minimum cell floor
+
+    recorder = vis.FrameRecorder()
+    recorder.add_grid(canvas, palette, scale=scale)  # Blank frame 0
+    for idx, ring in enumerate(track(rings, description="Rendering rings..."), start=1):
+        for light in ring:
+            x, y = pos_by_id[light]
+            canvas[y, x] = idx  # NumPy indexes rows first: [y, x]
+        recorder.add_grid(canvas, palette, scale=scale)
+
+    for _ in range(10):  # Brief hold on final frame before looping
+        recorder.add_grid(canvas, palette, scale=scale)
+
+    return recorder.save_webp(output_path, fps=8, quality=85, show_progress=True)
+```
+
+That 32-frame `410 × 410` animated WebP weighs just **14 KB**:
+
+![Animated concentric onion-peeling rings from 2026 Day 6](/assets/images/2026-06-onion-peel.webp){:style="width:380px"}
 
 ## Legacy vs Modern AoC Animation Case Studies
 

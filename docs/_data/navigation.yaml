@@ -125,6 +125,9 @@ pages:
   - name: Grid Geometry — Shoelace Formula and Pick's Theorem
     link: /python/grid_geometry
     category: "Maths & Geometry"
+  - name: 2D Rotations, Reflections, and Translations
+    link: /python/grid_transforms
+    category: "Maths & Geometry"
   - name: Cellular Automata and Sparse Grids
     link: /python/cellular_automata
     category: "Algorithms & AoC Patterns"
@@ -570,3 +573,6 @@ pages:
   - name: 5
     link: /2026/5
     problem: "Rhythmic Factory"
+  - name: 6
+    link: /2026/6
+    problem: "Obscured Airfield"
