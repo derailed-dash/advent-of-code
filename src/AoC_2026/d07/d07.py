@@ -47,7 +47,7 @@ logger = logging.getLogger(locations.script_name)
 #                    Leave as None while scaffolding — entries with None are skipped rather
 #                    than failing. Replace None with the puzzle's example answer once known.
 PART1_SAMPLES: list[ac.SampleInput] = [
-    (locations.input_dir / "sample_input_part_1.txt", None),  # e.g. (..., 142) or ("inline\nsample", 142)
+    (locations.input_dir / "sample_input_part_1.txt", "10185,13797"),
 ]
 PART2_SAMPLES: list[ac.SampleInput] = [
     (locations.input_dir / "sample_input_part_1.txt", None),  # or sample_input_part_2.txt if Part 2 differs
