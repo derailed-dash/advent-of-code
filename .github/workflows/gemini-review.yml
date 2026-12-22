@@ -5,7 +5,7 @@ on:
     branches:
       - master
       - main
-    types: [opened, synchronize, reopened]
+    types: [opened, ready_for_review, reopened]
     paths-ignore:
       - 'src/AoC_201*/**'
       - 'src/AoC_202[0-5]/**'
