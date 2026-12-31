@@ -1,6 +1,6 @@
 ---
 title: Modern Python Ergonomics for AoC
-description: "Python 3.10 to 3.13+ idioms for cleaner puzzle code: structural pattern matching, PEP 695 generics, immutable state modelling, and underused stdlib gems."
+description: "Python 3.10+ idioms for cleaner puzzle code: structural pattern matching, PEP 695 generics, immutable state modelling, and underused stdlib gems."
 main_img:
   name: Modern Python Ergonomics for AoC
   link: /assets/images/pj_modern_python_hero.png
@@ -35,7 +35,7 @@ mathjax: false
 
 Halfway through a tough Advent of Code Part 2, bugs rarely come from exotic computer science — they come from sloppy boilerplate. A tangle of `if tokens[0] == ... elif len(tokens) == 3:` branches hides an inverted index. A mutable `[x, y]` coordinate gets passed into `@cache` or mutated in place inside a BFS frontier. Thirty lines of hand-rolled Kahn's algorithm introduce an off-by-one in-degree bug on a 10-line dependency parser.
 
-Modern Python (3.10 through 3.13+) eliminates whole categories of those paper cuts without external libraries. This page assumes you already know foundational OOP from [Classes and Objects](/python/classes) and core combinatorics from [Permutations, Combinations, Products and More](/python/perms_combos), and focuses instead on the ergonomics and underused standard library gems that make puzzle code shorter, safer, and far easier to debug.
+Modern Python (3.10+) eliminates whole categories of those paper cuts without external libraries. This page assumes you already know foundational OOP from [Classes and Objects](/python/classes) and core combinatorics from [Permutations, Combinations, Products and More](/python/perms_combos), and focuses instead on the ergonomics and underused standard library gems that make puzzle code shorter, safer, and far easier to debug.
 
 ## Structural Pattern Matching (`match` / `case`)
 
@@ -146,6 +146,8 @@ assert describe_gate(Gate("XOR", "y00", "x00")) == "Half-adder sum bit paired wi
 There is one subtle gotcha that catches almost everyone the first time they write `match` / `case`. A bare identifier like `case WIDTH:` is **always treated as a variable capture**, not a value comparison against an existing variable named `WIDTH`. Put `case WIDTH:` ahead of other branches and Python raises a `SyntaxError` (`name capture 'WIDTH' makes remaining patterns unreachable`); put it as your final branch and it silently overwrites `WIDTH` with whatever value was matched!
 
 Whenever you want `match` to compare against a named constant by **value**, qualify it with a dot — either a small namespace class (`Bounds.WIDTH`, as shown above) or an `Enum` member (`Direction.NORTH`). In Python's pattern grammar, a dotted name (`a.b`) is always a value lookup, never a capture target.
+
+*(If every branch shares the same function signature and you just want to map string keys like `"add"` or `"create"` to callables, a dictionary dispatch table is often shorter and easier to introspect — see [Dispatch Tables in Functions](/python/functions#dispatch-tables-command-pattern).)*
 
 ## PEP 695 Type Statements, Generics, and `typing.Self`
 

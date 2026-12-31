@@ -1,6 +1,6 @@
 ---
 title: Functions
-description: "Defining reusable functions, modern Python 3.13+ type hinting, tuple unpacking, in-place swapping, and lambda expressions in Advent of Code."
+description: "Defining reusable functions, modern Python 3.13+ type hinting, keyword-only parameters, closures, lambda expressions, and dispatch tables in Advent of Code."
 main_img:
   name: Functions
   link: /assets/images/functions.png
@@ -24,6 +24,8 @@ tags:
 - [Keyword-Only and Positional-Only Parameters](#keyword-only-and-positional-only-parameters)
 - [Fibonacci Example](#fibonacci-example)
 - [Lambda Functions](#lambda-functions)
+- [Passing Functions with `Callable`, Closures & Default Arguments](#passing-functions-with-callable-closures--default-arguments)
+- [Dispatch Tables (Command Pattern)](#dispatch-tables-command-pattern)
 - [Examples](#examples)
 
 ### Overview
@@ -229,6 +231,71 @@ def make_multiplier(factor: int, *, offset: int = 0) -> Button:
 Notice two handy Python features here:
 - **Keyword-only default arguments (`*, offset: int = 0`):** Everything after `*` must be passed by name, making call sites self-documenting.
 - **Factory functions prevent loop-closure bugs:** Creating `lambda`s directly inside a `for` loop binds the loop variable *late* (every lambda sees the final iteration's value). Returning the `lambda` from a small helper like `make_multiplier()` captures each value cleanly in its own scope.
+
+### Dispatch Tables (Command Pattern)
+
+Because functions are first-class objects, you can store them in a `dict` keyed by a string command or operator name instead of writing a long `if` / `elif` chain. This **dispatch table** pattern gives you `O(1)` lookup, a single source of truth for supported commands, and a safe alternative to `eval()` (see [Eval and Literal Eval](/python/eval)) or dynamic `__getattribute__` calls.
+
+In Advent of Code, it is especially clean whenever every branch shares the **same signature** — for example, mapping operator symbols to functions from the `operator` module (`{"+": operator.add, "*": operator.mul}`), or routing subcommands in a tiny utility script:
+
+```python
+import sys
+from collections.abc import Callable, Sequence
+
+
+def create_agent() -> None:
+    print("Creating agent...")
+
+
+def run_analysis() -> None:
+    print("Running analysis...")
+
+
+def cleanup() -> None:
+    print("Cleaning up...")
+
+
+COMMANDS: dict[str, Callable[[], None]] = {
+    "create": create_agent,
+    "run": run_analysis,
+    "cleanup": cleanup,
+}
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    command = args[0] if args else "create"
+    if (handler := COMMANDS.get(command)) is None:
+        print(
+            f"Unknown command {command!r}. Supported: {', '.join(COMMANDS)}",
+            file=sys.stderr,
+        )
+        return 1
+    handler()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+```
+
+A few details worth noticing in the modern Python `>=3.13` form:
+- **Type-annotated mapping (`dict[str, Callable[[], None]]`):** Keeps `pyright` happy and makes the required handler signature explicit.
+- **Testable `main(argv)` returning an exit code:** Accepting `argv: Sequence[str] | None = None` lets unit tests call `main(["run"])` directly without monkeypatching `sys.argv` or catching `SystemExit` — the same convention used in [Template v3](/python/my-aoc-template3).
+- **Walrus + `.get()` + `", ".join(COMMANDS)`:** Looks up the handler once and formats supported command names cleanly without `list(COMMANDS.keys())`.
+
+**Dispatch dict vs `match` / `case`:** Reach for a dispatch table when every handler shares the same signature and you want easy introspection or data-driven registration. Reach for structural pattern matching (`match` / `case`, covered in [Modern Python Ergonomics](/python/modern_python#structural-pattern-matching-match--case)) when branches unpack different arities, destructure sequences/objects, or need `if` guards.
+
+#### Choosing a CLI Argument-Parsing Approach
+
+For small internal scripts with a handful of fixed subcommands, a dispatch dict plus `sys.argv` is hard to beat. Once your script grows flags, typed options, or proper `--help` output, step up to a dedicated parser:
+
+| Option | Dependencies | Best For | Key Trade-offs |
+| :--- | :--- | :--- | :--- |
+| **Dispatch dict + `sys.argv`** | None (stdlib only) | Tiny throwaway or helper scripts with 2–5 fixed subcommands and no flags | Minimal boilerplate and instant readability; no built-in `--help`, option parsing, type coercion, or flag validation |
+| **`argparse`** | None (stdlib) | Production scripts and repo CLIs that must stay dependency-free (e.g. this repo's `uv run aoc` in [`cli.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/aoc_common/cli.py){:target="_blank"}) | Full flags, subparsers, automatic `--help`, and validation out of the box; noticeably more verbose than Typer or Click |
+| **`click`** | Third-party | Mature, extensible multi-command CLIs where decorator composition and plugins matter | Battle-tested ecosystem, clean testing helpers (`CliRunner`), great subcommand nesting; decorator-heavy and does not infer types from annotations alone |
+| **`typer`** | Third-party (built on `click`) | Modern developer tools when adding a dependency is acceptable and you already write type hints | Infers CLI options, validation, and `--help` directly from Python type annotations and docstrings, with minimal boilerplate and Rich integration; slightly heavier dependency tree than stdlib `argparse` |
 
 ### Examples
 
