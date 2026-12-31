@@ -29,6 +29,9 @@ pages:
   - name: Classes and Objects
     link: /python/classes
     category: "Core Python & Data Structures"
+  - name: Dataclasses and NamedTuples
+    link: /python/dataclasses
+    category: "Core Python & Data Structures"
   - name: Pydantic — Validation, Parsing & Schemas
     link: /python/pydantic
     category: "Core Python & Data Structures"
@@ -136,6 +139,9 @@ pages:
     category: "Algorithms & AoC Patterns"
   - name: Project Structure
     link: /python/project_structure
+    category: "Setup, Tooling & Workflow"
+  - name: Command-Line Arguments & Building CLIs
+    link: /python/cli_arguments
     category: "Setup, Tooling & Workflow"
   - name: Using Colours
     link: /python/colours

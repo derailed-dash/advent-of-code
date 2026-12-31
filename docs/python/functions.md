@@ -220,7 +220,7 @@ When a variable or class field holds a function, use `collections.abc.Callable[[
 - `Callable[[str, int], bool]` means *"takes a `str` and an `int`, returns a `bool`."*
 - `Callable[[], None]` means *"takes no arguments and returns nothing."*
 
-Here is a simple `Button` [`dataclass`](/python/classes#dataclass) (covered later in [Classes and Objects](/python/classes)) that stores an action function in its `apply` field:
+Here is a simple `Button` [`dataclass`](/python/dataclasses) (covered later in [Classes and Objects](/python/classes)) that stores an action function in its `apply` field:
 
 ```python
 from collections.abc import Callable
@@ -298,64 +298,76 @@ Two small details to notice:
 
 Because functions are first-class objects, you can store them in a [`dict`](https://docs.python.org/3/tutorial/datastructures.html#dictionaries){:target="_blank"} (a key–value mapping; see also [Dictionary Comprehensions](/python/comprehensions#dictionary-comprehension) and [Defaultdict](/python/defaultdict)) keyed by a string command or operator name instead of writing a long `if` / `elif` chain. This **dispatch table** pattern gives you `O(1)` lookup (constant-time — roughly instant regardless of how many commands exist), a single source of truth for supported commands, and a safe alternative to `eval()` (see [Eval and Literal Eval](/python/eval)) or dynamic `__getattribute__` calls (looking up method names by string at runtime; see [Virtual Machines](/python/virtual_machines)).
 
-In Advent of Code, it is especially clean whenever every branch shares the **same signature** — for example, mapping operator symbols to functions from the stdlib [`operator`](https://docs.python.org/3/library/operator.html){:target="_blank"} module (`{"+": operator.add, "*": operator.mul}`), or routing subcommands in a tiny utility script:
+In Advent of Code, it is especially clean whenever every branch shares the **same signature** — for example, mapping operator symbols to functions from the stdlib [`operator`](https://docs.python.org/3/library/operator.html){:target="_blank"} module (`{"+": operator.add, "*": operator.mul}`), or routing single-register CPU instructions like in [2015 Day 23](/2015/23):
 
 ```python
-import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 
-def create_agent() -> None:
-    print("Creating agent...")
 
-def run_analysis() -> None:
-    print("Running analysis...")
+def op_inc(regs: dict[str, int], reg: str) -> None:
+    regs[reg] += 1
 
-def cleanup() -> None:
-    print("Cleaning up...")
 
-COMMANDS: dict[str, Callable[[], None]] = {
-    "create": create_agent,
-    "run": run_analysis,
-    "cleanup": cleanup,
+def op_dec(regs: dict[str, int], reg: str) -> None:
+    regs[reg] -= 1
+
+
+def op_tpl(regs: dict[str, int], reg: str) -> None:
+    regs[reg] *= 3
+
+
+def op_hlf(regs: dict[str, int], reg: str) -> None:
+    regs[reg] //= 2
+
+
+OPCODES: dict[str, Callable[[dict[str, int], str], None]] = {
+    "inc": op_inc,
+    "dec": op_dec,
+    "tpl": op_tpl,
+    "hlf": op_hlf,
 }
 
-def main(argv: Sequence[str] | None = None) -> int:
-    args = sys.argv[1:] if argv is None else argv
-    command = args[0] if args else "create"
-    if (handler := COMMANDS.get(command)) is None:
-        print(
-            f"Unknown command {command!r}. Supported: {', '.join(COMMANDS)}",
-            file=sys.stderr,
-        )
-        return 1
-    handler()
-    return 0
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+def run_program(program: list[str]) -> dict[str, int]:
+    """Execute a small sequence of register instructions using a dispatch table."""
+    registers = {"a": 0, "b": 0}
+    for line in program:
+        opcode, reg = line.split()
+        if (handler := OPCODES.get(opcode)) is None:
+            raise ValueError(
+                f"Unknown opcode {opcode!r}. Supported: {', '.join(OPCODES)}"
+            )
+        handler(registers, reg)
+    return registers
+
+
+sample = ["inc a", "tpl a", "inc a", "hlf a"]
+print(run_program(sample))
+```
+
+Output:
+
+```text
+{'a': 2, 'b': 0}
 ```
 
 A few details worth noticing in the modern Python `>=3.13` form:
-- **Type-annotated mapping (`dict[str, Callable[[], None]]`):** Keeps `pyright` happy and makes the required handler signature explicit.
-- **Testable `main(argv)` returning an exit code:** Accepting `argv: Sequence[str] | None = None` lets [unit tests](/python/unit_test) call `main(["run"])` directly without monkeypatching `sys.argv` or catching `SystemExit` — the same convention used in [Template v3](/python/my-aoc-template3).
-- **Walrus (`:=`) + `.get()` + `", ".join(COMMANDS)`:** Assigns and checks the looked-up handler in one step (see [Small Daily Ergonomics](/python/modern_python#small-daily-ergonomics)) and formats supported command names cleanly without `list(COMMANDS.keys())`.
+- **Type-annotated mapping (`dict[str, Callable[[dict[str, int], str], None]]`):** Keeps `pyright` happy and makes the required handler signature explicit.
+- **Easy to extend:** Adding a new instruction is one small function plus one entry in `OPCODES` — you never touch the `run_program()` loop.
+- **Walrus (`:=`) + `.get()` + `", ".join(OPCODES)`:** Assigns and checks the looked-up handler in one step (see [Small Daily Ergonomics](/python/modern_python#small-daily-ergonomics)) and reports supported opcodes cleanly without `list(OPCODES.keys())`.
+
+*(When your CPU grows jump instructions or operands with different shapes — like `jie a, +4` alongside `inc a` — switch to `match` / `case` as shown in [Virtual Machines](/python/virtual_machines).)*
 
 **Dispatch dict vs `match` / `case`:** Reach for a dispatch table when every handler shares the same signature and you want easy introspection or data-driven registration. Reach for structural pattern matching (`match` / `case`, covered in [Modern Python Ergonomics](/python/modern_python#structural-pattern-matching-match--case)) when branches unpack different arities, destructure sequences/objects, or need `if` guards.
 
-#### Choosing a CLI Argument-Parsing Approach
+#### Beyond Puzzles: Using Dispatch Dicts for CLI Scripts
 
-For small internal scripts with a handful of fixed subcommands, a dispatch dict plus `sys.argv` is hard to beat. Once your script grows flags, typed options, or proper `--help` output, step up to a dedicated parser:
-
-| Option | Dependencies | Best For | Key Trade-offs |
-| :--- | :--- | :--- | :--- |
-| **Dispatch dict + `sys.argv`** | None (stdlib only) | Tiny throwaway or helper scripts with 2–5 fixed subcommands and no flags | Minimal boilerplate and instant readability; no built-in `--help`, option parsing, type coercion, or flag validation |
-| **`argparse`** | None (stdlib) | Production scripts and repo CLIs that must stay dependency-free (e.g. this repo's `uv run aoc` in [`cli.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/aoc_common/cli.py){:target="_blank"}) | Full flags, subparsers, automatic `--help`, and validation out of the box; noticeably more verbose than Typer or Click |
-| **`click`** | Third-party | Mature, extensible multi-command CLIs where decorator composition and plugins matter | Battle-tested ecosystem, clean testing helpers (`CliRunner`), great subcommand nesting; decorator-heavy and does not infer types from annotations alone |
-| **`typer`** | Third-party (built on `click`) | Modern developer tools when adding a dependency is acceptable and you already write type hints | Infers CLI options, validation, and `--help` directly from Python type annotations and docstrings, with minimal boilerplate and Rich integration; slightly heavier dependency tree than stdlib `argparse` |
+The exact same dispatch-dict pattern works neatly for tiny utility scripts with a handful of fixed subcommands (`COMMANDS[sys.argv[1]]()`). Once a script grows flags, typed options, or `--help`, step up to `argparse`, `click`, or `typer` — see the full side-by-side guide in [Command-Line Arguments & Building CLIs](/python/cli_arguments).
 
 ### Examples
 
 See:
 - [Lambda — 2015 Day 21](/2015/21)
+- [CPU opcode dispatch — 2015 Day 23](/2015/23)
 - [Lambda — 2021 Day 7](/2021/7)
 - [Callable, lambdas, and factory closures — 2026 Day 5](/2026/5)

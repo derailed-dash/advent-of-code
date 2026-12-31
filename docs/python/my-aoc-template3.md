@@ -15,6 +15,8 @@ tags:
     link: /python/colours
   - name: Unit Testing
     link: /python/unit_test
+  - name: CLI Arguments
+    link: /python/cli_arguments
 ---
 
 ## Page Contents

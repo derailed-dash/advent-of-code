@@ -15,8 +15,6 @@ tags:
     link: /python/modern_python
 ---
 
-> **Third-Party Reference Chapter:** `pydantic` is **not** currently a dependency in this repository's `pyproject.toml` (our puzzle utilities stick to stdlib `@dataclass` and `NamedTuple`). This page is included in the Python Journey as a practical reference for modern Python development — and to clarify *when* runtime validation earns its keep versus lightweight stdlib types.
-
 ### Page Contents
 
 - [What Is Pydantic?](#what-is-pydantic)
@@ -114,7 +112,7 @@ Key v2 ideas to know upfront:
 
 ## Comparison: `TypedDict` vs `NamedTuple` vs `dataclass` vs `BaseModel`
 
-This expands on the immutable state comparison in [Modern Python Ergonomics](/python/modern_python#immutable-state-modelling-tuple-vs-namedtuple-vs-frozen-dataclass) and [Classes and Objects](/python/classes#versus-namedtuple):
+This expands on the immutable state comparison in [Modern Python Ergonomics](/python/modern_python#immutable-state-modelling-tuple-vs-namedtuple-vs-frozen-dataclass) and [Dataclasses and NamedTuples](/python/dataclasses#versus-namedtuple):
 
 | Feature | `TypedDict` | `NamedTuple` | `@dataclass(frozen=True, slots=True)` | `pydantic.BaseModel` |
 | :--- | :--- | :--- | :--- | :--- |

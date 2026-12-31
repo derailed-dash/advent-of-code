@@ -27,13 +27,23 @@ Frequently we will need to import a package that is not part of the core Python 
 - _scipy_ — for applying mathematical, geometric, and graph algorithms
 - _Pillow_ and _imageio_ — for creating and manipulating images and animations
 
-## Package Managers
+## Why You Need Environments and a Package Manager
 
-To install packages like these, we need to use a **Package Manager**. A package manager provides the ability to install and uninstall packages. In addition, a package manager resolves dependencies. This means that if you want to install package `x`, but package `x` depends on package `y`, the package manager will automatically install both `x` and `y` in the right order.
+If you download and install third-party libraries globally into your single system Python, things work fine — until you have more than one project:
+
+- **Version conflicts ("dependency hell"):** Imagine your 2021 project needs `numpy 1.x`, while a new 2026 project needs `numpy 2.x`. Installing one globally upgrades or downgrades the other, breaking whichever app expects the old version.
+- **Hidden sub-dependencies:** Package `x` often depends on specific versions of packages `y` and `z`. Installing or upgrading them by hand quickly turns into guesswork.
+- **Risking your OS Python:** On Linux and macOS, the system Python is sometimes used by OS utilities; cluttering or altering it can break system tools.
+- **"Works on my machine" drift:** Without a record of *which* exact versions a project used, re-running an old script six months later (or cloning it on another machine) often fails with mysterious errors.
+
+That is why modern Python combines two things:
+
+1. **Virtual environments (`.venv/`):** An isolated folder per project so each app gets its own independent set of packages and Python version — upgrading Project B can never break Project A.
+2. **A package manager (such as `uv` or `pip`):** Automatically downloads packages, resolves all of their sub-dependencies in compatible versions, and records exactly what was installed so the environment can be recreated reliably.
 
 ## uv and pyproject.toml (Recommended)
 
-This repository manages dependencies and virtual environments exclusively using **[`uv`](https://docs.astral.sh/uv/){:target="_blank"}** paired with `pyproject.toml` and `uv.lock`:
+This repository manages dependencies and virtual environments exclusively using **[`uv`](https://docs.astral.sh/uv/){:target="_blank"}** paired with `pyproject.toml`:
 
 ```bash
 # Install all project dependencies, dev tooling, Jupyter, and legacy extras into .venv/
@@ -57,9 +67,11 @@ Compared to juggling manual virtual environments and `pip install`, `uv` offers 
 
 Because `uv` and `pyproject.toml` manage our dependencies deterministically, we do not use or maintain a `requirements.txt` file in this repository.
 
-## Pip (Standard Reference)
+## Pip (Legacy Reference)
 
-Python comes pre-installed with its own package manager, called **pip**. To use pip, simply type `pip <command>` in your terminal:
+> **Why `pip` is now the older, inferior choice:** You will still see `pip` everywhere in older tutorials and minimal environments because it ships with Python. However, compared to `uv`, it is noticeably slower, does not manage Python versions or virtual environments for you, and has no built-in deterministic lockfile — leaving you to juggle `python -m venv`, manual activation, and brittle `requirements.txt` files by hand. Use **`uv`** for all new projects; the commands below are kept only as a fallback reference.
+
+Python comes pre-installed with `pip`. To use it, type `pip <command>` in your terminal:
 
 ```bash
 # install matplotlib

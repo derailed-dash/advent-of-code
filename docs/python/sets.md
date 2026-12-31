@@ -15,7 +15,7 @@ tags:
 Python sets have these attributes:
 
 - They cannot contain duplicate items.  Adding a duplicate item simply does nothing.
-- The items in the set must be _immutable_. I.e. objects that can't be modified and which are _hashable_. For this reason, it can be extremely convenient to use the [dataclass](/python/classes#dataclass) when defining your own objects for use in sets, with `frozen=True` and `slots=True`.
+- The items in the set must be _immutable_. I.e. objects that can't be modified and which are _hashable_. For this reason, it can be extremely convenient to use the [dataclass](/python/dataclasses) when defining your own objects for use in sets, with `frozen=True` and `slots=True`.
 - Items in the set are _unordered_. Thus, items are not _indexable_.  (Though, if you want an ordered set, you can create your own implementation.)
 
 You should consider using sets whenever you need to:
