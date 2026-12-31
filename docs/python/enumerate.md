@@ -220,6 +220,8 @@ start = Point(10, 10)
 print(start.get_neighbours([Vector.NW, Vector.N, Vector.NE]))
 ```
 
+> **Why plain `Enum` instead of `StrEnum` here?** `StrEnum` is only for string values (like `"U"`, `"D"`, `"L"`, `"R"`). Here, each member holds a `Point(dx, dy)` object you can add directly — switching to `StrEnum` would fail with `TypeError` (or stringify the coordinate). If you need both string parsing *and* offsets, define `Direction(StrEnum)` and give it a `.delta` property (or a mapping dict) returning `Point(dx, dy)`.
+
 ### `Enum` Best Practices
 
 - **Use `ALL_CAPS` for member names** (PEP 8 convention for constants).

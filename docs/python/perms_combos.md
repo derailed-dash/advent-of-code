@@ -1,32 +1,31 @@
 ---
 title: Permutations, Combinations, Products and More
-description: "Concise guide to Python itertools: permutations, combinations, Cartesian product, chain, cycle, pairwise, and batched."
+description: "Guide to Python itertools: choosing between permutations, combinations, combinations_with_replacement, and product, plus chain, cycle, pairwise, batched, real AoC patterns, and best practices."
 main_img:
   name: perms-and-combos
   link: /assets/images/permutations-combinations-definition.png
-tags: 
+tags:
   - name: Itertools
     link: https://docs.python.org/3/library/itertools.html
-  - name: Itertools (GeeksForGeeks)
-    link: https://www.geeksforgeeks.org/python-itertools/
-  - name: Permutations and Combinations
-    link: https://www.geeksforgeeks.org/permutation-and-combination-in-python/
-  - name: Permutations with Examples
-    link: https://www.pythonpool.com/python-permutations/
-  - name: Permutations in Python
-    link: https://medium.com/geekculture/permutations-in-python-431cd0c75253
+  - name: Comprehensions & Generators
+    link: /python/comprehensions
+  - name: Modern Python Ergonomics
+    link: /python/modern_python
 mathjax: true
 ---
 ## Page Contents
 
 - [Overview of Permutations and Combinations](#overview-of-permutations-and-combinations)
+- [Which Function Should I Use?](#which-function-should-i-use)
 - [Product](#product)
 - [Demonstrating With Code](#demonstrating-with-code)
 - [Rolling Dice Examples](#rolling-dice-examples)
-- [Chain](#chain)
+- [Common AoC Patterns](#common-aoc-patterns)
+- [Chain (and `chain.from_iterable`)](#chain-and-chainfrom_iterable)
 - [Cycle](#cycle)
 - [Pairwise (Python 3.10+)](#pairwise-python-310)
-- [Batched (Python 3.12+)](#batched-python-312)
+- [Batched (Python 3.12+ / `strict=` in 3.13+)](#batched-python-312--strict-in-313)
+- [Best Practices & Common Gotchas](#best-practices--common-gotchas)
 - [AoC Examples](#aoc-examples)
 
 ## Overview of Permutations and Combinations
@@ -48,6 +47,17 @@ mathjax: true
 - **Combinations** return unique combinations of items, ignoring sequence. It is about _members_, not _order_. `123` and `321` are _the same_.
 
 The number of permutations will be greater than the number of combinations.
+
+## Which Function Should I Use?
+
+Use this quick decision table whenever you need to generate pairs, subsets, or sequences:
+
+| Function | Order Matters? | Repeats Allowed? | Count (selecting `r` from `n`) | Classic AoC Use Case |
+| :--- | :---: | :---: | :--- | :--- |
+| **`combinations(it, r)`** | No | No | `math.comb(n, r)` | Distinct pairs (distances, sums), subsets ([2020 Day 1](/2020/), [2025 Day 8](/2025/8)) |
+| **`combinations_with_replacement(it, r)`** | No | Yes | `math.comb(n + r - 1, r)` | Mixing ingredients where duplicates count ([2015 Day 15](/2015/15)) |
+| **`permutations(it, r)`** | Yes | No | `math.perm(n, r)` | Routes, seating orders, non-commutative pairs `a + b != b + a` ([2015 Day 9](/2015/9), [2021 Day 18](/2021/18)) |
+| **`product(it, repeat=r)`** / **`product(*its)`** | Yes | Yes | `n ** r` | Multi-dice rolls, gear loadouts, nested grid loops ([2015 Day 21](/2015/21), [2021 Day 21](/2021/21)) |
 
 ## Product
 
@@ -195,7 +205,76 @@ Count of combos=21
   - By default, repeating numbers are excluded. E.g. `(1,1)`, `(2,2)`, etc.
   - We can allow repeated numbers by using the method `combinations_with_replacement(die, 2)`. This method gives more combinations.
 
-## Chain
+## Common AoC Patterns
+
+### 1. Symmetric vs Non-Commutative Pairs
+
+One of the easiest speedups in AoC is picking `combinations(items, 2)` instead of `permutations(items, 2)` whenever order doesn't change the answer:
+
+```python
+from itertools import combinations, permutations
+
+nums = [1, 2, 3, 4]
+
+# Symmetric (distance or sum: (1, 2) == (2, 1)) -> 6 pairs instead of 12
+print(list(combinations(nums, 2)))
+# [(1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)]
+
+# Non-commutative (snailfish addition in 2021 Day 18: a + b != b + a) -> 12 pairs
+print(len(list(permutations(nums, 2))))
+# 12
+```
+
+### 2. Cross-Category Loadouts with `product(*lists)`
+
+Pass multiple separate collections to `product()` to combine one item from each category — no nested `for` loops needed (used for RPG gear loadouts in [2015 Day 21](/2015/21)):
+
+```python
+from itertools import product
+
+weapons = ["dagger", "sword"]
+armour = ["none", "leather"]
+rings = ["none", "damage+1", "defense+1"]
+
+for w, a, r in product(weapons, armour, rings):
+    print(f"{w}, {a}, {r}")
+```
+
+### 3. Subset / Power-Set Search
+
+When you need subsets of *any* size (such as filling containers in [2015 Day 17](/2015/17) or testing button presses in [2025 Day 10](/2025/10)), loop `r` from `1` to `len(items)`:
+
+```python
+from itertools import combinations
+
+containers = [20, 15, 10, 5, 5]
+target = 25
+
+ways = sum(
+    1
+    for r in range(1, len(containers) + 1)
+    for combo in combinations(containers, r)
+    if sum(combo) == target
+)
+print(ways)  # 4
+```
+
+### 4. Circular Permutations Trick (Fix the First Element)
+
+For round-table problems like [2015 Day 13](/2015/13), rotating everyone by one seat yields the exact same neighbour relationships. Pinning the first person shrinks the search space by a factor of `n` (`(n - 1)!` instead of `n!`):
+
+```python
+from itertools import permutations
+
+people = ["Alice", "Bob", "Carol", "David"]
+first, *rest = people
+
+# 3! = 6 unique circular arrangements instead of 4! = 24
+arrangements = [(first, *order) for order in permutations(rest)]
+print(len(arrangements))  # 6
+```
+
+## Chain (and `chain.from_iterable`)
 
 We can use `itertools.chain(*iterables)` to combine multiple iterables into a single iterator, effectively chaining them together into a continuous sequence. It iterates over each iterable in order, one element at a time. We use `itertools.chain()` when you want to iterate over multiple iterables as if they were a single sequence.
 
@@ -221,6 +300,8 @@ blue
 small
 large
 ```
+
+*(Tip: when flattening a list of lists, prefer `itertools.chain.from_iterable(nested)` over `itertools.chain(*nested)` — it stays lazy and avoids unpacking thousands of arguments onto the call stack.)*
 
 ## Cycle
 
@@ -279,9 +360,9 @@ Depth increases: 7
 208 -> 210 (diff: 2)
 ```
 
-## Batched (Python 3.12+)
+## Batched (Python 3.12+ / `strict=` in 3.13+)
 
-Added in Python 3.12, `itertools.batched(iterable, n)` breaks an iterable into non-overlapping tuples of length `n`. If the length of the input is not divisible by `n`, the final batch will simply be shorter. This avoids cumbersome chunking helpers when input lines or tokens are grouped in fixed clusters:
+Added in Python 3.12, `itertools.batched(iterable, n)` breaks an iterable into non-overlapping tuples of length `n`. If the length of the input is not divisible by `n`, the final batch will simply be shorter — or, on Python 3.13+, pass **`strict=True`** to fail loudly with a `ValueError` when an input has an unexpected trailing orphan line. This avoids cumbersome chunking helpers when input lines or tokens are grouped in fixed clusters:
 
 ```python
 import itertools
@@ -308,9 +389,21 @@ Group 1: 3 elves
 Group 2: 3 elves
 ```
 
+## Best Practices & Common Gotchas
+
+- **Stay lazy — avoid wrapping huge results in `list(...)`:** Every `itertools` function returns a lazy iterator (just like a [generator](/python/comprehensions#generators--generator-expressions)). Loop over it directly or pass it to `sum()`, `min()`, `max()`, or `any()` instead of allocating millions of tuples in RAM.
+- **Check the size *before* running (`math.comb` / `math.perm`):** `math.perm(12)` is **479,001,600** and `math.comb(30, 15)` is **155,117,520**. Sanity-checking the count prevents hanging a brute-force loop forever.
+- **Duplicate input values produce duplicate outputs:** `permutations("AAB")` treats the two `A`s as *different positions* and emits repeats (`('A', 'A', 'B')` twice). Wrap small results in `set(...)` if you need distinct value tuples.
+- **Single-use iterators:** Just like generators, exhausting an `itertools` iterator leaves it empty on a second pass.
+- **More `itertools` gems:** For `groupby`, `accumulate`, `islice`, and `compress`, see [Modern Python Ergonomics](/python/modern_python#itertools-pipeline-helpers-beyond-combinatorics).
+
 ## AoC Examples
 
-- [Chain, to concatenate an arbitrary number of iterables - 2016 day 3](/2016/3)
-- [All permutations of the letters `abcdefg` - 2021 day 8](/2021/8)
-- [Product of rolling three dice - 2021 day 21](/2021/21)
-- [Cycle to infinitely iterate through the list - 2022 day 17](/2022/17)
+| Function | Where It's Used | What It Does |
+| :--- | :--- | :--- |
+| **`combinations`** | [2015 Day 17](/2015/17), [2015 Day 24](/2015/24), [2016 Day 11](/2016/11), [2018 Day 2](/2018/2), [2020 Day 1](/2020/), [2025 Day 8](/2025/8), [2025 Day 9](/2025/9), [2025 Day 10](/2025/10) | Distinct pairs, subset-sum searches, button masks, and pairwise distances |
+| **`combinations_with_replacement`** | [2015 Day 15](/2015/15) | Ingredient ratios allowing repeated selections |
+| **`permutations`** | [2015 Day 9](/2015/9), [2015 Day 13](/2015/13), [2021 Day 8](/2021/8), [2021 Day 18](/2021/18) | City routes, circular seating, 7-segment wire mappings, and non-commutative pairs |
+| **`product`** | [2015 Day 18](/2015/18), [2015 Day 21](/2015/21), [2021 Day 21](/2021/21), [2021 Day 24](/2021/24) | Gear loadouts, multi-dice roll sums, digit combinations, and grid coordinates |
+| **`chain`** | [2016 Day 3](/2016/3) | Concatenating multiple iterables into one continuous sequence |
+| **`cycle`** | [2018 Day 1](/2018/1), [2022 Day 17](/2022/17), [2026 Day 2](/2026/2) | Repeating instruction loops, jet/rock streams, and colour palettes |
