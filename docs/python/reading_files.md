@@ -9,18 +9,6 @@ tags:
 ---
 Almost every challenge in Advent of Code requires you to read and parse some input data. Perhaps the easiest approach to get this data into your Python program is to save the supplied input data as a file. You can then read that file in your program.
 
-## Organising Your Input Files
-
-Generally, each AoC day works with two types of data:
-
-1. **Sample data**: Most AoC problems provide one or more small example inputs in the puzzle description, which are much simpler and smaller than the real data. It is always best practice to build and test your solution against this sample data first.
-2. **Actual puzzle data**: The actual input data is unique to your Advent of Code user account. Consequently, different AoC participants will solve the problem using different inputs and answers.
-
-In older AoC years, participants had to manually create empty text files and copy-paste values from the browser. In our modern repository workflow, this is automated:
-
-- `uv run aoc fetch <target> --write-sample` fetches the problem description in memory, saves the top-ranked example into `input/sample_input_part_1.txt`, and downloads `input/input.txt` immediately if it is not already cached (whereas `uv run aoc run` fetches `input/input.txt` lazily on demand).
-- We deliberately avoid committing empty `input.txt` placeholder files to version control.
-
 ## Reading The Data
 
 Reading a text file in Python involves three steps:
@@ -162,9 +150,22 @@ with open(INPUT_FILE, mode="rt", encoding="utf-8") as f:
 
 Using `pathlib.Path` with the `/` operator is cross-platform, handling Windows and POSIX path separators transparently without brittle string concatenation.
 
-## The Modern AoC Workflow (Template v3)
+## Using This in Advent of Code
 
-In our repository's [Template v3](/python/my-aoc-template3), path resolution and file handling are integrated into the execution lifecycle via `aoc_common`:
+### Organising Your Input Files
+
+Generally, each AoC day works with two types of data:
+
+1. **Sample data**: Most AoC problems provide one or more small example inputs in the puzzle description, which are much simpler and smaller than the real data. It is always best practice to build and test your solution against this sample data first.
+2. **Actual puzzle data**: The actual input data is unique to your Advent of Code user account. Consequently, different AoC participants will solve the problem using different inputs and answers.
+
+In my earlier AoC solutions I manually created empty text files and copy-pasted values from the browser. In my modern repository workflow, this is automated:
+
+`uv run aoc fetch <target> --write-sample` (or `make fetch <target> ARGS="--write-sample"`) saves the top-ranked example into `input/sample_input_part_1.txt`, and downloads the actual problem input to `input/input.txt` (if it is not already cached). Also, `uv run aoc run` fetches `input/input.txt` lazily on demand.
+
+### The Modern AoC Workflow (Template v3)
+
+In my repository's [Template v3](/python/my-aoc-template3), path resolution and file handling are integrated into the execution lifecycle via `aoc_common`:
 
 ```python
 import aoc_common.aoc_commons as ac

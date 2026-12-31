@@ -1,12 +1,12 @@
 ---
-title: My AoC Template, Version 3
-description: "Dazbo's current Advent of Code Python >=3.13 starter template — pure parse/part1/part2 functions, declarative SampleInput checks, Rich runner, and the uv run aoc CLI."
+title: My AoC Template (v1 → v3)
+description: "Evolution of Dazbo's Advent of Code starter template from 2021 (v1) to modern Python >=3.13 (v3) — pure parse/part1/part2 functions, declarative SampleInput checks, Rich runner, and the uv run aoc CLI."
 redirect_from:
+  - /python/my-aoc-template
+  - /python/my-aoc-template.html
   - /python/my-aoc-template2
   - /python/my-aoc-template2.html
 tags:
-  - name: My AoC Template (v1)
-    link: /python/my-aoc-template
   - name: Reusable Code
     link: /python/reusable_code
   - name: Logging
@@ -20,6 +20,7 @@ tags:
 ## Page Contents
 
 - [From Version 1 to Version 3 — Why It Evolved](#from-version-1-to-version-3--why-it-evolved)
+  - [Historical Template v1 (2021)](#historical-template-v1-2021)
 - [Template v3 Source Code](#template-v3-source-code)
 - [Key Architectural Improvements Explained](#key-architectural-improvements-explained)
 - [Running with the `aoc` CLI and `Makefile`](#running-with-the-aoc-cli-and-makefile)
@@ -29,7 +30,7 @@ tags:
 
 Over several years of Advent of Code, my starter template went through three generations:
 
-1. **[Template v1 (2021)](/python/my-aoc-template)**: Plain `logging.basicConfig`, `# INPUT_FILE = ...` comment toggling between sample and real data, and manual `time.perf_counter()` calls around a single monolithic `main()`.
+1. **[Template v1 (2021)](#historical-template-v1-2021)**: Plain `logging.basicConfig`, `# INPUT_FILE = ...` comment toggling between sample and real data, and manual `time.perf_counter()` calls around a single monolithic `main()`.
 2. **Template v2 (2023)**: Extracted shared path, HTTP download, and geometry helpers into an external `dazbo_commons` package (later replaced by in-repo [`aoc_common`](/python/reusable_code)), adding `Locations`, automatic `write_puzzle_input_file(...)`, and `colorama`-coloured logging (`ColouredFormatter`) — though it still executed downloads eagerly at import time and relied on commenting lines in `main()` to switch inputs.
 3. **Template v3 (2026 — Current)**: Separates pure puzzle logic (`parse_input`, `part1`, `part2`) from I/O and CLI orchestration via `ac.run_puzzle()`, replaces comment-toggling with declarative `SampleInput` verification, swaps `colorama` for `Rich`, and integrates directly with `uv run aoc`.
 
@@ -41,6 +42,63 @@ Over several years of Advent of Code, my starter template went through three gen
 | **Logging & Output** | Plain `logging.basicConfig` | `colorama` `ColouredFormatter` | `RichHandler` via `ac.setup_logging(stderr=...)` + Rich summary table | Coloured console tracebacks, automatic `DEBUG` during sample checks, and clean `--json` `stdout` streams. |
 | **Timing & Profiling** | Manual `t2 - t1` | Manual `t2 - t1` | Automatic per-part `perf_counter` via `run_puzzle()` (`format_duration`) | Separate Part 1 and Part 2 timings formatted adaptively in `µs`, `ms`, or `s`. |
 | **Automation & Scaffolding** | Copy files by hand | `./scripts/create_year.sh` | `uv run aoc new-year` (12-day default) & `aoc run` / `aoc list` | Works uniformly across standalone scripts, agents (`--json`), and Colab/Jupyter notebooks (`check_samples`). |
+
+### Historical Template v1 (2021)
+
+For historical context, here is the original minimal starter script from 2021 that introduced top-of-module docstrings, stdlib `logging`, `pathlib.Path`, and timing around `main()`:
+
+<details markdown="1">
+<summary>Show Template v1 source code (2021)</summary>
+
+```python
+"""
+Author: Darren
+Date: 01/12/2021
+
+Solving https://adventofcode.com/2021/day/1
+
+Solution overview:
+
+"""
+import logging
+import time
+from pathlib import Path
+
+logging.basicConfig(
+    format="%(asctime)s.%(msecs)03d:%(levelname)s:%(name)s:\t%(message)s",
+    datefmt="%H:%M:%S",
+)
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.DEBUG)
+
+SCRIPT_DIR = Path(__file__).parent
+INPUT_FILE = SCRIPT_DIR / "input" / "sample_input.txt"
+# INPUT_FILE = SCRIPT_DIR / "input" / "input.txt"
+
+
+def main() -> None:
+    """Read input lines and log them for inspection."""
+    with open(INPUT_FILE, encoding="utf-8") as f:
+        data = f.read().splitlines()
+
+    logger.debug(data)
+
+
+if __name__ == "__main__":
+    t1 = time.perf_counter()
+    main()
+    t2 = time.perf_counter()
+    logger.info("Execution time: %0.4f seconds", t2 - t1)
+```
+
+Key Python fundamentals introduced in v1:
+
+- **Module docstring**: Placed at the very top of the file inside triple quotes so tools and readers immediately understand the script's purpose and puzzle URL.
+- **`main()` entry point**: Keeps logic organised inside a function rather than loose top-level statements.
+- **`if __name__ == "__main__":` guard**: Distinguishes running the file directly as a standalone script from importing its functions into tests or another module.
+- **Timing with `time.perf_counter()`**: Wraps `main()` with a high-resolution monotonic timer to measure total runtime.
+
+</details>
 
 ## Template v3 Source Code
 

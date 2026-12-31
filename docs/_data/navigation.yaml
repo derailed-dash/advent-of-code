@@ -23,9 +23,6 @@ pages:
   - name: Functions
     link: /python/functions
     category: "Core Python & Data Structures"
-  - name: My AoC Template
-    link: /python/my-aoc-template
-    category: "Setup, Tooling & Workflow"
   - name: Packages and Environments
     link: /python/packages
     category: "Setup, Tooling & Workflow"

@@ -210,57 +210,114 @@ Consequently, lambda functions are extremely useful as parameters to any functio
 
 ### Passing Functions with `Callable`, Closures & Default Arguments
 
-Because functions are first-class objects in Python, you can store them in data structures or pass them into other functions. Use `collections.abc.Callable[[ArgTypes...], ReturnType]` to type-hint a function parameter or attribute:
+Because functions are **first-class objects** in Python, you can store them in variables, put them in lists or dictionaries, and pass them around just like numbers or strings.
+
+#### 1. Type-Hinting a Stored Function with `Callable`
+
+When a variable or class field holds a function, use `collections.abc.Callable[[ArgTypes...], ReturnType]` to describe what arguments it accepts and what it returns:
+
+- `Callable[[int], int]` means *"any function that takes one `int` and returns an `int`."*
+- `Callable[[str, int], bool]` means *"takes a `str` and an `int`, returns a `bool`."*
+- `Callable[[], None]` means *"takes no arguments and returns nothing."*
+
+Here is a simple `Button` [`dataclass`](/python/classes#dataclass) (covered later in [Classes and Objects](/python/classes)) that stores an action function in its `apply` field:
 
 ```python
 from collections.abc import Callable
 from dataclasses import dataclass
-
 
 @dataclass(frozen=True, slots=True)
 class Button:
     label: str
     apply: Callable[[int], int]  # Any function taking an int and returning an int
 
-
-def make_multiplier(factor: int, *, offset: int = 0) -> Button:
-    """Factory function: creates a fresh closure scope so `factor` and `offset` are captured safely."""
-    return Button(f"[*{factor}]", lambda val: val * factor + offset)
+double = Button("[*2]", lambda val: val * 2)
+print(double.label, "->", double.apply(5))
 ```
 
-Notice two handy Python features here:
-- **Keyword-only default arguments (`*, offset: int = 0`):** Everything after `*` must be passed by name, making call sites self-documenting.
-- **Factory functions prevent loop-closure bugs:** Creating `lambda`s directly inside a `for` loop binds the loop variable *late* (every lambda sees the final iteration's value). Returning the `lambda` from a small helper like `make_multiplier()` captures each value cleanly in its own scope.
+Output:
+
+```text
+[*2] -> 10
+```
+
+#### 2. What Is a Closure — and the Classic Loop Bug?
+
+Now suppose you want to build several `Button` objects in a `for` loop. A function created inside another scope that remembers variables from that outer scope is called a **closure**.
+
+This is where a famous Python gotcha trips almost everyone up:
+
+```python
+# BROKEN: every lambda looks up `factor` later, when the loop has already finished!
+broken_buttons: list[Button] = []
+for factor in [2, 3, 10]:
+    broken_buttons.append(Button(f"[*{factor}]", lambda val: val * factor))
+
+print([btn.apply(5) for btn in broken_buttons])
+```
+
+Output:
+
+```text
+[50, 50, 50]
+```
+
+Every button multiplied by `10` instead of `2`, `3`, and `10`! Why? Because Python binds closure variables **late**: each `lambda` does not freeze the *value* of `factor` when it is created — it remembers the *variable name* `factor`. By the time you call `btn.apply(5)`, the loop has finished and `factor` is `10`.
+
+#### 3. The Fix: A Factory Function
+
+Wrapping the `lambda` inside a small helper ("factory") function gives each call its **own fresh scope**, so `factor` (and `offset`) are captured cleanly:
+
+```python
+def make_multiplier(factor: int, *, offset: int = 0) -> Button:
+    """Create a Button whose lambda captures its own `factor` and `offset`."""
+    return Button(f"[*{factor}]", lambda val: val * factor + offset)
+
+
+buttons = [make_multiplier(f) for f in [2, 3, 10]]
+print([btn.apply(5) for btn in buttons])
+
+plus_one = make_multiplier(3, offset=1)
+print(plus_one.apply(5))
+```
+
+Output:
+
+```text
+[10, 15, 50]
+16
+```
+
+Two small details to notice:
+- **Each call to `make_multiplier()` creates a separate closure** — so `buttons[0]` keeps `factor=2`, `buttons[1]` keeps `factor=3`, and `buttons[2]` keeps `factor=10`.
+- **`*, offset: int = 0` is a keyword-only default argument** (see [Keyword-Only and Positional-Only Parameters](#keyword-only-and-positional-only-parameters)): callers must write `offset=1` explicitly, which keeps call sites readable.
+
+*(You may also see the shorter trick `lambda val, f=factor: val * f` in older code, which captures `factor` as a default argument value. It works too, though a small factory function is usually easier to read and type-check.)*
 
 ### Dispatch Tables (Command Pattern)
 
-Because functions are first-class objects, you can store them in a `dict` keyed by a string command or operator name instead of writing a long `if` / `elif` chain. This **dispatch table** pattern gives you `O(1)` lookup, a single source of truth for supported commands, and a safe alternative to `eval()` (see [Eval and Literal Eval](/python/eval)) or dynamic `__getattribute__` calls.
+Because functions are first-class objects, you can store them in a [`dict`](https://docs.python.org/3/tutorial/datastructures.html#dictionaries){:target="_blank"} (a key–value mapping; see also [Dictionary Comprehensions](/python/comprehensions#dictionary-comprehension) and [Defaultdict](/python/defaultdict)) keyed by a string command or operator name instead of writing a long `if` / `elif` chain. This **dispatch table** pattern gives you `O(1)` lookup (constant-time — roughly instant regardless of how many commands exist), a single source of truth for supported commands, and a safe alternative to `eval()` (see [Eval and Literal Eval](/python/eval)) or dynamic `__getattribute__` calls (looking up method names by string at runtime; see [Virtual Machines](/python/virtual_machines)).
 
-In Advent of Code, it is especially clean whenever every branch shares the **same signature** — for example, mapping operator symbols to functions from the `operator` module (`{"+": operator.add, "*": operator.mul}`), or routing subcommands in a tiny utility script:
+In Advent of Code, it is especially clean whenever every branch shares the **same signature** — for example, mapping operator symbols to functions from the stdlib [`operator`](https://docs.python.org/3/library/operator.html){:target="_blank"} module (`{"+": operator.add, "*": operator.mul}`), or routing subcommands in a tiny utility script:
 
 ```python
 import sys
 from collections.abc import Callable, Sequence
 
-
 def create_agent() -> None:
     print("Creating agent...")
-
 
 def run_analysis() -> None:
     print("Running analysis...")
 
-
 def cleanup() -> None:
     print("Cleaning up...")
-
 
 COMMANDS: dict[str, Callable[[], None]] = {
     "create": create_agent,
     "run": run_analysis,
     "cleanup": cleanup,
 }
-
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
@@ -274,15 +331,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     handler()
     return 0
 
-
 if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
 A few details worth noticing in the modern Python `>=3.13` form:
 - **Type-annotated mapping (`dict[str, Callable[[], None]]`):** Keeps `pyright` happy and makes the required handler signature explicit.
-- **Testable `main(argv)` returning an exit code:** Accepting `argv: Sequence[str] | None = None` lets unit tests call `main(["run"])` directly without monkeypatching `sys.argv` or catching `SystemExit` — the same convention used in [Template v3](/python/my-aoc-template3).
-- **Walrus + `.get()` + `", ".join(COMMANDS)`:** Looks up the handler once and formats supported command names cleanly without `list(COMMANDS.keys())`.
+- **Testable `main(argv)` returning an exit code:** Accepting `argv: Sequence[str] | None = None` lets [unit tests](/python/unit_test) call `main(["run"])` directly without monkeypatching `sys.argv` or catching `SystemExit` — the same convention used in [Template v3](/python/my-aoc-template3).
+- **Walrus (`:=`) + `.get()` + `", ".join(COMMANDS)`:** Assigns and checks the looked-up handler in one step (see [Small Daily Ergonomics](/python/modern_python#small-daily-ergonomics)) and formats supported command names cleanly without `list(COMMANDS.keys())`.
 
 **Dispatch dict vs `match` / `case`:** Reach for a dispatch table when every handler shares the same signature and you want easy introspection or data-driven registration. Reach for structural pattern matching (`match` / `case`, covered in [Modern Python Ergonomics](/python/modern_python#structural-pattern-matching-match--case)) when branches unpack different arities, destructure sequences/objects, or need `if` guards.
 
