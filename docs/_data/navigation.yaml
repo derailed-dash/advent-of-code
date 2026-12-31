@@ -32,6 +32,9 @@ pages:
   - name: Classes and Objects
     link: /python/classes
     category: "Core Python & Data Structures"
+  - name: Pydantic — Validation, Parsing & Schemas
+    link: /python/pydantic
+    category: "Core Python & Data Structures"
   - name: Assertion
     link: /python/assertion
     category: "Debugging, Testing & Visualisation"

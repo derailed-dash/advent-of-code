@@ -266,6 +266,8 @@ assert box.x == 162 and box[0] == 162
 
 (Watch out if you mix raw tuples and `NamedTuple` keys inside the same `set` or `dict`: because `NamedTuple` subclasses `tuple`, `Box(1, 2, 3) == (1, 2, 3)` evaluates to `True`, whereas `Point(1, 2) == (1, 2)` is `False`.)
 
+*(Need runtime validation, type coercion, or JSON Schema export at a parsing/API boundary? Compare these stdlib types against `BaseModel` in [Pydantic — Validation, Parsing & Schemas](/python/pydantic).)*
+
 ## Underused Standard Library Gems
 
 ### `itertools` Pipeline Helpers Beyond Combinatorics

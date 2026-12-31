@@ -923,7 +923,7 @@ print(p3.manhattan_distance) # 10
 | **Inheritance** | Can inherit from `NamedTuple` | Can inherit from other classes |
 | **Default Values** | Supported | Supported |
 
-**Summary:** Use `dataclass` for most general-purpose classes where you need flexibility, mutability, or complex initialisation. Use `NamedTuple` when you need a lightweight, immutable data structure, especially if you are creating vast numbers of them.
+**Summary:** Use `dataclass` for most general-purpose classes where you need flexibility, mutability, or complex initialisation. Use `NamedTuple` when you need a lightweight, immutable data structure, especially if you are creating vast numbers of them. When you also need **runtime validation, coercion, or JSON Schema generation** at an input or API boundary, see [Pydantic — Validation, Parsing & Schemas](/python/pydantic).
 
 ## Examples
 

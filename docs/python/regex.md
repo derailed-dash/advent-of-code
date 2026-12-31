@@ -137,6 +137,8 @@ Unpacking groups(): John, Smith
 Using groupdict(): John, Smith
 ```
 
+*(Tip: `match.groupdict()` also pairs cleanly with third-party validators like Pydantic — passing the dictionary directly into `Model.model_validate(match.groupdict())` coerces strings into `int`s and validates constraints in one step. See [Pydantic — Validation, Parsing & Schemas](/python/pydantic#1-named-group-regex--typed-model-2020-day-2-style).)*
+
 Even more usefully, we can actually embed Python variables within the pattern string.  You can see how this can be useful if using `groupdict()`:
 
 ```python
