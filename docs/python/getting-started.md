@@ -112,16 +112,21 @@ Check out the following useful links:
 
 ### Install Useful Extensions
 
-Now you'll want to install some extensions that will make your Python — and general development — experience better. In VS Code, click on the **Extensions** button in the left hand panel of buttons. I'd recommend installing the following:
+Now you'll want to install some extensions that will make your Python — and general development — experience better. In VS Code, click on the **Extensions** button in the left-hand sidebar and install the following:
 
-- **Python (Microsoft)** — provides rich support for the Python language, including features such as IntelliSense (provided through Pylance), linting, debugging, code navigation, code formatting, refactoring, variable explorer, test explorer, and more. Note that when you install this extension, it automatically installs **Pylance** and **Jupyter** (for Jupyter Notebook support).
-- **Better Comments** — a cool plugin that enhances your comments.
-- **Git Graph** — for visualising your Git repos.
-- **Jupyter** — for running Jupyter notebooks inside of VS Code.
-- **Python Docstring Generator** — a cool plugin that helps with the creation of _docstrings_. If you don't know what these are, then don't worry about this just yet!
-- **Rainbow CSV** — colourises any CSV files you open in VS Code.
-- **Reload** — adds a button to reload your VS Code environment.
-- **Python Indent** — auto-indentation for Python.
+**Core Python stack:**
+
+- **Python (Microsoft)** (`ms-python.python`) — provides rich support for the Python language, including IntelliSense, code navigation, refactoring, and test explorer. Installing it automatically bundles **Pylance** (type checking and completions), **Python Debugger** (`debugpy`), and **Python Environments** (`vscode-python-envs`).
+- **Ruff** (`charliermarsh.ruff`) — blazing-fast Rust-based linter, import sorter, and formatter in a single extension. It replaces separate `pylint`, `flake8`, `black`, and `isort` extensions and matches this repository's `make check` / `make fix` targets.
+- **Jupyter** (`ms-toolsai.jupyter`) — for running Jupyter notebooks (`.ipynb`) directly inside VS Code (installed separately from the Python extension).
+- **Rainbow CSV** (`mechatroner.rainbow-csv`) — colourises CSV and TSV files so tabular data is easy to scan.
+
+**Optional / workflow extras:**
+
+- **Even Better TOML** (`tamasfe.even-better-toml`) — syntax highlighting and validation for `pyproject.toml`.
+- **GitHub Actions** (`github.vscode-github-actions`) — syntax help and workflow run status for CI pipelines.
+- **Makefile Tools** (`ms-vscode.makefile-tools`) — quick access to `Makefile` targets.
+- **Git Graph** (`mhutchie.git-graph`) — visual commit-history browser. *(Note: `mhutchie.git-graph` is no longer actively maintained; VS Code's built-in Source Control **Graph** view or GitLens are good maintained alternatives.)*
 
 Note: if you've followed the [Getting started with Python in VS Code Tutorial](https://code.visualstudio.com/docs/python/python-tutorial){:target="_blank"}, this will have guided you through installing some of these extensions.
 
