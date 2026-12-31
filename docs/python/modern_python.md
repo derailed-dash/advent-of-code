@@ -53,12 +53,10 @@ Here are those patterns working together on self-contained AoC-style helpers:
 ```python
 from dataclasses import dataclass
 
-
 class Bounds:
     """Namespace constants for dotted pattern matching."""
 
     WIDTH = 10
-
 
 @dataclass(frozen=True, slots=True)
 class Gate:
@@ -67,7 +65,6 @@ class Gate:
     op: str
     left: str
     right: str
-
 
 def eval_instruction(tokens: list[str], registers: dict[str, int]) -> int:
     """Demonstrate sequence unpacking, OR patterns, and dotted constants."""
@@ -88,7 +85,6 @@ def eval_instruction(tokens: list[str], registers: dict[str, int]) -> int:
         case _:
             raise ValueError("Empty instruction")
 
-
 def step_pipe(tile: str, heading: tuple[int, int]) -> tuple[int, int] | None:
     """Route a 2D movement vector through pipe bends (2023 Day 10 style)."""
     match (tile, heading):
@@ -105,7 +101,6 @@ def step_pipe(tile: str, heading: tuple[int, int]) -> tuple[int, int] | None:
         case _:
             return None
 
-
 def blink_stone(stone: int) -> list[int]:
     """Demonstrate guard patterns on integers (2024 Day 11 style)."""
     match stone:
@@ -118,7 +113,6 @@ def blink_stone(stone: int) -> list[int]:
         case _:
             return [stone * 2024]
 
-
 def describe_gate(gate: Gate) -> str:
     """Demonstrate symmetric class attribute destructuring."""
     match gate:
@@ -126,7 +120,6 @@ def describe_gate(gate: Gate) -> str:
             return f"Half-adder sum bit paired with {r}"
         case Gate(op=op, left=left, right=right):
             return f"{left} {op} {right}"
-
 
 regs = {"a": 2}
 assert eval_instruction(["add", "a", "5"], regs) == 7
@@ -165,7 +158,6 @@ from typing import Self
 type GridPos = tuple[int, int]
 type AdjList[T] = dict[T, set[T]]
 
-
 def first_duplicate[T](items: Iterable[T]) -> T | None:
     """Return the first repeated element in an iterable, or None if all are unique."""
     seen: set[T] = set()
@@ -174,7 +166,6 @@ def first_duplicate[T](items: Iterable[T]) -> T | None:
             return item
         seen.add(item)
     return None
-
 
 @dataclass(frozen=True, order=True, slots=True)
 class Point:
@@ -186,7 +177,6 @@ class Point:
     def translate(self, dx: int, dy: int) -> Self:
         """Return a shifted coordinate of the same concrete class."""
         return type(self)(self.x + dx, self.y + dy)
-
 
 assert first_duplicate([3, 1, 4, 1, 5]) == 1
 assert first_duplicate(["a", "b", "c"]) is None
@@ -220,7 +210,6 @@ from dataclasses import dataclass
 from functools import cache
 from typing import NamedTuple, Self
 
-
 @dataclass(frozen=True, order=True, slots=True)
 class Point:
     """Hashable and heap-sortable 2D coordinate."""
@@ -231,7 +220,6 @@ class Point:
     def translate(self, dx: int, dy: int) -> Self:
         """Return a shifted coordinate."""
         return type(self)(self.x + dx, self.y + dy)
-
 
 class Box(NamedTuple):
     """3D coordinate with named fields and tuple speed (2025 Day 8 style)."""
@@ -244,12 +232,10 @@ class Box(NamedTuple):
         """Return a translated 3D junction box."""
         return type(self)(self.x + dx, self.y + dy, self.z + dz)
 
-
 @cache
 def manhattan_steps(start: Point, goal: Point) -> int:
     """Cached distance helper proving frozen slotted dataclasses are hashable."""
     return abs(goal.x - start.x) + abs(goal.y - start.y)
-
 
 # Equal distance (5) forces heapq to break ties using Point's order=True comparison
 pq: list[tuple[int, Point]] = []
@@ -285,24 +271,20 @@ import operator
 from itertools import accumulate, batched, groupby, pairwise, starmap
 from typing import NamedTuple
 
-
 class Coord(NamedTuple):
     """Simple 2D coordinate for starmap unpacking."""
 
     x: int
     y: int
 
-
 def is_safe_report(levels: list[int], max_step: int = 3) -> bool:
     """Check monotonic bounded steps using itertools.pairwise (2024 Day 2 style)."""
     diffs = [b - a for a, b in pairwise(levels)]
     return all(1 <= d <= max_step for d in diffs) or all(-max_step <= d <= -1 for d in diffs)
 
-
 def look_and_say(seq: str) -> str:
     """Compute one Look-and-Say iteration using itertools.groupby (2015 Day 10 style)."""
     return "".join(f"{len(list(group))}{digit}" for digit, group in groupby(seq))
-
 
 assert is_safe_report([7, 6, 4, 2, 1]) is True
 assert is_safe_report([1, 2, 7, 8, 9]) is False
@@ -348,7 +330,6 @@ Whenever a puzzle says "item A must appear before item B" (`2024 Day 5` Print Qu
 ```python
 from graphlib import CycleError, TopologicalSorter
 
-
 def fix_page_order(pages: list[int], rules: list[tuple[int, int]]) -> list[int]:
     """Topologically sort pages respecting ``before|after`` rules (2024 Day 5 style)."""
     page_set = set(pages)
@@ -359,7 +340,6 @@ def fix_page_order(pages: list[int], rules: list[tuple[int, int]]) -> list[int]:
         if before in page_set and after in page_set:
             sorter.add(after, before)  # 'after' depends on 'before'
     return list(sorter.static_order())
-
 
 sample_rules = [
     (47, 53), (97, 13), (97, 61), (97, 47), (75, 29), (61, 13), (75, 53),

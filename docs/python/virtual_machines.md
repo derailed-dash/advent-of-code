@@ -79,14 +79,12 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import islice
 
-
 @dataclass(frozen=True, slots=True)
 class Instruction:
     """Immutable decoded assembly instruction."""
 
     op: str
     args: tuple[str, ...]
-
 
 def parse_program(raw: str) -> list[Instruction]:
     """Parse assembly lines into typed Instruction records."""
@@ -97,11 +95,9 @@ def parse_program(raw: str) -> list[Instruction]:
             program.append(Instruction(parts[0], tuple(parts[1:])))
     return program
 
-
 def arg(token: str, regs: dict[str, int]) -> int:
     """Resolve an operand token as either a register value or an integer literal."""
     return regs[token] if token in regs else int(token)
-
 
 def step_vm(instr: Instruction, ip: int, regs: dict[str, int]) -> tuple[int, int | None]:
     """Execute one instruction, returning ``(next_ip, optional_output)``."""
@@ -125,7 +121,6 @@ def step_vm(instr: Instruction, ip: int, regs: dict[str, int]) -> tuple[int, int
             return ip + 1, arg(src, regs)
         case _:
             raise ValueError(f"Unsupported instruction: {instr}")
-
 
 def execute_vm(
     program: list[Instruction],
@@ -155,7 +150,6 @@ def execute_vm(
             emitted += 1
             yield output
 
-
 def is_valid_clock(program: list[Instruction], candidate_a: int, sample_len: int = 20) -> bool:
     """Verify the VM emits at least ``sample_len`` alternating ``0, 1, 0, 1, ...`` ticks."""
     try:
@@ -163,7 +157,6 @@ def is_valid_clock(program: list[Instruction], candidate_a: int, sample_len: int
         return all(next(stream, None) == idx % 2 for idx in range(sample_len))
     except RuntimeError:
         return False
-
 
 clock_prog = parse_program(
     """
@@ -193,7 +186,6 @@ Trying to manage partial instruction timers inside an imperative `tick()` state 
 ```python
 from collections.abc import Iterator
 
-
 def clock_states(raw: str) -> Iterator[int]:
     """Yield register X during each individual clock tick (1-based sequence)."""
     x = 1
@@ -208,7 +200,6 @@ def clock_states(raw: str) -> Iterator[int]:
             case other:
                 raise ValueError(f"Unexpected CRT instruction: {other}")
 
-
 def render_crt(raw: str, *, width: int = 8) -> list[str]:
     """Render pixels where a 3-pixel sprite centred at X overlaps beam column."""
     rows: list[str] = []
@@ -222,7 +213,6 @@ def render_crt(raw: str, *, width: int = 8) -> list[str]:
     if current_row:
         rows.append("".join(current_row))
     return rows
-
 
 crt_sample = """
 noop
@@ -265,11 +255,9 @@ There is a subtle catch in [2016 Day 23](/2016/23): the `tgl` instruction mutate
 ```python
 type Op = tuple[str, list[str]]
 
-
 def arg(token: str, regs: dict[str, int]) -> int:
     """Resolve an operand token as either a register value or an integer literal."""
     return regs[token] if token in regs else int(token)
-
 
 def try_fold_multiply(ops: list[Op], ip: int, regs: dict[str, int]) -> int | None:
     """Fold a 6-instruction multiply-accumulate loop at ``ip`` into a direct update."""
@@ -299,7 +287,6 @@ def try_fold_multiply(ops: list[Op], ip: int, regs: dict[str, int]) -> int | Non
             return ip + 6
     return None
 
-
 def toggle_at(ops: list[Op], target: int) -> None:
     """Toggle a single instruction in memory using 2016 Day 23 rules."""
     if not 0 <= target < len(ops):
@@ -310,7 +297,6 @@ def toggle_at(ops: list[Op], target: int) -> None:
     else:
         new_op = "cpy" if t_op == "jnz" else "jnz"
     ops[target] = (new_op, t_args)
-
 
 def step_assembunny(ops: list[Op], ip: int, regs: dict[str, int]) -> int:
     """Execute one Assembunny instruction (supporting ``tgl``) and return next ``ip``."""
@@ -334,7 +320,6 @@ def step_assembunny(ops: list[Op], ip: int, regs: dict[str, int]) -> int:
             raise ValueError(f"Unknown instruction: {op} {args}")
     return ip + 1
 
-
 def run_assembunny_folded(raw: str, initial_a: int) -> int:
     """Execute Assembunny with runtime peephole folding and self-modifying ``tgl``."""
     regs: dict[str, int] = {"a": initial_a, "b": 0, "c": 0, "d": 0}
@@ -349,7 +334,6 @@ def run_assembunny_folded(raw: str, initial_a: int) -> int:
         ip = folded_ip if folded_ip is not None else step_assembunny(ops, ip, regs)
 
     return regs["a"]
-
 
 mul_prog = """
 cpy a b
@@ -417,7 +401,6 @@ def find_quine_a(program: list[int]) -> int | None:
 
     return dfs(len(program) - 1, 0)
 
-
 assert find_quine_a([0, 3, 5, 4, 3, 0]) == 117440
 ```
 
@@ -434,7 +417,6 @@ def run_scrambled(a: int) -> list[int]:
         out.append(b & 7)
         a >>= 3
     return out
-
 
 def find_scrambled_a(program: list[int]) -> int | None:
     """Reconstruct smallest A for the synthetic XOR-shifted 3-bit loop."""
@@ -460,7 +442,6 @@ def find_scrambled_a(program: list[int]) -> int | None:
 
     return dfs(len(program) - 1, 0)
 
-
 sample_target = run_scrambled(42_197)
 recovered_a = find_scrambled_a(sample_target)
 assert recovered_a is not None
@@ -484,7 +465,6 @@ Since an acyclic wire graph is just a DAG, turning it inside out with [`@functoo
 
 ```python
 from functools import cache
-
 
 def evaluate_circuit(lines: list[str]) -> dict[str, int]:
     """Build and lazily evaluate a 16-bit combinational gate circuit."""
@@ -514,7 +494,6 @@ def evaluate_circuit(lines: list[str]) -> dict[str, int]:
                 raise ValueError(f"Unsupported gate expression: {other}")
 
     return {wire: eval_wire(wire) for wire in expressions}
-
 
 day7_sample = [
     "123 -> x",
@@ -554,7 +533,6 @@ Checking those four topological rules over the static gate list finds every cros
 from collections import defaultdict
 from dataclasses import dataclass
 
-
 @dataclass(frozen=True, slots=True)
 class Gate:
     """Two-input combinational logic gate."""
@@ -563,7 +541,6 @@ class Gate:
     op: str
     right: str
     out: str
-
 
 def find_swapped_adder_wires(gates: list[Gate], highest_z: str) -> list[str]:
     """Flag wires violating 4-rule ripple-carry full-adder topology."""
@@ -603,7 +580,6 @@ def find_swapped_adder_wires(gates: list[Gate], highest_z: str) -> list[str]:
             suspicious.add(g.out)
 
     return sorted(suspicious)
-
 
 valid_adder_lines = [
     ("x00", "XOR", "y00", "z00"),

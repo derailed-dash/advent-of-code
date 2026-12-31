@@ -43,7 +43,6 @@ Key implementation rules:
 from collections import deque
 from aoc_common import Grid, Point
 
-
 def bfs_shortest_distance(
     grid: Grid[str],
     start: Point,
@@ -96,7 +95,6 @@ from collections.abc import Callable, Iterable
 from heapq import heappop, heappush
 from itertools import count
 
-
 def dijkstra[State](
     start: State,
     is_goal: Callable[[State], bool],
@@ -123,7 +121,6 @@ def dijkstra[State](
                 heappush(frontier, (new_cost, next(tie_breaker), nxt))
 
     return None
-
 
 def reconstruct_path[State](
     came_from: dict[State, State | None],
@@ -174,7 +171,6 @@ from heapq import heappop, heappush
 from itertools import count
 from aoc_common import Grid, Point
 
-
 def astar[State](
     start: State,
     is_goal: Callable[[State], bool],
@@ -204,7 +200,6 @@ def astar[State](
                 heappush(frontier, (f_score, tentative_g, next(tie_breaker), nxt))
 
     return None
-
 
 def grid_astar_cost(grid: Grid[str], start: Point, goal: Point) -> int | None:
     """Find minimum cost through integer-weighted Grid cells using Manhattan A*."""

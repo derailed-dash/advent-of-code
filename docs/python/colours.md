@@ -31,7 +31,6 @@ Since Python 3.11, [`enum.StrEnum`](https://docs.python.org/3/library/enum.html#
 ```python
 from enum import StrEnum
 
-
 class Ansi(StrEnum):
     RESET = "\x1b[0m"
     BOLD = "\x1b[1m"
@@ -40,12 +39,10 @@ class Ansi(StrEnum):
     YELLOW = "\x1b[33m"
     CYAN = "\x1b[36m"
 
-
 def paint(text: str, *styles: Ansi) -> str:
     """Wrap text with one or more ANSI sequences and reset afterward."""
     prefix = "".join(styles)
     return f"{prefix}{text}{Ansi.RESET}"
-
 
 if __name__ == "__main__":
     print(paint("Part 1 solved!", Ansi.BOLD, Ansi.GREEN))

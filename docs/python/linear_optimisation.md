@@ -76,13 +76,11 @@ Python's built-in arbitrary-precision `int` and `divmod()` eliminate floating-po
 ```python
 from typing import NamedTuple
 
-
 class Vec2(NamedTuple):
     """2D integer vector for button offsets or target coordinates."""
 
     x: int
     y: int
-
 
 def solve_claw_cramer(btn_a: Vec2, btn_b: Vec2, prize: Vec2) -> tuple[int, int] | None:
     """Solve ``a * btn_a + b * btn_b = prize`` over non-negative integers via Cramer's rule."""
@@ -97,7 +95,6 @@ def solve_claw_cramer(btn_a: Vec2, btn_b: Vec2, prize: Vec2) -> tuple[int, int] 
     if rem_a == 0 and rem_b == 0 and a_presses >= 0 and b_presses >= 0:
         return a_presses, b_presses
     return None
-
 
 # Sample machines from 2024 Day 13
 machines = [
@@ -144,13 +141,11 @@ Because \\(k(k - 1)\\) is always even, integer division by `2` works exact even 
 from collections.abc import Sequence
 from fractions import Fraction
 
-
 def extrapolate_quadratic_012(p0: int, p1: int, p2: int, target_k: int) -> int:
     """Extrapolate integer-valued quadratic ``p(k)`` from values at ``k = 0, 1, 2``."""
     d1 = p1 - p0
     d2 = p2 - 2 * p1 + p0
     return p0 + target_k * d1 + (target_k * (target_k - 1) // 2) * d2
-
 
 def fit_quadratic_exact(points: Sequence[tuple[int, int]]) -> tuple[Fraction, Fraction, Fraction]:
     """Fit exact rational coefficients ``(a, b, c)`` for ``a*x^2 + b*x + c`` from three points."""
@@ -166,7 +161,6 @@ def fit_quadratic_exact(points: Sequence[tuple[int, int]]) -> tuple[Fraction, Fr
     b = d01 - a * (x0 + x1)
     c = Fraction(y0) - a * x0 * x0 - b * x0
     return a, b, c
-
 
 # Equidistant sequence p(k) = 10k^2 + 20k + 10 evaluated at k = 5
 assert extrapolate_quadratic_012(10, 40, 90, 5) == 360
@@ -214,7 +208,6 @@ Two guardrails matter in practice:
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
-
 def min_button_presses(
     num_counters: int,
     buttons: list[tuple[int, ...]],
@@ -242,7 +235,6 @@ def min_button_presses(
     if not np.array_equal(matrix_a @ presses, target):
         raise ValueError("Rounded MILP vector failed exact integer verification")
     return int(np.sum(presses))
-
 
 # Three sample machines from 2025 Day 10
 day10_samples = [
@@ -278,12 +270,10 @@ from typing import Any
 import numpy as np
 from scipy.optimize import minimize_scalar
 
-
 def min_linear_fuel(positions: np.ndarray) -> int:
     """Minimise L1 distance sum using the exact integer median."""
     target = int(np.rint(np.median(positions)))
     return int(np.sum(np.abs(positions - target)))
-
 
 def min_triangular_fuel_scipy(positions: np.ndarray) -> int:
     """Minimise triangular fuel cost via 1D convex search checked at adjacent integers."""
@@ -304,7 +294,6 @@ def min_triangular_fuel_scipy(positions: np.ndarray) -> int:
         for p in candidates
     )
 
-
 def min_triangular_fuel_mean(positions: np.ndarray) -> int:
     """Minimise triangular fuel cost analytically within 0.5 of the sample mean."""
     mean = float(np.mean(positions))
@@ -313,7 +302,6 @@ def min_triangular_fuel_mean(positions: np.ndarray) -> int:
         int(np.sum((d := np.abs(positions - p)) * (d + 1) // 2))
         for p in candidates
     )
-
 
 crabs = np.array([16, 1, 2, 0, 4, 2, 7, 1, 2, 14], dtype=int)
 assert min_linear_fuel(crabs) == 37
@@ -340,7 +328,6 @@ Rather than rewriting that `while` loop each December, extract a generic PEP 695
 ```python
 from collections.abc import Iterable, Mapping
 
-
 def resolve_unique_assignments[K, V](candidates: Mapping[K, Iterable[V]]) -> dict[K, V]:
     """Resolve a 1-to-1 assignment by iteratively peeling forced singletons."""
     remaining: dict[K, set[V]] = {key: set(values) for key, values in candidates.items()}
@@ -364,7 +351,6 @@ def resolve_unique_assignments[K, V](candidates: Mapping[K, Iterable[V]]) -> dic
                 raise ValueError("Candidate set became empty during constraint propagation")
 
     return resolved
-
 
 # Sample allergen candidates after intersecting food lists (2020 Day 21)
 allergen_candidates = {
@@ -426,7 +412,6 @@ def solve_paired_stack_bounds(
     if stack:
         raise ValueError("Unmatched push blocks remain on stack")
     return "".join(str(d) for d in digits)
-
 
 # Synthetic 4-block trace: d2 == d1 + 2 and d3 == d0 + 3
 synthetic_alu = [

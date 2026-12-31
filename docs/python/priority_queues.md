@@ -103,7 +103,6 @@ Alternatively, if your state objects are immutable value types (like [`aoc_commo
 ```python
 from dataclasses import dataclass, field
 
-
 @dataclass(frozen=True, order=True, slots=True)
 class SearchNode:
     cost: int

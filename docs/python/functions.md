@@ -273,7 +273,6 @@ def make_multiplier(factor: int, *, offset: int = 0) -> Button:
     """Create a Button whose lambda captures its own `factor` and `offset`."""
     return Button(f"[*{factor}]", lambda val: val * factor + offset)
 
-
 buttons = [make_multiplier(f) for f in [2, 3, 10]]
 print([btn.apply(5) for btn in buttons])
 
@@ -303,22 +302,17 @@ In Advent of Code, it is especially clean whenever every branch shares the **sam
 ```python
 from collections.abc import Callable
 
-
 def op_inc(regs: dict[str, int], reg: str) -> None:
     regs[reg] += 1
-
 
 def op_dec(regs: dict[str, int], reg: str) -> None:
     regs[reg] -= 1
 
-
 def op_tpl(regs: dict[str, int], reg: str) -> None:
     regs[reg] *= 3
 
-
 def op_hlf(regs: dict[str, int], reg: str) -> None:
     regs[reg] //= 2
-
 
 OPCODES: dict[str, Callable[[dict[str, int], str], None]] = {
     "inc": op_inc,
@@ -326,7 +320,6 @@ OPCODES: dict[str, Callable[[dict[str, int], str], None]] = {
     "tpl": op_tpl,
     "hlf": op_hlf,
 }
-
 
 def run_program(program: list[str]) -> dict[str, int]:
     """Execute a small sequence of register instructions using a dispatch table."""
@@ -339,7 +332,6 @@ def run_program(program: list[str]) -> dict[str, int]:
             )
         handler(registers, reg)
     return registers
-
 
 sample = ["inc a", "tpl a", "inc a", "hlf a"]
 print(run_program(sample))

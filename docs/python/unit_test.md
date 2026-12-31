@@ -95,7 +95,6 @@ Unlike `unittest`, `pytest` requires no boilerplate classes — just plain `def 
 import pytest
 import aoc_common.aoc_commons as ac
 
-
 @pytest.mark.parametrize(
     ("value", "base", "expected"),
     [
@@ -106,7 +105,6 @@ import aoc_common.aoc_commons as ac
 )
 def test_to_base_n(value: int, base: int, expected: str) -> None:
     assert ac.to_base_n(value, base) == expected
-
 
 def test_invalid_base_raises() -> None:
     with pytest.raises(ValueError):
@@ -154,7 +152,6 @@ import rope_bridge  # Import the solution module to test
 
 SAMPLE_INPUT_FILE = Path(__file__).parent / "input" / "sample_input.txt"
 
-
 class TestRopeBridge(unittest.TestCase):
     """Set up data using sample input and assert correct results."""
     
@@ -173,7 +170,6 @@ class TestRopeBridge(unittest.TestCase):
     def test_part_2(self) -> None:
         expected = 36
         self.assertEqual(len(rope_bridge.pull_rope(self.data, 10)), expected)
-
 
 if __name__ == "__main__":
     unittest.main()

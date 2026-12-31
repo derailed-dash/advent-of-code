@@ -77,14 +77,12 @@ SCRIPT_DIR = Path(__file__).parent
 INPUT_FILE = SCRIPT_DIR / "input" / "sample_input.txt"
 # INPUT_FILE = SCRIPT_DIR / "input" / "input.txt"
 
-
 def main() -> None:
     """Read input lines and log them for inspection."""
     with open(INPUT_FILE, encoding="utf-8") as f:
         data = f.read().splitlines()
 
     logger.debug(data)
-
 
 if __name__ == "__main__":
     t1 = time.perf_counter()
@@ -162,21 +160,17 @@ PART2_SAMPLES: list[ac.SampleInput] = [
     (locations.input_dir / "sample_input_part_1.txt", None),  # or sample_input_part_2.txt if Part 2 differs
 ]
 
-
 def parse_input(raw: str) -> list[str]:
     """Parse raw puzzle input into a fresh structure per part."""
     return raw.splitlines()
-
 
 def part1(data: list[str]) -> int | str | None:
     """Solve Part 1 and return the answer (or ``None`` while unimplemented)."""
     return None
 
-
 def part2(data: list[str]) -> int | str | None:
     """Solve Part 2 and return the answer (or ``None`` while unimplemented)."""
     return None
-
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run sample validation and puzzle parts via the shared Rich runner."""
@@ -192,7 +186,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         logger=logger,
         argv=argv,
     )
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -264,7 +264,6 @@ Finding the exact button presses \\( a \\) and \\( b \\) to reach the prize is a
 ```python
 import sympy
 
-
 def solve_claw_machine(ax: int, ay: int, bx: int, by: int, px: int, py: int) -> int:
     a, b = sympy.symbols("a b", integer=True)
     eq1 = sympy.Eq(a * ax + b * bx, px)

@@ -77,7 +77,6 @@ For direct state lookup, store `seen: dict[S, int]` mapping each hashable state 
 ```python
 from collections.abc import Callable, Hashable
 
-
 def extrapolate_cycle[S: Hashable, R](
     initial_state: S,
     step_fn: Callable[[S], S],
@@ -110,7 +109,6 @@ def extrapolate_cycle[S: Hashable, R](
 
     return history[-1]
 
-
 def reallocate_banks(banks: tuple[int, ...]) -> tuple[int, ...]:
     """Perform one AoC 2017 Day 6 memory reallocation cycle."""
     arr = list(banks)
@@ -123,7 +121,6 @@ def reallocate_banks(banks: tuple[int, ...]) -> tuple[int, ...]:
     for offset in range(1, extra + 1):
         arr[(idx + offset) % count] += 1
     return tuple(arr)
-
 
 # Example 1: Lead-in 0 -> 1 -> 2, then period-3 loop 2 -> 3 -> 4 -> 2
 transitions = {0: 1, 1: 2, 2: 3, 3: 4, 4: 2}
@@ -147,7 +144,6 @@ You cannot look up step `1_000_000_000_000` directly in `seen` because the absol
 
 ```python
 from collections.abc import Callable, Hashable
-
 
 def jump_cumulative_cycle[K: Hashable, State](
     initial_state: State,
@@ -181,7 +177,6 @@ def jump_cumulative_cycle[K: Hashable, State](
 
     return metric + skipped_gain
 
-
 def toy_growing_step(state: tuple[int, int]) -> tuple[tuple[int, int], int, int]:
     """Toy tower: lead-in +5 height over 2 steps, then period-3 cycle adding +10 per cycle."""
     pos, total_height = state
@@ -189,7 +184,6 @@ def toy_growing_step(state: tuple[int, int]) -> tuple[tuple[int, int], int, int]
     nxt, dh = deltas[pos]
     new_height = total_height + dh
     return (nxt, new_height), nxt, new_height
-
 
 assert jump_cumulative_cycle((0, 0), toy_growing_step, 123) == 408
 ```
@@ -235,7 +229,6 @@ Never blindly break on the first goal hit and call `math.lcm`. Walk until the un
 import math
 from collections.abc import Callable, Hashable, Sequence
 
-
 def synchronise_zero_offset_cycles[S: Hashable](
     starts: Sequence[S],
     step_fn: Callable[[S], S],
@@ -274,7 +267,6 @@ def synchronise_zero_offset_cycles[S: Hashable](
 
     return math.lcm(*periods)
 
-
 # Sample graph from 2023 Day 8 Part 2
 sample_graph = {
     "11A": ("11B", "XXX"),
@@ -288,12 +280,10 @@ sample_graph = {
 }
 instr = "LR"
 
-
 def ghost_step(node_step: tuple[str, int]) -> tuple[str, int]:
     node, idx = node_step
     left, right = sample_graph[node]
     return (left if instr[idx] == "L" else right, (idx + 1) % len(instr))
-
 
 assert synchronise_zero_offset_cycles(
     [("11A", 0), ("22A", 0)],
@@ -340,7 +330,6 @@ def turn_dial(pos: int, direction: str, steps: int, dial_size: int = 100) -> tup
     mirrored = (dial_size - pos) % dial_size
     crossings, _ = divmod(mirrored + steps, dial_size)
     return (pos - steps) % dial_size, crossings
-
 
 # 2025 Day 1 dial wrapping (L5 from 2 -> 97, 1 crossing; L100 from 0 -> 0, 1 crossing)
 assert turn_dial(2, "L", 5) == (97, 1)
@@ -417,7 +406,6 @@ Even better, using `math.lcm` instead of plain multiplication means this 12-line
 import math
 from collections.abc import Sequence
 
-
 def solve_congruences_sieve(congruences: Sequence[tuple[int, int]]) -> tuple[int, int]:
     """Solve t == rem (mod m) iteratively via LCM step-sieving.
 
@@ -437,7 +425,6 @@ def solve_congruences_sieve(congruences: Sequence[tuple[int, int]]) -> tuple[int
                 raise ValueError(f"Incompatible congruence: t == {rem} (mod {mod})")
         step = next_step
     return t, step
-
 
 # 2020 Day 13 sample schedule: "7,13,x,x,59,x,31,19" -> 1068781
 buses = [(-offset, int(b)) for offset, b in enumerate("7,13,x,x,59,x,31,19".split(",")) if b != "x"]
@@ -463,7 +450,6 @@ Thanks to Python's built-in `pow(partial, -1, mod)`, that closed-form textbook f
 import math
 from collections.abc import Sequence
 
-
 def solve_crt_coprime(congruences: Sequence[tuple[int, int]]) -> int:
     """Closed-form CRT using pow(M_i, -1, m_i) for pairwise coprime moduli."""
     total_mod = math.prod(mod for _, mod in congruences)
@@ -473,7 +459,6 @@ def solve_crt_coprime(congruences: Sequence[tuple[int, int]]) -> int:
         inverse = pow(partial, -1, mod)  # Raises ValueError if not coprime
         total += (rem % mod) * partial * inverse
     return total % total_mod
-
 
 buses = [(-offset, int(b)) for offset, b in enumerate("7,13,x,x,59,x,31,19".split(",")) if b != "x"]
 assert solve_crt_coprime(buses) == 1068781

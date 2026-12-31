@@ -160,7 +160,6 @@ Note how each `return` is the product of `n` and the previous return value.
 ```python
 from collections.abc import Callable
 
-
 class RecursionTracer:
     """ 
     A decorator class to trace the execution flow of recursive functions.

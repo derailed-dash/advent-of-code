@@ -89,7 +89,6 @@ Note that with a frozen dataclass, you can't modify any attributes after the `__
 ```python
 from dataclasses import dataclass, field
 
-
 @dataclass(frozen=True)
 class Rectangle:
     width: int
@@ -107,7 +106,6 @@ Useful for not only setting defaults, but also for changing field behaviour. For
 
 ```python
 from dataclasses import dataclass, field
-
 
 @dataclass(frozen=True, eq=True)
 class Amphipod:
@@ -128,7 +126,6 @@ Also, we have defined two class variables:
 ```python
 from dataclasses import dataclass, field
 from typing import ClassVar
-
 
 @dataclass
 class Robot:
@@ -173,7 +170,6 @@ While you can define a `NamedTuple` using functional syntax, the modern and pref
 ```python
 from typing import NamedTuple
 
-
 class Point(NamedTuple):
     x: int
     y: int
@@ -184,7 +180,6 @@ class Point(NamedTuple):
     @property
     def manhattan_distance(self) -> int:
         return abs(self.x) + abs(self.y)
-
 
 # Usage
 p1 = Point(1, 2)

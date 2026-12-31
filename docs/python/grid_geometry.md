@@ -98,7 +98,6 @@ import math
 from collections.abc import Sequence
 from itertools import pairwise
 
-
 def shoelace_twice_area(vertices: Sequence[tuple[int, int]]) -> int:
     """Return twice the polygon area as an exact integer using itertools.pairwise."""
     if len(vertices) < 3:
@@ -106,7 +105,6 @@ def shoelace_twice_area(vertices: Sequence[tuple[int, int]]) -> int:
     closed = [*vertices, vertices[0]]
     cross_sum = sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in pairwise(closed))
     return abs(cross_sum)
-
 
 def boundary_lattice_points(vertices: Sequence[tuple[int, int]]) -> int:
     """Count integer lattice points lying on all edges of a lattice polygon."""
@@ -118,7 +116,6 @@ def boundary_lattice_points(vertices: Sequence[tuple[int, int]]) -> int:
     closed = [*vertices, vertices[0]]
     return sum(math.gcd(abs(x2 - x1), abs(y2 - y1)) for (x1, y1), (x2, y2) in pairwise(closed))
 
-
 def pick_lattice_counts(vertices: Sequence[tuple[int, int]]) -> tuple[int, int, int]:
     """Return ``(area, interior_points, inclusive_points)`` via Shoelace and Pick's Theorem."""
     twice_area = shoelace_twice_area(vertices)
@@ -128,7 +125,6 @@ def pick_lattice_counts(vertices: Sequence[tuple[int, int]]) -> tuple[int, int, 
     interior = (twice_area - boundary) // 2 + 1
     inclusive = (twice_area + boundary) // 2 + 1
     return twice_area // 2, interior, inclusive
-
 
 # Verify directly against the diagram L-polygon: A = 14, b = 18, i = 6
 l_polygon = [(0, 0), (5, 0), (5, 2), (2, 2), (2, 4), (0, 4)]
@@ -140,7 +136,6 @@ Applied to the public `2023 Day 18` sample dig plan in [`/2023/`](/2023/) (see t
 
 ```python
 from itertools import pairwise
-
 
 def lagoon_volume(steps: list[tuple[str, int]]) -> int:
     """Compute inclusive 1x1 cell volume directly from orthogonal dig steps."""
@@ -156,7 +151,6 @@ def lagoon_volume(steps: list[tuple[str, int]]) -> int:
 
     twice_area = abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in pairwise(vertices)))
     return (twice_area + boundary) // 2 + 1
-
 
 dig_sample = [
     ("R", 6, "#70c710"), ("D", 5, "#0dc571"), ("L", 2, "#5713f0"), ("D", 2, "#d2c081"),
@@ -197,7 +191,6 @@ Once you replace the starting `S` marker with its real pipe symbol, the entire p
 ```python
 from collections.abc import Sequence
 
-
 def count_enclosed_scanline(grid_lines: Sequence[str], loop_coords: set[tuple[int, int]]) -> int:
     """Count non-loop tiles enclosed by an orthogonal pipe loop via scanline parity."""
     enclosed = 0
@@ -213,7 +206,6 @@ def count_enclosed_scanline(grid_lines: Sequence[str], loop_coords: set[tuple[in
             elif inside:
                 enclosed += 1
     return enclosed
-
 
 pipe_sample = [
     "...........",
@@ -246,17 +238,14 @@ from collections.abc import Sequence
 from itertools import combinations, pairwise
 from typing import NamedTuple
 
-
 class Vertex(NamedTuple):
     """Immutable 2D integer vertex."""
 
     x: int
     y: int
 
-
 type VerticalEdge = tuple[int, int, int]    # (x, y_min, y_max)
 type HorizontalEdge = tuple[int, int, int]  # (x_min, x_max, y)
-
 
 def extract_orthogonal_edges(
     vertices: Sequence[Vertex],
@@ -273,7 +262,6 @@ def extract_orthogonal_edges(
             raise ValueError(f"Non-orthogonal segment from {p1} to {p2}")
     return vertical, horizontal
 
-
 def is_point_inside(
     px: float,
     py: float,
@@ -286,7 +274,6 @@ def is_point_inside(
             crossings += 1
     return crossings % 2 == 1
 
-
 def _point_in_or_on(
     px: float,
     py: float,
@@ -298,7 +285,6 @@ def _point_in_or_on(
         hy == py and hx1 <= px <= hx2 for hx1, hx2, hy in horizontal_edges
     )
     return on_edge or is_point_inside(px, py, vertical_edges)
-
 
 def rect_strictly_inside_polygon(
     p1: Vertex,
@@ -346,7 +332,6 @@ def rect_strictly_inside_polygon(
             return False
 
     return True
-
 
 red_tiles = [
     Vertex(7, 1), Vertex(11, 1), Vertex(11, 7), Vertex(9, 7),
@@ -399,7 +384,6 @@ _CORNER_OFFSETS: tuple[tuple[tuple[int, int], tuple[int, int], tuple[int, int]],
     ((0, 1), (1, 0), (1, 1)),      # South-East
 )
 
-
 def count_polygon_corners(region: set[tuple[int, int]]) -> int:
     """Count straight polygon sides of a 4-connected grid region via 2x2 corners."""
     corners = 0
@@ -411,7 +395,6 @@ def count_polygon_corners(region: set[tuple[int, int]]) -> int:
             if (not in_n1 and not in_n2) or (in_n1 and in_n2 and not in_diag):
                 corners += 1
     return corners
-
 
 # Verify on the 2024 Day 12 10x10 sample map -> 1206
 garden_sample = [
@@ -461,7 +444,6 @@ from collections.abc import Sequence
 
 from aoc_common import Point, bounding_box
 
-
 def largest_finite_voronoi_area(seeds: Sequence[Point]) -> int:
     """Find the largest finite Manhattan Voronoi area inside the seeds' bounding box."""
     tl, br = bounding_box(seeds)
@@ -482,7 +464,6 @@ def largest_finite_voronoi_area(seeds: Sequence[Point]) -> int:
 
     return max((area for seed, area in areas.items() if seed not in infinite), default=0)
 
-
 sample_seeds = [Point(1, 1), Point(1, 6), Point(8, 3), Point(3, 4), Point(5, 5), Point(8, 9)]
 assert largest_finite_voronoi_area(sample_seeds) == 17
 ```
@@ -498,11 +479,9 @@ Under that rotation, every tilted Manhattan diamond of radius \\(r\\) becomes an
 ```python
 from collections.abc import Sequence
 
-
 def to_chebyshev(x: int, y: int) -> tuple[int, int]:
     """Rotate Manhattan coordinates 45 degrees so L1 diamonds become axis-aligned squares."""
     return (x + y, x - y)
-
 
 def max_manhattan_distance(points: Sequence[tuple[int, int]]) -> int:
     """Compute maximum pairwise Manhattan distance in O(n) via Chebyshev rotation."""
@@ -512,7 +491,6 @@ def max_manhattan_distance(points: Sequence[tuple[int, int]]) -> int:
     us = [u for u, _ in rotated]
     vs = [v for _, v in rotated]
     return max(max(us) - min(us), max(vs) - min(vs))
-
 
 pts = [(1, 1), (1, 6), (8, 3), (3, 4), (5, 5), (8, 9)]
 assert max_manhattan_distance(pts) == 15

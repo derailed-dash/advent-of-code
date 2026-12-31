@@ -64,7 +64,6 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import NamedTuple
 
-
 class Span(NamedTuple):
     """Half-open integer interval ``[start, stop)``."""
 
@@ -107,7 +106,6 @@ class Span(NamedTuple):
         """Translate both endpoints by ``offset``."""
         return Span(self.start + offset, self.stop + offset)
 
-
 def merge_spans(spans: Iterable[Span]) -> list[Span]:
     """Coalesce overlapping and touching half-open spans in ascending order."""
     ordered = sorted(s for s in spans if s.length > 0)
@@ -122,7 +120,6 @@ def merge_spans(spans: Iterable[Span]) -> list[Span]:
         else:
             merged.append(cur)
     return merged
-
 
 s1 = Span.from_inclusive(3, 5)
 s2 = Span.from_inclusive(6, 8)
@@ -151,7 +148,6 @@ from collections.abc import Iterable, Sequence
 
 # Reuses Span and merge_spans defined above
 
-
 def find_allowed_spans(blocked: Iterable[Span], bound: Span) -> list[Span]:
     """Return sorted uncovered sub-spans inside ``bound``."""
     if bound.length == 0:
@@ -162,7 +158,6 @@ def find_allowed_spans(blocked: Iterable[Span], bound: Span) -> list[Span]:
             break
         allowed.extend(allowed.pop().subtract(block))
     return allowed
-
 
 def find_beacon_gap(
     sensors: Sequence[tuple[int, int, int]],
@@ -184,7 +179,6 @@ def find_beacon_gap(
         if merged[0].stop < bound.stop:
             return (merged[0].stop, y)
     return None
-
 
 blocked_sample = [
     Span.from_inclusive(5, 8),
@@ -233,14 +227,12 @@ from typing import NamedTuple
 
 # Reuses Span and merge_spans defined above
 
-
 class MapRule(NamedTuple):
     """Piecewise shift rule applying ``offset`` across ``[src_start, src_stop)``."""
 
     src_start: int
     src_stop: int
     offset: int
-
 
 def apply_stage(spans: list[Span], rules: Sequence[MapRule]) -> list[Span]:
     """Propagate ``spans`` through one mapping stage without double-shifting."""
@@ -263,7 +255,6 @@ def apply_stage(spans: list[Span], rules: Sequence[MapRule]) -> list[Span]:
         remaining = next_remaining
 
     return merge_spans(mapped + remaining)
-
 
 seed_spans = [Span(79, 79 + 14), Span(55, 55 + 13)]
 almanac_stages = [
@@ -307,7 +298,6 @@ import math
 type Box = dict[str, Span]
 type Rule = tuple[str | None, str | None, int | None, str]
 
-
 def split_span(span: Span, op: str, threshold: int) -> tuple[Span, Span]:
     """Split ``span`` into ``(matching, non_matching)`` sub-spans."""
     if op == "<":
@@ -321,7 +311,6 @@ def split_span(span: Span, op: str, threshold: int) -> tuple[Span, Span]:
             Span(span.start, min(span.stop, threshold + 1)),
         )
     raise ValueError(f"Unsupported comparison operator: {op!r}")
-
 
 def count_accepted_boxes(workflows: dict[str, list[Rule]]) -> int:
     """Count distinct 4D points accepted by branching workflow rules."""
@@ -349,7 +338,6 @@ def count_accepted_boxes(workflows: dict[str, list[Rule]]) -> int:
 
     initial_box: Box = {axis: Span.from_inclusive(1, 4000) for axis in "xmas"}
     return walk("in", initial_box)
-
 
 sample_wf_text = """px{a<2006:qkq,m>2090:A,rfg}
 pv{a>1716:R,A}
@@ -408,7 +396,6 @@ from typing import NamedTuple
 
 # Reuses Span defined above
 
-
 class CuboidStep(NamedTuple):
     """Reactor instruction toggling a 3D half-open cuboid ``on`` or ``off``."""
 
@@ -416,7 +403,6 @@ class CuboidStep(NamedTuple):
     x: Span
     y: Span
     z: Span
-
 
 def count_active_voxels(steps: Sequence[CuboidStep]) -> int:
     """Count total active unit cubes via 3D coordinate compression."""
@@ -453,7 +439,6 @@ def count_active_voxels(steps: Sequence[CuboidStep]) -> int:
                     total += dxy * (zs[iz + 1] - zs[iz])
     return total
 
-
 mini_cuboids = [
     CuboidStep(True, Span.from_inclusive(10, 12), Span.from_inclusive(10, 12), Span.from_inclusive(10, 12)),
     CuboidStep(True, Span.from_inclusive(11, 13), Span.from_inclusive(11, 13), Span.from_inclusive(11, 13)),
@@ -472,7 +457,6 @@ Never allocate a million empty strings! Instead, build a 1D prefix-sum coordinat
 
 ```python
 from collections.abc import Sequence
-
 
 def expanded_galaxy_distances(grid: Sequence[str], expansion: int) -> int:
     """Sum pairwise Manhattan distances with empty rows/cols scaled to ``expansion``."""
@@ -497,7 +481,6 @@ def expanded_galaxy_distances(grid: Sequence[str], expansion: int) -> int:
         for i, (ax, ay) in enumerate(galaxies)
         for bx, by in galaxies[i + 1 :]
     )
-
 
 galaxy_sample = [
     "...#......",

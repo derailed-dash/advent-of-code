@@ -84,7 +84,6 @@ from itertools import product
 
 type Coord = tuple[int, ...]
 
-
 def step_conway(active: set[Coord], dimensions: int) -> set[Coord]:
     """Advance an N-dimensional Conway grid by one simultaneous generation."""
     offsets = [delta for delta in product((-1, 0, 1), repeat=dimensions) if any(delta)]
@@ -99,7 +98,6 @@ def step_conway(active: set[Coord], dimensions: int) -> set[Coord]:
         if n == 3 or (n == 2 and cell in active)
     }
 
-
 def parse_sparse(lines: list[str], dimensions: int) -> set[Coord]:
     """Convert 2D ASCII lines into sparse N-dimensional coordinates."""
     pad = (0,) * (dimensions - 2)
@@ -109,7 +107,6 @@ def parse_sparse(lines: list[str], dimensions: int) -> set[Coord]:
         for x, ch in enumerate(row)
         if ch == "#"
     }
-
 
 # 1. Verify the L-tromino diagram transition in 2D
 tromino: set[Coord] = {(1, 1), (1, 2), (2, 2)}
@@ -151,7 +148,6 @@ ALL_8_DIRS: tuple[Point2D, ...] = (
     (-1, 1),  (0, 1),  (1, 1),
 )
 
-
 def simulate_diffusion(lines: list[str], rounds: int) -> int:
     """Simulate sparse proposal-collision movement and return empty tiles in bounding box."""
     elves: set[Point2D] = {
@@ -192,7 +188,6 @@ def simulate_diffusion(lines: list[str], rounds: int) -> int:
     area = (max(xs) - min(xs) + 1) * (max(ys) - min(ys) + 1)
     return area - len(elves)
 
-
 grove_sample = [
     "....#..",
     "..###.#",
@@ -224,7 +219,6 @@ The clean pattern is tracking `(lit, bounds, void_lit)`:
 ```python
 type Point2D = tuple[int, int]
 
-
 def enhance_step(
     lit: set[Point2D],
     bounds: tuple[int, int, int, int],
@@ -252,7 +246,6 @@ def enhance_step(
 
     next_void_lit = algo[511 if void_lit else 0] == "#"
     return new_lit, new_bounds, next_void_lit
-
 
 toggling_algo = "#" + "." * 510 + "."
 tiny_lit: set[Point2D] = {(0, 0)}
@@ -286,7 +279,6 @@ from collections import deque
 
 from aoc_common import Grid, Point
 
-
 def step_octopi(grid: Grid[int]) -> int:
     """Advance octopus energy levels by one step and process BFS-style flash cascades."""
     flashed: set[Point] = set()
@@ -310,7 +302,6 @@ def step_octopi(grid: Grid[int]) -> int:
     for pt in flashed:
         grid[pt] = 0
     return len(flashed)
-
 
 octo_grid = Grid([
     [int(c) for c in row]
@@ -343,7 +334,6 @@ In [2021 Day 25](/2021/25) (*Sea Cucumber*), two herds migrate on a toroidal wra
 ```python
 type Point2D = tuple[int, int]
 
-
 def step_cucumbers(
     east: set[Point2D],
     south: set[Point2D],
@@ -373,7 +363,6 @@ def step_cucumbers(
             next_south.add((x, y))
 
     return next_east, next_south, moved
-
 
 cucumber_sample = [
     "v...>>.vv>",

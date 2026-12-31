@@ -42,7 +42,6 @@ Given unsorted closed intervals `[start, end]`, sort by start coordinate and coa
 ```python
 from collections.abc import Iterable, Sequence
 
-
 def merge_intervals(
     intervals: Iterable[Sequence[int]],
     *,
@@ -62,7 +61,6 @@ def merge_intervals(
             merged.append([start, end])
     return merged
 
-
 assert merge_intervals([[6, 8], [1, 9], [2, 4], [4, 7]]) == [[1, 9]]
 assert merge_intervals([[1, 5], [6, 8]], merge_adjacent=True) == [[1, 8]]
 ```
@@ -79,7 +77,6 @@ Use **exact-match search** (`binary_search`) when looking for a candidate return
 import operator
 from collections.abc import Callable
 from typing import Any
-
 
 def binary_search(
     target: Any,
@@ -102,7 +99,6 @@ def binary_search(
             high = candidate - 1
     return None
 
-
 def lower_bound(low: int, high: int, predicate: Callable[[int], bool]) -> int | None:
     """Return the smallest integer in ``[low, high]`` where monotonic ``predicate(x)`` is True."""
     best: int | None = None
@@ -115,7 +111,6 @@ def lower_bound(low: int, high: int, predicate: Callable[[int], bool]) -> int | 
             low = mid + 1
     return best
 
-
 def upper_bound(low: int, high: int, predicate: Callable[[int], bool]) -> int | None:
     """Return the largest integer in ``[low, high]`` where monotonic ``predicate(x)`` is True."""
     best: int | None = None
@@ -127,7 +122,6 @@ def upper_bound(low: int, high: int, predicate: Callable[[int], bool]) -> int | 
         else:
             high = mid - 1
     return best
-
 
 assert binary_search(225, 0, 20, lambda x: x**2) == 15
 assert lower_bound(0, 20, lambda x: x**2 >= 200) == 15
@@ -201,7 +195,6 @@ To enumerate all positive divisors of `num` in \\( O(\sqrt{n}) \\), iterate up t
 import math
 from functools import cache
 
-
 @cache
 def get_factors(num: int) -> set[int]:
     """Return all positive integer divisors of ``num``."""
@@ -215,7 +208,6 @@ def get_factors(num: int) -> set[int]:
             factors.add(num // i)
     return factors
 
-
 assert get_factors(12) == {1, 2, 3, 4, 6, 12}
 ```
 
@@ -227,7 +219,6 @@ Python provides built-ins `bin()`, `oct()`, and `hex()` for bases `2`, `8`, and 
 
 ```python
 _BASE_DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
-
 
 def to_base_n(number: int, base: int) -> str:
     """Convert any integer into its base-``n`` string representation for ``2 <= base <= 36``."""
@@ -244,7 +235,6 @@ def to_base_n(number: int, base: int) -> str:
         digits.append(_BASE_DIGITS[rem])
     return f"{sign}{''.join(reversed(digits))}"
 
-
 assert to_base_n(38, 5) == "123"
 assert to_base_n(-255, 16) == "-ff"
 ```
@@ -260,7 +250,6 @@ import time
 from collections.abc import Iterator
 
 logger = logging.getLogger(__name__)
-
 
 @contextlib.contextmanager
 def timer(description: str = "Execution time") -> Iterator[None]:

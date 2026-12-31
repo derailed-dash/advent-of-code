@@ -54,7 +54,6 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-
 def configure_basic_logging(log_file: Path | None = None, *, verbose: bool = False) -> None:
     """Configure standard console and optional file logging."""
     level = logging.DEBUG if verbose else logging.INFO

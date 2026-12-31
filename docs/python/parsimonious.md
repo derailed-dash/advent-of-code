@@ -93,7 +93,6 @@ EXPR_GRAMMAR = Grammar(
     """
 )
 
-
 class LeftToRightVisitor(NodeVisitor):
     """Evaluate nested arithmetic expressions strictly from left to right."""
 
@@ -120,7 +119,6 @@ class LeftToRightVisitor(NodeVisitor):
     def generic_visit(self, node: Node, visited_children: list[Any]) -> Any:
         return visited_children or node
 
-
 class AdditionFirstVisitor(LeftToRightVisitor):
     """Override only expr evaluation to apply addition before multiplication."""
 
@@ -133,7 +131,6 @@ class AdditionFirstVisitor(LeftToRightVisitor):
             else:
                 product_terms.append(rhs)
         return math.prod(product_terms)
-
 
 visitor = AdditionFirstVisitor()
 assert visitor.visit(EXPR_GRAMMAR.parse("((2 + 4 * 9) * (6 + 9 * 8 + 6) + 6)")) == 11664
@@ -172,7 +169,6 @@ CHUNK_GRAMMAR = Grammar(
     rangle = ">"
     """
 )
-
 
 def classify_bracket_line(line: str) -> str:
     """Return 'valid', 'incomplete', or 'corrupted@<idx>' for a bracket sequence."""

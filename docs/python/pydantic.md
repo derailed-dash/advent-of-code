@@ -1,6 +1,6 @@
 ---
 title: Pydantic — Validation, Parsing & Schemas
-description: "What Pydantic v2 is, when to use it versus dataclass, NamedTuple, or TypedDict, honest pros and cons, real-world use cases, and AoC-inspired text parsing examples."
+description: "What Pydantic is, when to use it versus dataclass, NamedTuple, or TypedDict, honest pros and cons, real-world use cases, and AoC-inspired text parsing examples."
 main_img:
   name: Pydantic — Validation, Parsing & Schemas
   link: /assets/images/pj_pydantic_hero.png
@@ -18,7 +18,7 @@ tags:
 ### Page Contents
 
 - [What Is Pydantic?](#what-is-pydantic)
-- [Core v2 Building Blocks](#core-v2-building-blocks)
+- [Core Building Blocks](#core-building-blocks)
 - [Common Real-World Use Cases](#common-real-world-use-cases)
 - [Pros and Cons](#pros-and-cons)
 - [Comparison: `TypedDict` vs `NamedTuple` vs `dataclass` vs `BaseModel`](#comparison-typeddict-vs-namedtuple-vs-dataclass-vs-basemodel)
@@ -32,23 +32,24 @@ tags:
 
 ## What Is Pydantic?
 
-In standard Python, type annotations (`age: int`) are **ignored at runtime** — they help editors and type checkers like `pyright`, but Python happily lets you pass `"not-a-number"` into a `@dataclass` field.
+In standard Python, type annotations (`age: int`) are **ignored at runtime** — they help editors and type checkers like `pyright`, but Python itself happily lets you pass `"not-a-number"` into an `age: int` field on a [`@dataclass`](/python/dataclasses).
 
-**Pydantic** (currently v2, backed by a Rust validation engine called `pydantic-core`) turns those exact same type annotations into **runtime parsers and validators**. When data crosses a trust or format boundary — JSON from an HTTP API, a `.env` file, an LLM response, or raw text lines — Pydantic validates every field, optionally coerces compatible types (such as `"42"` → `42`), raises a structured `ValidationError` if anything breaks your contract, and serialises back to Python dicts, JSON, or JSON Schema.
+**Pydantic** turns those exact same type annotations into **runtime parsers and validators**. When external data enters your program — JSON from an HTTP API, a `.env` file, an LLM response, or raw text lines — Pydantic validates every field, optionally coerces compatible types (such as `"42"` → `42`), raises a structured `ValidationError` if anything breaks your contract, and serialises back to Python dicts, JSON, or JSON Schema.
 
-![Validate once at the boundary: Raw Input flows into Pydantic BaseModel, branching to Typed Core or ValidationError](/assets/images/pj_pydantic_boundary_diagram.png){: .no-mat}
+![Validate once when data arrives: Raw Input flows into Pydantic BaseModel, branching to Typed Core or ValidationError](/assets/images/pj_pydantic_boundary_diagram.png){: .no-mat}
+
+Install it like this: 
 
 ```bash
 uv add pydantic
 ```
 
-## Core v2 Building Blocks
+## Core Building Blocks
 
 ```python
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
-
 
 class PuzzleConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -57,7 +58,6 @@ class PuzzleConfig(BaseModel):
     day: int = Field(ge=1, le=25)
     mode: Literal["sample", "real"] = "sample"
     debug: bool = False
-
 
 # Coerces compatible strings ("2026" -> 2026, "true" -> True) by default
 cfg = PuzzleConfig.model_validate(
@@ -77,8 +77,8 @@ except ValidationError as exc:
     print(exc.error_count(), "validation errors")
 ```
 
-Key v2 ideas to know upfront:
-- **`model_validate()` / `model_validate_json()`:** Validate from a Python `dict` or directly from a raw JSON `str`/`bytes` (faster, because JSON parsing happens inside `pydantic-core` in Rust).
+Key ideas to know upfront:
+- **`model_validate()` / `model_validate_json()`:** Validate from a Python `dict` or directly from a raw JSON `str`/`bytes` (the JSON helper is faster because it skips building an intermediate `dict`).
 - **Lax vs strict mode:** By default, Pydantic *parses* compatible inputs (`"1937"` → `1937`, `"true"` → `True`). Set `ConfigDict(strict=True)` — or pass `strict=True` to `model_validate(..., strict=True)` — when you want exact runtime types only.
 - **`extra="forbid"`:** Catches misspelled config keys and unexpected fields immediately instead of silently dropping them.
 - **`frozen=True`:** Makes instances immutable and hashable (when all field types are hashable), similar to `@dataclass(frozen=True)`.
@@ -99,16 +99,16 @@ Key v2 ideas to know upfront:
 - **One source of truth:** Type hints, runtime validation, serialisation, and JSON Schema all come from the same class definition — `pyright` and runtime behaviour stay aligned.
 - **Actionable error reporting:** `ValidationError` pinpoints *every* failing field, its input value, and why it failed in one pass, rather than stopping at the first `ValueError`.
 - **Dramatically less boilerplate:** Replaces dozens of lines of manual `int(...)`, `try`/`except`, key-existence checks, and range `if`/`elif` blocks.
-- **Fast for a validation library:** v2's Rust-backed `pydantic-core` parses and validates complex payloads far faster than hand-written pure-Python validation chains.
+- **Fast for a validation library:** Its compiled Rust validation engine parses and validates complex payloads far faster than hand-written pure-Python validation chains.
 - **Rich ecosystem:** First-class integration with FastAPI, `pydantic-settings`, modern AI SDKs, and JSON Schema tooling.
 
 ### Cons
 
-- **Third-party dependency:** Adds `pydantic` and `pydantic-core` (a compiled Rust extension) to your environment. For small standalone scripts or Advent of Code solvers, the stdlib is simpler and lighter.
+- **Third-party dependency:** Adds an extra external package (with a compiled extension) to your environment. For small standalone scripts or Advent of Code solvers, the stdlib is simpler and lighter.
 - **Per-object overhead in hot loops:** Creating millions of `BaseModel` instances inside a BFS frontier, Dijkstra priority queue, or DP cache is measurably slower and heavier than plain `tuple`, `NamedTuple`, or `@dataclass(frozen=True, slots=True)`.
 - **Implicit coercion can surprise you:** Lax mode happily turns `"123"` into `123` or `1` into `True` unless you opt into `strict=True`, which can mask upstream data bugs when strict typing is expected.
 - **Not a drop-in tuple/heap key:** Models do not support tuple unpacking (`x, y = model`) or default lexicographic ordering (`<`) for `heapq` tie-breaking.
-- **v1 → v2 migration noise in older tutorials:** Search results and blog posts still mix deprecated v1 APIs (`.dict()`, `.json()`, `@validator`) with current v2 APIs (`.model_dump()`, `.model_dump_json()`, `@field_validator`).
+- **Outdated tutorials online:** Older blog posts still mix legacy Pydantic v1 APIs (`.dict()`, `.json()`, `@validator`) with the current APIs (`.model_dump()`, `.model_dump_json()`, `@field_validator`).
 
 ## Comparison: `TypedDict` vs `NamedTuple` vs `dataclass` vs `BaseModel`
 
@@ -140,7 +140,6 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 LINE_RE = re.compile(r"^(?P<low>\d+)-(?P<high>\d+) (?P<char>[a-z]): (?P<password>[a-z]+)$")
 
-
 class PasswordPolicy(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -162,7 +161,6 @@ class PasswordPolicy(BaseModel):
         return (self.password[self.low - 1] == self.char) ^ (
             self.password[self.high - 1] == self.char
         )
-
 
 raw = "5-7 z: qhcgzzz"
 if match := LINE_RE.match(raw):
@@ -190,7 +188,6 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 
 EyeColour = Literal["amb", "blu", "brn", "gry", "grn", "hzl", "oth"]
 
-
 class Passport(BaseModel):
     model_config = ConfigDict(frozen=True, extra="ignore")
 
@@ -212,11 +209,9 @@ class Passport(BaseModel):
             return value
         raise ValueError(f"Invalid height: {value!r}")
 
-
 def parse_block(block: str) -> dict[str, str]:
     """Split a blank-line-separated passport block into key:value pairs."""
     return dict(token.split(":", maxsplit=1) for token in block.split())
-
 
 def is_valid_passport(block: str) -> bool:
     try:
@@ -224,7 +219,6 @@ def is_valid_passport(block: str) -> bool:
         return True
     except ValidationError:
         return False
-
 
 sample = """ecl:gry pid:860033327 eyr:2020 hcl:#fffffd
 byr:1937 iyr:2017 cid:147 hgt:183cm"""
@@ -243,7 +237,6 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-
 class Shipment(BaseModel):
     code: str = Field(pattern=r"^[A-Z]{2}-\d{4}$")
     priority: Literal["low", "normal", "high"]
@@ -258,7 +251,6 @@ class Shipment(BaseModel):
     def upper_code(cls, value: object) -> object:
         return value.upper() if isinstance(value, str) else value
 
-
 s = Shipment.model_validate({"code": "  uk-0042 \n", "priority": " high "})
 assert s.code == "UK-0042" and s.priority == "high"
 ```
@@ -272,20 +264,16 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, TypeAdapter
 
-
 class Move(BaseModel):
     kind: Literal["move"]
     steps: int = Field(gt=0)
-
 
 class Turn(BaseModel):
     kind: Literal["turn"]
     direction: Literal["L", "R"]
 
-
 Command = Annotated[Move | Turn, Field(discriminator="kind")]
 command_list = TypeAdapter(list[Command])
-
 
 def parse_commands(text: str) -> list[Command]:
     raw: list[dict[str, str]] = []
@@ -297,7 +285,6 @@ def parse_commands(text: str) -> list[Command]:
             else {"kind": "turn", "direction": arg}
         )
     return command_list.validate_python(raw)
-
 
 cmds = parse_commands("forward 10\nturn R\nforward 3")
 assert isinstance(cmds[0], Move) and cmds[0].steps == 10
@@ -313,6 +300,6 @@ Notice `TypeAdapter` here too: it lets you validate standalone types like `list[
 
 ## Rule of Thumb
 
-> **Validate once at the boundary with Pydantic (when you need rich validation, coercion, or schemas); compute inside the core with `tuple`, `NamedTuple`, or `@dataclass(frozen=True, slots=True)`.**
+> **Validate once when data arrives with Pydantic (when you need rich validation, coercion, or schemas); compute inside the core with `tuple`, `NamedTuple`, or `@dataclass(frozen=True, slots=True)`.**
 
 For Advent of Code specifically, stdlib types win on speed and zero-dependency simplicity — unless you are solving a rule-heavy parsing puzzle like [2020 Day 4](/2020/) and want a crisp declarative schema. Outside AoC (APIs, config files, text ingestion, and LLM structured outputs), Pydantic is one of the highest-leverage libraries in the Python ecosystem.

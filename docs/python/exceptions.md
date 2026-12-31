@@ -842,7 +842,6 @@ Fear not, for here I describe a way to break out of an outer loop using exceptio
 class FoundMatch(Exception):
     """Custom signal exception for breaking out of nested loops."""
 
-
 good_things = []
 
 for thing in things:
@@ -870,7 +869,6 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).parent  # path where this file lives
 MY_APP = "dump_errs"
 
-
 def report(ex: object) -> dict[str, object]:
     """Convert the exception or traceback to a dict."""
     return {
@@ -878,13 +876,11 @@ def report(ex: object) -> dict[str, object]:
         "serviceContext": {"service": MY_APP},
     }
 
-
 def dump_report(errors_report: dict[int, dict[str, object]]) -> None:
     """Export this dict as a JSON file."""
     file_name = SCRIPT_DIR / "exceptionsTest.json"
     with file_name.open("a", encoding="utf-8") as f:
         json.dump(errors_report, f)
-
 
 def simulate_error() -> None:
     errors_report: dict[int, dict[str, object]] = {}  # store all errors in a dict

@@ -44,7 +44,6 @@ When your grid is dense (a rectangular 2D array of characters or integers), [Num
 import numpy as np
 from collections.abc import Iterator
 
-
 def all_orientations_np(grid: np.ndarray) -> Iterator[np.ndarray]:
     """Yield all 8 rotations and reflections of a 2D NumPy array."""
     for base in (grid, np.fliplr(grid)):
@@ -63,16 +62,13 @@ No NumPy? Rotating a `list[list[T]]` (or `list[str]`) by `90°` clockwise in pur
 ```python
 from collections.abc import Iterator
 
-
 def rotate_cw[T](grid: list[list[T]]) -> list[list[T]]:
     """Rotate a 2D list 90 degrees clockwise."""
     return [list(row) for row in zip(*grid[::-1], strict=True)]
 
-
 def flip_horizontal[T](grid: list[list[T]]) -> list[list[T]]:
     """Mirror a 2D list left-to-right."""
     return [row[::-1] for row in grid]
-
 
 def all_orientations_list[T](grid: list[list[T]]) -> Iterator[list[list[T]]]:
     """Yield all 8 rotations and reflections of a 2D Python list."""
@@ -110,13 +106,11 @@ Generating all 8 symmetries of any `set[ac.Point]` (optionally normalised back t
 from collections.abc import Iterator
 import aoc_common.aoc_commons as ac
 
-
 def normalise(points: set[ac.Point]) -> frozenset[ac.Point]:
     """Translate a point cloud so its top-left bounding corner sits at (0, 0)."""
     min_x = min(p.x for p in points)
     min_y = min(p.y for p in points)
     return frozenset(ac.Point(p.x - min_x, p.y - min_y) for p in points)
-
 
 def all_orientations_points(points: set[ac.Point]) -> Iterator[frozenset[ac.Point]]:
     """Yield all 8 rotated/reflected orientations of a sparse point set."""

@@ -57,25 +57,20 @@ Paired with a **dispatch table** (introduced in [Functions](/python/functions#di
 import sys
 from collections.abc import Callable, Sequence
 
-
 def create_workspace() -> None:
     print("Creating workspace...")
-
 
 def run_analysis() -> None:
     print("Running analysis...")
 
-
 def cleanup() -> None:
     print("Cleaning up...")
-
 
 COMMANDS: dict[str, Callable[[], None]] = {
     "create": create_workspace,
     "run": run_analysis,
     "cleanup": cleanup,
 }
-
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
@@ -88,7 +83,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     handler()
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
@@ -115,7 +109,6 @@ python tool.py nope       # Unknown command 'nope'. Supported: create, run, clea
 import argparse
 from collections.abc import Sequence
 
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Mini AoC helper CLI.")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -128,7 +121,6 @@ def build_parser() -> argparse.ArgumentParser:
     fetch_p.add_argument("day", type=int, help="Puzzle day (1-25)")
     return parser
 
-
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "run":
@@ -136,7 +128,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     elif args.command == "fetch":
         print(f"Fetching day {args.day}")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
@@ -171,11 +162,9 @@ uv add click
 ```python
 import click
 
-
 @click.group()
 def cli() -> None:
     """Mini AoC helper CLI."""
-
 
 @cli.command()
 @click.argument("day", type=click.IntRange(1, 25))
@@ -184,13 +173,11 @@ def run(day: int, debug: bool) -> None:
     """Run a puzzle day."""
     click.echo(f"Running day {day} (debug={debug})")
 
-
 @cli.command()
 @click.argument("day", type=click.IntRange(1, 25))
 def fetch(day: int) -> None:
     """Fetch puzzle input for a day."""
     click.echo(f"Fetching day {day}")
-
 
 if __name__ == "__main__":
     cli()
@@ -216,7 +203,6 @@ import typer
 
 app = typer.Typer(help="Mini AoC helper CLI.")
 
-
 @app.command()
 def run(
     day: Annotated[int, typer.Argument(min=1, max=25, help="Puzzle day (1-25).")],
@@ -225,14 +211,12 @@ def run(
     """Run a puzzle day."""
     print(f"Running day {day} (debug={debug})")
 
-
 @app.command()
 def fetch(
     day: Annotated[int, typer.Argument(min=1, max=25, help="Puzzle day (1-25).")],
 ) -> None:
     """Fetch puzzle input for a day."""
     print(f"Fetching day {day}")
-
 
 if __name__ == "__main__":
     app()

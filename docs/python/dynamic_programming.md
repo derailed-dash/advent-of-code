@@ -76,7 +76,6 @@ The cleanest pattern in Python is to **nest an inner `@cache` helper inside your
 ```python
 from functools import cache
 
-
 def count_grid_paths(
     rows: int,
     cols: int,
@@ -95,7 +94,6 @@ def count_grid_paths(
     total = ways(0, 0)
     info = ways.cache_info()
     return total, info.hits, info.misses
-
 
 paths, hits, misses = count_grid_paths(6, 6, {(2, 2), (3, 1)})
 assert paths == 72
@@ -127,7 +125,6 @@ With a bitmask, testing item `i` is `mask & (1 << i)` and toggling it on is `mas
 
 ```python
 from functools import cache
-
 
 def max_weighted_visit(
     edges: dict[int, list[tuple[int, int]]],
@@ -162,7 +159,6 @@ def max_weighted_visit(
 
     return best_remaining(0, 0, budget)
 
-
 sample_edges = {
     0: [(1, 1), (2, 2)],
     1: [(0, 1), (2, 1)],
@@ -194,7 +190,6 @@ Rather than slicing `design[len(towel):]` and copying new string objects on ever
 ```python
 from functools import cache
 
-
 def count_arrangements(design: str, towels: tuple[str, ...]) -> int:
     """Count how many ways ``design`` can be formed by concatenating ``towels``."""
 
@@ -209,7 +204,6 @@ def count_arrangements(design: str, towels: tuple[str, ...]) -> int:
         )
 
     return ways(0)
-
 
 sample_towels = ("r", "wr", "b", "g", "bwu", "rb", "gb", "br")
 sample_designs = (
@@ -244,7 +238,6 @@ That 3-tuple `(char_idx, group_idx, run_len)` collapses an exponential tree down
 ```python
 from functools import cache
 
-
 def count_spring_arrangements(record: str, groups: tuple[int, ...]) -> int:
     """Count valid spring configurations matching damaged ``groups`` lengths."""
 
@@ -274,7 +267,6 @@ def count_spring_arrangements(record: str, groups: tuple[int, ...]) -> int:
         return total
 
     return count(0, 0, 0)
-
 
 spring_samples = [
     ("???.###", (1, 1, 3)),
@@ -320,7 +312,6 @@ QUANTUM_ROLLS: dict[int, int] = dict(
     Counter(map(sum, product((1, 2, 3), repeat=3)))
 )
 
-
 def dirac_wins(
     start_p1: int,
     start_p2: int,
@@ -356,7 +347,6 @@ def dirac_wins(
 
     return play(start_p1, start_p2, 0, 0)
 
-
 assert dirac_wins(4, 8) == (444356092776315, 341960390180808)
 ```
 
@@ -366,7 +356,6 @@ In **[2022 Day 16 (Proboscidea Volcanium)](/2022/16)**, walking step-by-step acr
 
 ```python
 from functools import cache
-
 
 def max_pressure_relief(
     rates: tuple[int, ...],
@@ -393,7 +382,6 @@ def max_pressure_relief(
         return best
 
     return search(start_idx, 0, minutes)
-
 
 # Minimal 3-node graph: 0 (AA, rate 0), 1 (DD, rate 20), 2 (BB, rate 13)
 mini_rates = (0, 20, 13)
@@ -424,7 +412,6 @@ Sometimes pure memoisation is still not enough: when a state carries 8 or 9 reso
 ```python
 from typing import NamedTuple
 
-
 class Blueprint(NamedTuple):
     """Mineral costs for one robot factory blueprint."""
 
@@ -434,7 +421,6 @@ class Blueprint(NamedTuple):
     obs_clay: int
     geo_ore: int
     geo_obs: int
-
 
 def max_geodes(bp: Blueprint, minutes: int) -> int:
     """Return max geodes using optimistic upper-bound and resource-cap pruning."""
@@ -534,7 +520,6 @@ def max_geodes(bp: Blueprint, minutes: int) -> int:
     dfs(minutes, 0, 0, 0, 0, 1, 0, 0, 0)
     return best
 
-
 bp1 = Blueprint(4, 2, 3, 14, 2, 7)
 bp2 = Blueprint(2, 3, 3, 8, 3, 12)
 assert max_geodes(bp1, 24) == 9
@@ -561,7 +546,6 @@ Whenever a puzzle asks *"How many items exist after `N` generations?"* and items
 from collections import Counter
 from itertools import pairwise
 
-
 def lanternfish_population(initial_timers: list[int], days: int) -> int:
     """Simulate exponential lanternfish growth in O(days) via timer buckets."""
     counts: Counter[int] = Counter(initial_timers)
@@ -574,7 +558,6 @@ def lanternfish_population(initial_timers: list[int], days: int) -> int:
         counts[8] += spawning
     return counts.total()
 
-
 def step_stone(stone: int) -> tuple[int, ...]:
     """Apply one blink transformation rule to a single pebble."""
     if stone == 0:
@@ -584,7 +567,6 @@ def step_stone(stone: int) -> tuple[int, ...]:
         mid = len(digits) // 2
         return (int(digits[:mid]), int(digits[mid:]))
     return (stone * 2024,)
-
 
 def count_pebbles_after(initial: list[int], blinks: int) -> int:
     """Count pebbles after ``blinks`` using order-independent frequency counts."""
@@ -596,7 +578,6 @@ def count_pebbles_after(initial: list[int], blinks: int) -> int:
                 nxt[child] += qty
         counts = nxt
     return counts.total()
-
 
 def polymer_spread(template: str, rules: dict[str, str], steps: int) -> int:
     """Return max minus min element frequency after ``steps`` pair insertions."""
@@ -616,7 +597,6 @@ def polymer_spread(template: str, rules: dict[str, str], steps: int) -> int:
         elements[pair[0]] += qty
     freqs = elements.values()
     return max(freqs) - min(freqs)
-
 
 assert lanternfish_population([3, 4, 3, 1, 2], 80) == 5934
 assert lanternfish_population([3, 4, 3, 1, 2], 256) == 26984457539
@@ -640,7 +620,6 @@ In **2020 Day 10** (*Adapter Array*, [`jolts.py`](https://github.com/derailed-da
 ```python
 from collections import defaultdict
 
-
 def count_adapter_chains(adapters: list[int]) -> int:
     """Count distinct valid chains from outlet 0 to device (max + 3)."""
     sorted_ratings = sorted(adapters)
@@ -651,7 +630,6 @@ def count_adapter_chains(adapters: list[int]) -> int:
         ways[rating] = ways[rating - 1] + ways[rating - 2] + ways[rating - 3]
 
     return ways[device]
-
 
 assert count_adapter_chains([16, 10, 15, 5, 1, 11, 7, 19, 6, 12, 4]) == 8
 assert count_adapter_chains([

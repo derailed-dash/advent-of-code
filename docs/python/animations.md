@@ -130,7 +130,6 @@ import numpy as np
 from rich.progress import track
 import aoc_common.vis as vis
 
-
 def visualise_rings(grid_ids: list[list[int]], rings: list[set[int]], output_path: Path) -> Path:
     size = len(grid_ids)
     pos_by_id = {light: (x, y) for y, row in enumerate(grid_ids) for x, light in enumerate(row)}
@@ -553,14 +552,12 @@ line_collection = Line3DCollection([], colors="white", linewidths=1.5, alpha=0.5
 ax.add_collection(line_collection)
 title_text = ax.text2D(0.05, 0.95, "", transform=ax.transAxes, color="white", fontsize=14)
 
-
 def update(frame_idx: int) -> None:
     box1, box2, circuit_count = frames_list[frame_idx]
     ax.view_init(elev=20, azim=(frame_idx * 0.5) % 360)  # Smooth camera orbit
     line_segments.append([(box1.x, box1.y, box1.z), (box2.x, box2.y, box2.z)])
     line_collection.set_segments(line_segments)
     title_text.set_text(f"Circuits: {circuit_count}")
-
 
 ani = animation.FuncAnimation(
     fig, update, frames=len(frames_list), interval=33, blit=False
