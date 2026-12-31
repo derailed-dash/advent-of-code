@@ -170,16 +170,16 @@ Finally, if you're completely new to Python, you might want to learn some basics
 
 ## Using uv (Recommended)
 
-In this repository, **[`uv`](https://docs.astral.sh/uv/){:target="_blank"}** completely replaces manual `python -m venv` creation and manual `pip install` commands. Powered by `pyproject.toml` and `uv.lock`, `uv` manages the Python 3.13+ runtime, virtual environment (`.venv/`), and all dependencies deterministically:
+In this repository, **[`uv`](https://docs.astral.sh/uv/){:target="_blank"}** completely replaces legacy `python -m venv` creation and manual `pip install` commands:
 
 ```bash
 # Hydrate the complete development environment in one step:
 uv sync --dev --extra jupyter --extra legacy   # or simply: make install
 ```
 
-> **Note:** `make install` installs core dependencies, dev tools, JupyterLab, and `legacy` extras (`dazbo-commons` and `colorama`) so that historical solutions from 2015–2024 remain runnable locally alongside modern Template v3 code.
+> **Note:** `make install` installs core dependencies, dev tools, JupyterLab, and `legacy` extras (`dazbo-commons` and `colorama`) so that historical solutions from 2015–2024 remain runnable locally alongside my Template v3 code.
 
-Once installed, commands prefixed with `uv run` execute inside `.venv/` automatically — without needing manual activation scripts (`source .venv/bin/activate`):
+Once installed, commands prefixed with `uv run` execute inside `.venv/` automatically — without needing manual activation scripts:
 
 ```bash
 # Run any script inside .venv/
@@ -191,28 +191,23 @@ uv run jupyter lab
 
 VS Code will automatically detect `.venv/` as the default Python interpreter once created.
 
-## Repository Workflow and CLI Showcase
+## Repository Workflow: `make` Shortcuts & the `aoc` CLI
 
-The repository includes a dedicated CLI (`uv run aoc`) that streamlines everyday Advent of Code workflows:
+Every everyday task in this repository is wrapped in a **`make`** target (powered by my `uv run aoc` CLI). Run `make help` at any time to list them all:
 
-```bash
-# 1. Inspect puzzle progress and completion across years (with clickable hyperlinks):
-uv run aoc list
-uv run aoc list 2025
+| Task | `make` Shortcut | Equivalent `uv run aoc` Command |
+| :--- | :--- | :--- |
+| **Install environment** | `make install` | `uv sync --dev --extra jupyter --extra legacy` |
+| **List progress** | `make list` / `make list 2025` | `uv run aoc list` / `uv run aoc list 2025` |
+| **Fetch puzzle & sample** | `make fetch 2025 1 ARGS="--write-sample"` | `uv run aoc fetch 2025 1 --write-sample` |
+| **Run sample checks** | `make run 2026d01 ARGS="-s -d"` | `uv run aoc run 2026d01 -s -d` |
+| **Run real input** | `make run 2026 1` | `uv run aoc run 2026 1` |
+| **Scaffold new year** | `make new-year 2026` | `uv run aoc new-year 2026` |
+| **Auto-fix lint & format** | `make fix` | `codespell -w`, `ruff check --fix`, `ruff format` |
+| **Offline check gate** | `make check` | `codespell -s`, `ruff check`, `pyright`, `pytest` |
+| **Serve docs locally** | `make docs` | `cd docs && docker compose up` |
 
-# 2. Fetch puzzle descriptions and sample inputs without touching a browser:
-uv run aoc fetch 2025 1 --write-sample
-
-# 3. Run solutions against sample assertions or real inputs:
-uv run aoc run 2026d01 -s           # Validate sample assertions with debug logging
-uv run aoc run 2026 1               # Run against real input.txt
-
-# 4. Scaffold an entire new Advent of Code year using Template v3:
-uv run aoc new-year 2026            # Defaults to 12 days for 2025+
-
-# 5. Run the offline verification gate before committing:
-make check                          # Runs codespell, ruff check, pyright, and pytest
-```
+> **Tip:** Both `make run` and `uv run aoc run` accept flexible target shorthands — `1`, `01`, `d01`, `20251`, `202501`, `2025d01`, or `2025 1`. For passing CLI flags directly (like `--json` or `--no-samples`), calling `uv run aoc ...` directly is slightly shorter than `ARGS="..."`.
 
 For more details on how our solutions are structured, see [Project Structure](/python/project_structure) and [My Advent of Code Template v3](/python/my-aoc-template3).
 

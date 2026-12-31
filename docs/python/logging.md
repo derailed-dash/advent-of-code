@@ -4,7 +4,7 @@ description: How Python's standard logging module works — severity levels, for
 ---
 ## Why `logging` Beats `print()`
 
-During early debugging it is tempting to scatter `print()` statements everywhere. Once a script grows — or when you need clean machine-readable CLI output (`--json`), selective verbosity (`--debug`), or persistent file output — `print()` quickly becomes painful to strip back out.
+During early debugging it is tempting to scatter `print()` statements everywhere. Once a script grows — or when you need clean machine-readable CLI output, selective verbosity (e.g. `debug` or `info`), or persistent file output — `print()` quickly becomes painful to strip back out.
 
 Python's built-in [`logging`](https://docs.python.org/3/library/logging.html) module separates **emitting messages** from **deciding how and where they appear**.
 
@@ -22,15 +22,28 @@ Each log record carries a severity level so callers can filter out noise at runt
 | `ERROR` | `40` | Missing input file, invalid CLI arguments, non-fatal failure |
 | `CRITICAL` | `50` | Unrecoverable error terminating execution |
 
-*(Note: legacy code occasionally uses `logging.WARN` as an alias for `logging.WARNING`, but `logging.WARNING` is the canonical name.)*
-
 ---
 
 ## Named Loggers & Formatters
 
-Instead of mutating the root logger blindly from every module, create a module-scoped logger with `logging.getLogger(__name__)`. That externalises control to your script entrypoint or test runner, while still carrying the exact module hierarchy (`aoc_common.runner`, `__main__`, etc.) in every message.
+When you call `logging.info("hello")` directly, Python sends the message through one shared, global logger called the **root logger**. That works for a tiny throwaway script, but it causes three headaches as soon as you import other files or libraries:
 
-Two modern best practices make standard logging clean and fast:
+- **You can't tell *where* a message came from** — everything prints as `root`, whether it came from your script or a helper file.
+- **Noisy all-or-nothing filtering** — switching the root logger to `DEBUG` turns on debug noise from *every* third-party library you import (such as `requests` or `matplotlib`), drowning out your own messages.
+- **Conflicting configuration** — if an imported helper module configures the root logger itself, it can accidentally overwrite the level or format chosen by the main script (or by a test runner).
+
+Instead, create a **named logger** at the top of each module using Python's built-in `__name__` variable:
+
+```python
+logger = logging.getLogger(__name__)
+```
+
+Python automatically sets `__name__` to the module's name (for example `aoc_common.runner`, or `__main__` when you run a file directly). That gives you two big wins:
+
+1. **Clear origin:** Every log line shows which file produced it.
+2. **One place in charge:** Helper modules simply log messages with their named logger; only your main script (or test runner) decides the log level, format, and whether output goes to the console or a file. That also lets you turn on `DEBUG` for *just* your own module while keeping libraries quiet.
+
+Two small habits make standard logging even cleaner:
 
 1. **Lazy `%`-formatting**: Pass arguments separately (`logger.debug("Visited %d states", len(seen))`) rather than eager f-strings. If `DEBUG` is disabled, Python skips formatting its value entirely!
 2. **`pathlib.Path` with `encoding="utf-8"`**: Always specify `encoding="utf-8"` when writing log files so Unicode symbols or box characters never break across platforms.
@@ -71,7 +84,7 @@ Notice `force=True` on `logging.basicConfig`: if a Jupyter notebook or another l
 
 ## Modern Logging in AoC with `Rich` and `aoc_common`
 
-Rather than writing custom ANSI formatter subclasses (`ColouredFormatter`) by hand, modern scripts in this repository delegate terminal formatting to `Rich` via [`aoc_common`](/python/reusable_code):
+Rather than writing custom ANSI formatter subclasses by hand, modern scripts in this repository delegate terminal formatting to `Rich` via [`aoc_common`](/python/reusable_code):
 
 ```python
 import logging

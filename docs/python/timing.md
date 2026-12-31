@@ -1,6 +1,6 @@
 ---
 title: Timing and Progress
-description: Benchmarking execution time in Python with time.perf_counter, the ac.timer context manager, automated Template v3 profiling, and tqdm progress bars.
+description: Benchmarking execution time in Python with time.perf_counter, the ac.timer context manager, automated Template v3 profiling, tqdm (including tqdm.auto), and rich.progress.
 main_img:
   name: Timing and Progress
   link: /assets/images/progress.jpg
@@ -19,14 +19,14 @@ tags:
 - [Measuring Time with time.perf_counter](#measuring-time-with-timeperf_counter)
 - [The ac.timer() Context Manager](#the-actimer-context-manager)
 - [Automated Profiling in Template v3](#automated-profiling-in-template-v3)
-- [Progress Bars with tqdm](#progress-bars-with-tqdm)
+- [Progress Bars with `tqdm` and `rich.progress`](#progress-bars-with-tqdm-and-richprogress)
 - [Examples](#examples)
 
 ## Measuring Time with time.perf_counter
 
 The standard library [time](https://docs.python.org/3/library/time.html){:target="_blank"} module is the most straightforward way to measure elapsed code execution time in Python.
 
-For benchmarking, always use `time.perf_counter()`. Unlike `time.time()`, `perf_counter()` is a **monotonic clock** with the highest available resolution on your platform, meaning it is not affected by system clock updates or daylight saving adjustments:
+For basic benchmarking, use `time.perf_counter()`. Unlike `time.time()`, `perf_counter()` is a **monotonic clock** with the highest available resolution on your platform, meaning it is not affected by system clock updates or daylight saving adjustments:
 
 ```python
 import time
@@ -99,9 +99,9 @@ The shared test runner (`src/aoc_common/runner.py`) uses `perf_counter` under th
 
 It formats the elapsed duration dynamically with `ac.format_duration` (rendering microseconds, milliseconds, or seconds appropriately) and displays the results in a clean Rich summary table with colourised status markers.
 
-## Progress Bars with tqdm
+## Progress Bars with `tqdm` and `rich.progress`
 
-The [tqdm](https://pypi.org/project/tqdm/){:target="_blank"} package is a fantastic utility for displaying **dynamic terminal progress bars**. When working on a heavy algorithm (such as simulating millions of state transitions), `tqdm` provides real-time feedback on iteration speed, percent completed, and estimated time remaining.
+The [tqdm](https://pypi.org/project/tqdm/){:target="_blank"} package is a fantastic utility for displaying **dynamic progress bars**. When working on a heavy algorithm (such as simulating millions of state transitions), `tqdm` provides real-time feedback on iteration speed, percent completed, and estimated time remaining.
 
 To install `tqdm` into your managed environment using `uv`:
 
@@ -109,11 +109,11 @@ To install `tqdm` into your managed environment using `uv`:
 uv add tqdm
 ```
 
-Wrap `tqdm` around any iterable:
+Wrap `tqdm` around any iterable — prefer **`tqdm.auto`** so the same code automatically picks the right bar for both terminals and Jupyter notebooks:
 
 ```python
 from time import sleep
-from tqdm import tqdm
+from tqdm.auto import tqdm
 
 steps = 10
 
@@ -121,7 +121,30 @@ for step in tqdm(range(steps)):
     sleep(0.5)
 ```
 
+Which import to choose:
+
+| Import | Best For |
+| :--- | :--- |
+| `from tqdm.auto import tqdm` | **Recommended default:** uses a rich widget in Jupyter and a terminal bar in scripts |
+| `from tqdm import tqdm` | Terminal-only scripts (also supports manual `tqdm(total=..., desc=..., unit="frame")`) |
+| `from tqdm.notebook import tqdm` | Explicitly forcing Jupyter widget output (older 2017/2023/2024 notebooks) |
+| `from rich.progress import track` | Colourised terminal bars with **no extra package** if `Rich` is already installed |
+
 ![Progress Bar]({{ '/assets/images/progress_bar.gif' | relative_url }})
+
+### Built-In Alternative: `rich.progress`
+
+Because [`Rich`](https://rich.readthedocs.io/){:target="_blank"} is already a core dependency in this repository's `pyproject.toml`, you can add colourised terminal progress bars without importing `tqdm` at all (used in [`src/AoC_2026/d06/d06.py`](https://github.com/derailed-dash/Advent-of-Code/blob/master/src/AoC_2026/d06/d06.py){:target="_blank"} and [Animations](/python/animations)):
+
+```python
+from time import sleep
+from rich.progress import track
+
+for step in track(range(10), description="Simulating..."):
+    sleep(0.5)
+```
+
+For broader terminal styling (`Console`, tables, markup), see [Terminal Colours & Rich](/python/colours).
 
 ## Examples
 
