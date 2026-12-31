@@ -155,7 +155,7 @@ pages:
   - name: Modern Python Ergonomics for AoC
     link: /python/modern_python
     category: "Setup, Tooling & Workflow"
-  - name: Parsing with Parsimonious
+  - name: "Parsing Grammars: Parsimonious & Lark"
     link: /python/parsimonious
     category: "Parsing & Text"
   - name: Jupyter Notebooks
